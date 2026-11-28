@@ -341,7 +341,7 @@ Also backups: `processed/<place>/<name>.prev.parquet` (the table before the last
   - West Hempfield (Lancaster): 461 lots in RA fall back to a use variance, which could not be checked (eCode360 403). Confirm with the code.
   - Bills: the state session ends Nov 30, 2026, and a bill not enacted by then dies. After Nov 30 check HB 2186, SB 1346 and Bill 250042 again. If they died, decide what to do with the state reform scenario and the "would" texts (keep them as a record, drop them, or point them at a new bill).
   - Run the eval live once an `ANTHROPIC_API_KEY` is at hand (the 244-question set has only passed the dry run).
-  - Hand labels: a person should label the 250-lot fit sample (`~/musa-drive/validation/PROTOCOL.md`). The vision-model labels are not hand labels.
+  - Hand labels: done Nov 28 for all 250 lots (one labeler). A second labeler on a subset would give inter-rater agreement.
   - Land cover for the lots added on Nov 27 and 28: run the model (`infer_lots`) and `build_lots cover` for the 8 new places and the new towns of Chester, Montgomery and Centre.
   - Data licences: check the licence notes in the README of each data folder (`host_a`, `host_b`) before pushing: Dauphin County's share-alike licence, Bucks "not for commercial use or resale", Cumberland "any resale prohibited" ([LICENSES.md](LICENSES.md)).
   - Second data repository: create it (for example `backyard-homes-lots-b`), turn on Pages, push `host_b`, and set `VITE_LOT_DATA_URLS` in Vercel for its six places (docs/HOSTING.md). Deploy the app before pushing the data.

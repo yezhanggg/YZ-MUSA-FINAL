@@ -1,7 +1,7 @@
 // The top bar, always on screen over the map: Test Site (the tool) and Research (the MUSA 6950 page, in a panel over
 // the map). Explore and the MUSA 5500 page left the tool on Nov 22, 2026. MUSA 5500 has its own site at /5500/.
 import { motion } from 'motion/react';
-import { openResearch, openView, useResearch } from '../lib/router';
+import { HOME_HREF, openResearch, openView, useResearch } from '../lib/router';
 import { cx } from '../lib/cx';
 import { SPRING_TAB } from './primitives';
 import { GUTTER, narrow, rightDrawer, useMode, useRightWidth, useSides, useViewportWidth, widths } from '../tool/layout';
@@ -36,6 +36,9 @@ export default function TopBar() {
   return (
     <div className="pointer-events-none absolute z-50 flex justify-center" style={{ top: GUTTER, ...place }}>
       <nav aria-label="Sections" className="pointer-events-auto relative flex min-w-0 gap-0.5 rounded-xl bg-white/90 p-1 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.35)] ring-1 ring-black/5 backdrop-blur">
+        <a href={HOME_HREF} title="Home: the slides and the tool" className={cx(TAB, 'text-slate-600 hover:text-slate-900')}>
+          Home
+        </a>
         {tab(!research, 'Test Site', () => openView('test'), 'One lot: its rules, where an ADU fits, cost and payoff')}
         {tab(!!research, 'Research', () => openResearch(research ? null : RESEARCH.course), RESEARCH.label)}
       </nav>

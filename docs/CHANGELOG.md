@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-28
+
+Not legal advice. Not a zoning determination. HB 2186 is a bill, not law.
+
+- No lot data changed: the lot files are still lot data 13 (2026-11-28).
+- Hand labels changed from 0 of 250 to 250 of 250: a person labeled all 250 sample lots (125 per city) on the bilingual labeling pages (`pipeline/validation/label_page.html`, questions now in English and Chinese). A 600 sq ft unit agrees with the product on 80.0% of Philadelphia lots (72.1 to 86.1) and 78.3% of Pittsburgh lots (70.2 to 84.8); 400 sq ft on 71.2% and 78.3%. Weakest on Philadelphia corner (66.7%) and irregular (61.1%) lots and on borderline answers. One labeler, so no inter-rater check.
+- Home page (`#/`) with two ways in, the slides (`#/slides`) and the tool. The slides are five: title, HB 2186, the question, method, results.
+
 ## 2026-11-27
 
 Not legal advice. Not a zoning determination. HB 2186 is a bill, not law.

@@ -140,14 +140,14 @@ Lot data 13, Nov 28, 2026: 14 lot places, 100 towns, 1,134,553 lots.
 
 ### 8. What is not measured yet (30 s)
 
-- Fit accuracy against a person. 250 lots are sampled, and no person has labeled them. On Nov 26 a vision model labeled them from the aerial photo and the lot outline, following the hand-label protocol (`labels_claude/`). It agrees with the product on 84.2% of Pittsburgh and 84.7% of Philadelphia lots at 600 sq ft. These are not hand labels. `pipeline/validation/protocol_fit.py` scores the product with the protocol's own test (86.5% at 600 sq ft).
+- Fit accuracy against a person. Hand labels (Nov 28, 2026, all 250 lots, one labeler, `~/musa-drive/validation/labels/`): a 600 sq ft unit agrees with the product on 80.0% of Philadelphia lots (72.1 to 86.1) and 78.3% of Pittsburgh lots (70.2 to 84.8; 5 lots marked cannot tell); 400 sq ft on 71.2% and 78.3%. It is weakest on Philadelphia corner and irregular lots (66.7% and 61.1%) and on lots the product calls borderline (68.4% Philadelphia, 60.9% Pittsburgh). Results in `validation/results/<city>.md`. Earlier, on Nov 26, a vision model labeled them from the aerial photo and the lot outline, following the hand-label protocol (`labels_claude/`). It agrees with the product on 84.2% of Pittsburgh and 84.7% of Philadelphia lots at 600 sq ft. These are not hand labels. `pipeline/validation/protocol_fit.py` scores the product with the protocol's own test (86.5% at 600 sq ft).
 - Detector accuracy against checked labels. The labels are still unchecked.
 - Land cover for Pittsburgh lots is checked on only 128 lots. In Allentown, Chester and Montgomery it is not checked at all. The lots added on Nov 27 and 28 have no land cover yet.
 
 ### 9. Likely questions
 
 1. **"Why not train longer or on a bigger model?"** We tried other model types too. Single models land near 0.70. An ensemble of two model types reached 0.709. The error analysis puts a third of the errors on label edges and half on tree against open ground, where the label and the photo disagree. More training on the same labels would not fix that.
-2. **"So is the fit answer right?"** We do not know yet. The geometry is exact for the data it gets, but parcel lines and footprints have errors. The hand-label check is set up, with 250 lots, sheets and a scoring script, and no person has labeled them. A vision model labeled them on Nov 26 and agrees on about 84% at 600 sq ft, but that is not a hand label. Until a person labels them the fit has no measured accuracy.
+2. **"So is the fit answer right?"** About 4 times in 5. A person labeled 250 lots from the aerial photo, and the product agrees on 80.0% in Philadelphia and 78.3% in Pittsburgh for a 600 sq ft unit. The misses are mostly corner, irregular and borderline lots, where parcel lines and setbacks matter most. One labeler, so no second-person check.
 3. **"Why keep a model that failed in Philadelphia?"** It works in Pittsburgh on the photos we have. In Philadelphia the 2022 photos do not show the trees, so we used the better source. Reporting that is part of the result.
 
 ---

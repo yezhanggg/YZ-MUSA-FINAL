@@ -40,7 +40,7 @@
   <div id="side">
     <div id="top"><span id="lotname"></span><span id="prog"></span></div>
     <div id="ctxbox"><img id="ctx" alt="context" title="Click or press C to swap with the big view"></div>
-    <div id="nag">Many new answers since the last download. Press <b>D</b> to save a CSV copy.</div>
+    <div id="nag">Many new answers since the last download. Press <b>D</b> to save a CSV copy. 很多新答案还没下载，按 <b>D</b> 保存一份 CSV。</div>
     <div id="qs"></div>
     <div id="done"></div>
     <div id="bar">
@@ -53,7 +53,7 @@
       Keys: <kbd>1</kbd>-<kbd>5</kbd> answer the yellow question. <kbd>Enter</kbd> confirm or next lot.
       <kbd>Backspace</kbd> or <kbd>&uarr;</kbd> previous question. <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous or next lot.
       <kbd>C</kbd> swap big and context view. <kbd>N</kbd> write a note. <kbd>U</kbd> first unlabeled lot. <kbd>D</kbd> download CSV.
-      Answers are saved in this browser as you go. Download the CSV at the end and put it in validation/labels/.
+      Answers are saved in this browser as you go. Download the CSV at the end and put it in validation/labels/.<br>按键：数字键 1-5 回答黄色框里的问题，Enter 确认，← → 换地块，C 切换大图和背景图，N 写备注，U 跳到没做完的地块，D 下载 CSV。答案会自动存在浏览器里，最后把 CSV 放进 validation/labels/ 文件夹。
     </div>
   </div>
 </div>
@@ -63,23 +63,23 @@ const CITY = "__CITY__";
 const STORE = "__STORE__";
 const LOTS = __LOTS__;
 const Q = [
-  {k:"outbuilding", t:"Detached building in the yard besides the house?",
-   o:[["none","None"],["garage","Garage"],["shed","Shed"],["other","Other"],["several","Several kinds (garage and shed)"]]},
-  {k:"outbuilding_count", t:"How many detached buildings?",
-   o:[["1","1"],["2","2"],["3","3"],["4","4 or more"]], skip:a => a.outbuilding === "none", auto:a => a.outbuilding === "none" ? "0" : null},
-  {k:"fit600", t:"Could a 20 x 30 ft (600 sq ft) unit fit in the rear or side yard, 5 ft from lot lines and 10 ft from the house, without removing a building?",
-   o:[["yes","Yes"],["no","No"],["if_removed","Only if a shed or garage goes"],["cannot_tell","Cannot tell"]]},
-  {k:"fit400", t:"Same for 16 x 25 ft (400 sq ft).",
-   o:[["yes","Yes"],["no","No"],["if_removed","Only if a shed or garage goes"],["cannot_tell","Cannot tell"]],
+  {k:"outbuilding", t:"Detached building in the yard besides the house? 除了主屋，院子里有没有独立的建筑？（不算露台、泳池、车棚、连着主屋的车库）",
+   o:[["none","None 没有"],["garage","Garage 车库（能停一辆车）"],["shed","Shed 小棚屋（比车库小）"],["other","Other 其他"],["several","Several kinds 好几种（车库+棚屋）"]]},
+  {k:"outbuilding_count", t:"How many detached buildings? 一共几栋独立建筑？",
+   o:[["1","1"],["2","2"],["3","3"],["4","4 or more 4栋以上"]], skip:a => a.outbuilding === "none", auto:a => a.outbuilding === "none" ? "0" : null},
+  {k:"fit600", t:"Could a 20 x 30 ft (600 sq ft) unit fit in the rear or side yard? 后院或侧院能放下 20×30 英尺的小屋吗？离地界 5 英尺、离主屋 10 英尺，不能放在房子前面，可以斜着放。小技巧：找一块约 30×40 英尺的空地。",
+   o:[["yes","Yes 能放下"],["no","No 放不下"],["if_removed","Only if a shed or garage goes 拆掉棚屋或车库才能放下"],["cannot_tell","Cannot tell 看不清"]]},
+  {k:"fit400", t:"Same for 16 x 25 ft (400 sq ft). 同样的问题，换成小一点的 16×25 英尺小屋（空地约 26×35 英尺）。",
+   o:[["yes","Yes 能放下"],["no","No 放不下"],["if_removed","Only if a shed or garage goes 拆掉棚屋或车库才能放下"],["cannot_tell","Cannot tell 看不清"]],
    skip:a => a.fit600 === "yes", auto:a => a.fit600 === "yes" ? "yes" : null},
-  {k:"trees", t:"Would the unit need tree removal?",
-   o:[["no","No"],["some","Some"],["mostly","Mostly trees"]],
+  {k:"trees", t:"Would the unit need tree removal? 放小屋的那块地需要砍树吗？",
+   o:[["no","No 不用砍"],["some","Some 砍一两棵"],["mostly","Mostly trees 那块地基本都是树"]],
    skip:a => a.fit400 === "no" || a.fit400 === "cannot_tell", auto:a => (a.fit400 === "no" || a.fit400 === "cannot_tell") ? "na" : null},
-  {k:"alley", t:"Is the rear on an alley or shared drive?",
-   o:[["yes","Yes"],["no","No"],["cannot_tell","Cannot tell"]]},
-  {k:"problems", t:"Image problems? Toggle, then Enter (Enter alone = none).", multi:true,
-   o:[["shadow","Shadow"],["leaf","Leaf cover"],["construction","Construction"],["lotline","Lot line looks wrong"]]},
-  {k:"note", t:"Note (optional). Enter saves and goes to the next lot. Esc leaves the box.", text:true}
+  {k:"alley", t:"Is the rear on an alley or shared drive? 地块后面（转角地块看侧面）挨着小巷或几户共用的车道吗？只给自家用的私人车道不算。",
+   o:[["yes","Yes 挨着"],["no","No 不挨着"],["cannot_tell","Cannot tell 看不清"]]},
+  {k:"problems", t:"Image problems? Toggle, then Enter (Enter alone = none). 图片有问题吗？可以选多个，选完按 Enter；没问题直接按 Enter。", multi:true,
+   o:[["shadow","Shadow 阴影挡住院子"],["leaf","Leaf cover 树冠挡住院子"],["construction","Construction 正在施工"],["lotline","Lot line looks wrong 黄色地界线明显不对"]]},
+  {k:"note", t:"Note (optional). Enter saves and goes to the next lot. Esc leaves the box. 备注（可不填）。按 Enter 保存并去下一个地块，Esc 退出输入框。", text:true}
 ];
 const COLS = ["lot_id","city","outbuilding","outbuilding_count","fit600","fit400","trees","alley",
   "img_shadow","img_leaf","img_construction","img_lotline","note","labeler","labeled_at","seconds"];
@@ -111,7 +111,7 @@ function show() {
   setSrc($("ctx"), swapped ? l.sheet : l.ctx);
   $("lotname").textContent = "#" + l.n + "  " + l.id + (l.addr ? "  " + l.addr : "");
   $("prog").textContent = nDone() + " / " + LOTS.length + " labeled";
-  $("done").textContent = complete(a) ? "Saved. Enter or → for the next lot." : "";
+  $("done").textContent = complete(a) ? "Saved. Enter or → for the next lot. 已保存，按 Enter 或 → 去下一个地块。" : "";
   const box = $("qs"); box.innerHTML = "";
   Q.forEach((q, i) => {
     const d = document.createElement("div");

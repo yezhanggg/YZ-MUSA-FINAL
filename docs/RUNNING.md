@@ -240,9 +240,9 @@ $G -m pipeline.validation.score --city philadelphia
 
 Output in `<data root>/validation/`: `sample.parquet`, `<city>/chips/`, `<city>/sheets/`, `<city>/label.html`, and `results/<city>.json` and `.md`. Score reads hand labels from `validation/labels/`.
 
-<!-- source: ~/musa-drive/validation/results/philadelphia.json and pittsburgh.json (n_sample, n_labeled), generated 2026-11-11T09:20 -->
+<!-- source: ~/musa-drive/validation/results/philadelphia.json and pittsburgh.json (n_sample, n_labeled), generated 2026-11-28T16:54 -->
 
-Status: 250 lots are sampled (125 per city). 0 are labeled. The agreement of the fit answer with a person's reading is not measured yet.
+Status: 250 lots are sampled (125 per city), all 250 labeled by hand on Nov 28. A 600 sq ft unit agrees on 80.0% (Philadelphia) and 78.3% (Pittsburgh).
 
 ### 4.5 Tract analysis (MUSA 5500)
 

@@ -182,7 +182,7 @@ word with plurals folded.
 | `pipeline/market.py` | HUD Small Area Fair Market Rents for Pennsylvania ZIP codes |
 | `pipeline/money.py`, `shared/assumptions.json` | Cost, rent and pay-off model. Every number lives in the assumptions file |
 | `pipeline/vision/` | Land cover U-Net: labels, training, scoring, error analysis, city label sets (`city.py`, `city_check.py`), land cover per lot from the model (`infer_lots.py`) or a city raster (`raster_cover.py`), and cover inside any polygon (`cover_lookup.py`) |
-| `pipeline/validation/` | Hand-label check of the lot answers: draw a sample, make labeling sheets, score hand labels against the product. No hand labels yet. On Nov 26 a vision model labeled the 250-lot sample (`labels_claude/`, not hand labels): 84.2% (Pittsburgh) and 84.7% (Philadelphia) agreement at 600 sq ft. `protocol_fit.py` scores the product with the protocol's own test |
+| `pipeline/validation/` | Hand-label check of the lot answers: draw a sample, make labeling sheets, score hand labels against the product. Hand labels done Nov 28: 80.0% (Philadelphia) and 78.3% (Pittsburgh) agreement at 600 sq ft. On Nov 26 a vision model labeled the 250-lot sample (`labels_claude/`, not hand labels): 84.2% (Pittsburgh) and 84.7% (Philadelphia) agreement at 600 sq ft. `protocol_fit.py` scores the product with the protocol's own test |
 | `pipeline/corpus/` | Machine-read zoning text pilot. Not in the product |
 | `musa6950/yolo/` | Object detector. Uses an AGPL library and is kept in its own folder. Only data files leave it |
 | `app/src/lib/lot/` | Browser side: load lot files, verdict, citations, build steps, report data, lot tools for the assistant |
