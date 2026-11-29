@@ -1,12 +1,13 @@
-// The Research page (MUSA 6950). Three short sections: Purpose, Data, Methods.
+// The Method page (MUSA 6950, #/method). Three short sections: Purpose, Data, Methods.
 // Written from musa*/docs/proposal.md, data.md and methods.md. Scores and totals come from lib/numbers.ts.
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { BookOpen } from 'lucide-react';
 import figLots from '../../../musa6950/docs/figures/09_pittsburgh_lot_sheet.png';
 import { NUMBERS } from '../lib/numbers';
 import { QUARTO_URL, type Course } from '../lib/router';
 import { EASE_OUT } from '../components/primitives';
+import { FloatingNav, NAV_CSS, NAV_H } from '../components/ui/glass-nav';
 
 interface Page {
   name: string;
@@ -53,99 +54,115 @@ const PAGES: Record<Course, Page> = {
   },
 };
 
-export default function Research({ course }: { course: Course }) {
+/** The Method page (#/method): full screen in the home page's style. A gradient hero with the purpose, then the data
+ *  and the methods on plain panels, with no boxes inside the panels. */
+export default function Research({ course = '6950' }: { course?: Course }) {
   const p = PAGES[course];
+  useEffect(() => {
+    document.title = `Method · ${p.title}`;
+  }, [p.title]);
+  const steps = p.methods;
   return (
-    <motion.article key={course} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE_OUT }} className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14">
-      <div className="text-caption font-semibold uppercase tracking-[0.16em] text-violet-700">Research · {p.name}</div>
-      <h1 className="mt-2 font-display text-[34px] font-bold leading-tight tracking-tight text-slate-900 sm:text-[42px]">{p.title}</h1>
+    <main className="bh-sans flex min-h-dvh w-full flex-col gap-[10px] bg-[#fbfaf8] p-[10px]">
+      <style>{NAV_CSS}</style>
+      <section className="bh-grad relative flex min-h-[min(640px,78dvh)] flex-col rounded-[34px] px-[clamp(20px,5vw,88px)] pb-[clamp(32px,6vh,72px)] pt-[18px]">
+        {/* The page bar: fixed at the same spot as on every page (FloatingNav). */}
+        <div style={{ height: NAV_H }} aria-hidden />
+        <FloatingNav active="method" />
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }} className="mt-auto grid items-end gap-[clamp(24px,4vw,64px)] pt-16 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className={KICK}>Method · {p.name}</p>
+            <h1 className="bh-serif mt-4 text-[clamp(48px,7vw,112px)] leading-[.95]">{p.title}</h1>
+          </div>
+          <ul className="grid gap-3">
+            {p.purpose.map((b, i) => (
+              <li key={i} className="flex gap-3 text-[clamp(15px,1.25vw,18px)] leading-relaxed text-[#2e2b3a]">
+                <span className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-violet-600" />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      </section>
 
-      <Section n="1" title="Purpose">
-        <ul className="space-y-2">
-          {p.purpose.map((b, i) => (
-            <li key={i} className="flex gap-3 text-body leading-relaxed text-slate-700 sm:text-[15px]">
-              <span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
-              <span>{b}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section n="2" title="Data">
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-stone-200/80">
-          <table className="w-full min-w-[560px] text-left text-small">
-            <thead className="bg-stone-50 text-caption text-slate-500">
-              <tr>
+      <section className={PANEL}>
+        <Heading n="01" title="Data" />
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-[clamp(14px,1.1vw,16px)]">
+            <thead className="text-[13px] text-[#8a8796]">
+              <tr className="border-b border-black/10">
                 {['Source', 'What', 'Year', 'Detail'].map((h) => (
-                  <th key={h} className="px-3.5 py-2 font-semibold">
+                  <th key={h} className="py-3 pr-6 font-medium">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-black/[.07]">
               {p.data.map((r) => (
                 <tr key={r[0]}>
-                  <td className="px-3.5 py-2 font-medium text-slate-900">{r[0]}</td>
-                  <td className="px-3.5 py-2 text-slate-700">{r[1]}</td>
-                  <td className="whitespace-nowrap px-3.5 py-2 text-slate-600 tnum">{r[2]}</td>
-                  <td className="px-3.5 py-2 text-slate-600">{r[3]}</td>
+                  <td className="py-3.5 pr-6 font-semibold">{r[0]}</td>
+                  <td className="py-3.5 pr-6 text-[#3c3c3c]">{r[1]}</td>
+                  <td className="whitespace-nowrap py-3.5 pr-6 text-[#5e5a6e] tabular-nums">{r[2]}</td>
+                  <td className="py-3.5 text-[#5e5a6e]">{r[3]}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </Section>
+      </section>
 
-      <Section n="3" title="Methods">
-        <ol className="space-y-4">
-          {p.methods.map((m, i) => (
-            <li key={m.title}>
-              <div className="flex gap-3.5">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-violet-50 text-small font-bold text-violet-700 ring-1 ring-violet-200 tnum">{i + 1}</span>
-                <div className="pt-0.5">
-                  <div className="font-semibold text-slate-900">{m.title}</div>
-                  <p className="mt-0.5 text-body leading-relaxed text-slate-700 sm:text-[15px]">{m.body}</p>
-                </div>
+      <section className={PANEL}>
+        <Heading n="02" title="Methods" />
+        <ol className="mt-8 grid gap-x-[clamp(24px,4vw,72px)] gap-y-8 md:grid-cols-2">
+          {steps.map((m, i) => (
+            <li key={m.title} className="flex gap-4">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#141414] text-[13px] font-semibold text-white tabular-nums">{i + 1}</span>
+              <div>
+                <p className="text-[clamp(17px,1.4vw,20px)] font-semibold">{m.title}</p>
+                <p className="mt-1.5 text-[clamp(14px,1.1vw,16px)] leading-relaxed text-[#4a4658]">{m.body}</p>
               </div>
-              {i + 1 === p.figure.after && (
-                <figure className="mt-5">
-                  <img src={p.figure.src} alt={p.figure.caption} loading="lazy" className="w-full rounded-2xl bg-white ring-1 ring-stone-200/80" />
-                  <figcaption className="mt-2 text-center text-caption text-slate-500">{p.figure.caption}</figcaption>
-                </figure>
-              )}
             </li>
           ))}
         </ol>
-      </Section>
+      </section>
 
+      <section className="bh-grad grid items-center gap-[clamp(20px,4vw,64px)] rounded-[34px] px-[clamp(20px,5vw,88px)] py-[clamp(28px,6vh,64px)] lg:grid-cols-[1.6fr_1fr]">
+        <img src={p.figure.src} alt={p.figure.caption} loading="lazy" className="w-full rounded-[20px] shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]" />
+        <div>
+          <p className={KICK}>The fit test, lot by lot</p>
+          <p className="bh-serif mt-3 text-[clamp(28px,3vw,44px)] leading-[1.05]">Twenty random Pittsburgh lots</p>
+          <p className="mt-4 text-[clamp(14px,1.15vw,17px)] leading-relaxed text-[#3a3648]">{p.figure.caption}</p>
+        </div>
+      </section>
 
       <Credits />
-    </motion.article>
+    </main>
   );
 }
 
-function Section({ n, title, children }: { n: string; title: string; children: ReactNode }) {
+const KICK = 'text-[clamp(12px,1vw,14px)] font-semibold uppercase tracking-[.08em] text-violet-700';
+const PANEL = 'rounded-[34px] bg-[#f4f3f1] px-[clamp(20px,5vw,88px)] py-[clamp(28px,6vh,64px)]';
+
+function Heading({ n, title }: { n: string; title: string }) {
   return (
-    <section className="mt-10">
-      <h2 className="mb-4 flex items-baseline gap-2.5 font-display text-[22px] font-bold tracking-tight text-slate-900">
-        <span className="font-mono text-small font-normal text-slate-400">0{n}</span>
-        {title}
-      </h2>
-      {children}
-    </section>
+    <h2 className="flex items-baseline gap-4">
+      <span className="text-[14px] font-medium text-[#8a8796] tabular-nums">{n}</span>
+      <span className="bh-serif text-[clamp(36px,4vw,60px)] leading-none">{title}</span>
+    </h2>
   );
 }
 
 function Credits() {
+  const A = 'underline underline-offset-2 hover:text-[#141414]';
   return (
-    <footer className="mt-14 space-y-1.5 border-t border-stone-200 pt-5 text-caption leading-relaxed text-slate-500">
+    <footer className="space-y-1.5 px-[clamp(20px,5vw,88px)] pb-6 pt-4 text-[13px] leading-relaxed text-[#6b6879]">
       <p>
-        Map data © <a className="underline hover:text-slate-800" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors (ODbL). Basemap <a className="underline hover:text-slate-800" href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a>. Search <a className="underline hover:text-slate-800" href="https://photon.komoot.io/" target="_blank" rel="noreferrer">Photon</a> by komoot. Building outlines © Microsoft (ODbL). Parcels: City of Philadelphia, Allegheny County. Aerial imagery: PEMA, via PASDA. Map by <a className="underline hover:text-slate-800" href="https://maplibre.org/" target="_blank" rel="noreferrer">MapLibre</a>.
+        Map data © <a className={A} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors (ODbL). Basemap <a className={A} href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a>. Search <a className={A} href="https://photon.komoot.io/" target="_blank" rel="noreferrer">Photon</a> by komoot. Building outlines © Microsoft (ODbL). Parcels: City of Philadelphia, Allegheny County. Aerial imagery: PEMA, via PASDA. Map by <a className={A} href="https://maplibre.org/" target="_blank" rel="noreferrer">MapLibre</a>.
       </p>
       <p>AI use: Claude Code wrote the scripts, tool, docs, and notebook code at my request. I set the question, design, and checks.</p>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span>Ye Zhang · MUSA 5500 + MUSA 6950 · Fall 2026 · Apache-2.0</span>
+        <span>Ye Zhang · MUSA 6950 · Fall 2026 · Apache-2.0</span>
         <a href={QUARTO_URL} className="inline-flex items-center gap-1 font-semibold text-violet-700 hover:text-violet-900">
           <BookOpen className="h-3.5 w-3.5" /> Class version (Quarto)
         </a>

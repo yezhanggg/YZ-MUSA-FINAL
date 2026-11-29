@@ -3,7 +3,7 @@
 // and steps through three tabs: the bill, the method, the check. The 1440 x 900 design scales to fit;
 // narrow screens get a stacked page instead. Reduced motion skips the intro.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, Home as HomeIcon, Map as MapIcon, Presentation } from 'lucide-react';
+import { FloatingNav, Nav, NAV_CSS } from './glass-nav';
 
 export interface PlaceBar {
   name: string;
@@ -13,8 +13,6 @@ export interface PlaceBar {
 
 export interface BackyardLandingProps {
   slidesHref: string;
-  methodHref: string;
-  githubHref: string;
   toolHref: string;
   lotImage: string;
   methodImage: string;
@@ -37,6 +35,7 @@ const W = 1440;
 const H = 900;
 const STORY = 2600; // scroll length of the story, in design px
 
+
 const CSS = `
 .bhl{--ink:#141414;--violet:#7c3aed;position:relative;width:100%;height:100dvh;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;background:#fbfaf8;color:var(--ink)}
 .bhl::-webkit-scrollbar{display:none}
@@ -45,19 +44,8 @@ const CSS = `
 .bhl .stage{position:sticky;top:0;width:var(--wd,1440px);height:var(--hd,900px);overflow:hidden}
 .bhl .serif,.bhm .serif{font-family:Newsreader,'Times New Roman',serif;font-variation-settings:'opsz' 72;font-weight:450;letter-spacing:-.035em}
 .bhl a,.bhm a{color:inherit;text-decoration:none}
-.bh-grad{background:radial-gradient(70% 60% at 18% 12%,#c9d6ff 0%,rgba(201,214,255,0) 70%),radial-gradient(60% 55% at 85% 22%,#f3d4f5 0%,rgba(243,212,245,0) 70%),radial-gradient(80% 60% at 55% 100%,#fde3cf 0%,rgba(253,227,207,0) 70%),linear-gradient(180deg,#eef1fb,#f7f3f4)}
 .bhl .hero{position:absolute;left:0;top:0;width:100%;height:var(--hd,900px);border-radius:0 0 36px 36px;overflow:hidden;z-index:2}
 .bhl .scene{position:absolute;inset:0;transform-origin:50% 30%}
-.bhl .nav{position:absolute;inset:0 0 auto 0;height:110px;z-index:6}
-.bh-pill{display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 8px 30px -14px rgba(60,50,120,.35),inset 0 1px 0 rgba(255,255,255,.6)}
-.bhl .bh-pill{position:absolute;left:50%;top:30px;transform:translateX(-50%)}
-.bh-pb{height:42px;padding:0 17px;border-radius:999px;display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:#1b1b22;cursor:pointer;transition:background .25s,color .25s,transform .2s,box-shadow .25s;white-space:nowrap}
-.bh-pb:hover{background:rgba(255,255,255,.75);box-shadow:0 2px 10px -4px rgba(60,50,120,.3);transform:translateY(-1px)}
-.bh-pb:active{transform:translateY(0) scale(.97)}
-.bh-pb:focus-visible{outline:2px solid var(--violet,#7c3aed);outline-offset:2px}
-.bh-pb.on{background:rgba(20,18,30,.88);color:#fff}
-.bh-pb.on:hover{background:rgba(20,18,30,.95)}
-.bh-pb svg{flex:none}
 .bhl .h1{position:absolute;left:0;right:0;top:calc(150px + var(--dy,0px));margin:0;text-align:center;font-size:40px;line-height:46px;color:#16151c;z-index:4}
 .bhl .h1 span,.bhl .h2 span{display:block}
 .bhl .h2{position:absolute;left:0;right:0;top:132px;margin:0;text-align:center;font-size:40px;line-height:46px;color:#16151c;z-index:4;opacity:0}
@@ -158,36 +146,6 @@ function Bars({ bars }: { bars: PlaceBar[] }) {
         </span>
       </div>
     </>
-  );
-}
-
-function GithubMark({ size = 15 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-      <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3" />
-    </svg>
-  );
-}
-
-function Nav({ slidesHref, toolHref, methodHref, githubHref }: { slidesHref: string; toolHref: string; methodHref: string; githubHref: string }) {
-  return (
-    <div className="bh-pill">
-      <span className="bh-pb on">
-        <HomeIcon size={15} /> Home
-      </span>
-      <a className="bh-pb" href={slidesHref}>
-        <Presentation size={15} /> Slides
-      </a>
-      <a className="bh-pb" href={toolHref}>
-        <MapIcon size={15} /> Tool
-      </a>
-      <a className="bh-pb" href={methodHref} target="_blank" rel="noreferrer">
-        <BookOpen size={15} /> Method
-      </a>
-      <a className="bh-pb" href={githubHref} target="_blank" rel="noreferrer">
-        <GithubMark /> GitHub
-      </a>
-    </div>
   );
 }
 
@@ -349,7 +307,8 @@ function Story(p: BackyardLandingProps) {
 
   return (
     <div ref={box} className="bhl">
-      <style>{CSS}</style>
+      <style>{NAV_CSS + CSS}</style>
+      <FloatingNav active="home" k="nav" />
       <div ref={page} className="bhl-body">
         <div className="stage">
           <section className="hero bh-grad" data-k="hero">
@@ -396,9 +355,6 @@ function Story(p: BackyardLandingProps) {
               </div>
             </div>
 
-            <nav className="nav" data-k="nav">
-              <Nav slidesHref={p.slidesHref} toolHref={p.toolHref} methodHref={p.methodHref} githubHref={p.githubHref} />
-            </nav>
             <h1 className="h1 serif">
               {HEADLINE.map((l) => (
                 <span key={l} data-k="h1">
@@ -500,9 +456,9 @@ function Stacked(p: BackyardLandingProps) {
   const { facts } = p;
   return (
     <main className="bhm">
-      <style>{CSS}</style>
+      <style>{NAV_CSS + CSS}</style>
       <section className="hero bh-grad">
-        <Nav slidesHref={p.slidesHref} toolHref={p.toolHref} methodHref={p.methodHref} githubHref={p.githubHref} />
+        <Nav active="home" />
         <h1 className="serif" style={{ margin: '40px 0 8px', fontSize: 27, lineHeight: '32px', color: '#16151c' }}>
           {HEADLINE.map((l) => (
             <span key={l} style={{ display: 'block' }}>

@@ -1,7 +1,7 @@
 // Three pages: Home (#/ or no hash: two buttons), Slides (#/slides, #/slides/3) and the tool (anything else:
 // #/tool, #/?view=test..., #/?research=6950). The tool always writes a query, so its links never land on Home.
-// One screen: the tool. Research opens as a panel over the map, kept in the hash query so links work:
-// #/?research=6950 (older #/research/6950 links still open it). The ADU scenario shares the same query.
+// Four pages: Home, Slides, the tool and Method (#/method). Older Research links (#/?research=6950,
+// #/research/6950) open Method. The ADU scenario lives in the tool's query.
 import { useSyncExternalStore } from 'react';
 
 /** The one Research page: MUSA 6950. MUSA 5500 has its own site at /5500/ (musa5500/web), so older ?research=5500
@@ -23,19 +23,6 @@ const subscribe = (cb: () => void) => {
   window.addEventListener('hashchange', cb);
   return () => window.removeEventListener('hashchange', cb);
 };
-
-export function useResearch(): Course | null {
-  return researchOf(useSyncExternalStore(subscribe, () => window.location.hash, () => ''));
-}
-
-/** Open (or close, with null) a Research page, keeping the rest of the query. */
-export function openResearch(course: Course | null) {
-  const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
-  if (course) q.set('research', course);
-  else q.delete('research');
-  const s = q.toString();
-  window.location.hash = s ? `#/?${s}` : '#/tool';
-}
 
 /** Which tool the top bar has picked: lot-level testing (default) or tract and town projections. */
 export type ToolView = 'test' | 'project';
@@ -64,13 +51,15 @@ export function openView(v: ToolView) {
 export const QUARTO_URL = '/quarto/';
 
 /** Which page the hash shows. Old tool links (#/?view=..., #/research/6950) keep opening the tool. */
-export type Page = 'home' | 'slides' | 'tool';
+export type Page = 'home' | 'slides' | 'tool' | 'method';
 
 export function pageOf(hash: string): Page {
   const h = hash.replace(/^#/, '');
   if (h === '' || h === '/') return 'home';
   const path = h.replace(/^\//, '').split('?')[0];
   if (path === 'slides' || path.startsWith('slides/')) return 'slides';
+  // The Method page; older Research links (#/?research=6950, #/research/6950) open it too.
+  if (path === 'method' || researchOf(hash)) return 'method';
   return 'tool';
 }
 
@@ -87,3 +76,6 @@ export function slideOf(hash: string): number {
 export const TOOL_HREF = '#/?view=test';
 export const SLIDES_HREF = '#/slides';
 export const HOME_HREF = '#/';
+/** The public repository and the Method page, linked from the glass nav pill. */
+export const REPO_HREF = 'https://github.com/yezhanggg/YZ-MUSA-FINAL';
+export const METHOD_HREF = '#/method';

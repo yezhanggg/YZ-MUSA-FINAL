@@ -12,7 +12,10 @@ describe('pageOf', () => {
     expect(slideOf('#/slides')).toBe(0);
   });
   it('keeps every tool link on the tool', () => {
-    for (const h of ['#/tool', '#/?view=test', '#/?view=test&lot=1&tract=2', '#/?research=6950', '#/research/6950', '#/?bed=1&size=600&st=1']) expect(pageOf(h)).toBe('tool');
+    for (const h of ['#/tool', '#/?view=test', '#/?view=test&lot=1&tract=2', '#/?bed=1&size=600&st=1', '#/?research=5500']) expect(pageOf(h)).toBe('tool');
+  });
+  it('opens Method at #/method and from older Research links', () => {
+    for (const h of ['#/method', '#/?research=6950', '#/research/6950']) expect(pageOf(h)).toBe('method');
     expect(researchOf('#/?research=6950')).toBe('6950');
   });
 });

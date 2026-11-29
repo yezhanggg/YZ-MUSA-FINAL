@@ -341,3 +341,52 @@ input[type='range'].weight:focus-visible::-webkit-slider-thumb {
     display: none;
   }
 }
+
+/* ParcelIQ: the idle search box at bottom left turns a slow gradient ring with a soft glow (tool/Search.tsx). */
+@property --piq-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.piq-glow {
+  isolation: isolate;
+}
+.piq-glow::before,
+.piq-glow::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  animation: piq-spin 4s linear infinite;
+  transition: opacity 0.3s;
+}
+.piq-glow::before {
+  inset: -2px;
+  padding: 2px;
+  z-index: 1;
+  background: conic-gradient(from var(--piq-a), #7c3aed, #c084fc, #60a5fa, #f9a8d4, #7c3aed);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.piq-glow::after {
+  inset: -6px;
+  z-index: -1;
+  background: conic-gradient(from var(--piq-a), rgba(124, 58, 237, 0.45), rgba(96, 165, 250, 0.35), rgba(249, 168, 212, 0.45), rgba(124, 58, 237, 0.45));
+  filter: blur(14px);
+}
+.piq-glow:focus-within::before,
+.piq-glow:focus-within::after {
+  opacity: 0;
+}
+@keyframes piq-spin {
+  to {
+    --piq-a: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piq-glow::before,
+  .piq-glow::after {
+    animation: none;
+  }
+}

@@ -13,6 +13,7 @@ import AskDock, { DOCK_BAR_H } from './AskDock';
 import { aduFromHash, useTool } from './store';
 import { clearSpot, clearTract, openLot, takeCarrySpot, testSpot } from './actions';
 import { testFromHash } from './testState';
+import { clearOfNav } from '../components/ui/glass-nav';
 import { GUTTER, PANEL_TOP, SHEET_MAX, SHEET_PEEK, TOP, narrow, rightDrawer, sheetOpenHeight, useLegendSlot, useMode, useRightWidth, useSides, widths, mapPadding, useChatOpen } from './layout';
 import { SPRING_PANEL } from '../components/primitives';
 import { mapRef } from './store';
@@ -162,16 +163,18 @@ export default function ToolPage() {
     return () => window.clearTimeout(t);
   }, [status, vw, vh]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Desktop and laptop: both panels start one gutter from the top (PANEL_TOP); the top bar sits between them.
+  // Desktop and laptop: both panels start one gutter from the top (PANEL_TOP), or under the centred page bar when
+  // they reach it.
   // With ParcelIQ open, the Controls panel gives it room: it keeps at most what leaves ParcelIQ CHAT_ROOM of the
   // window, and scrolls inside past that, so the chat always sits under the panel (AskDock).
   const chatShown = useChatOpen((s) => s.open && !s.hidden) && !isNarrow;
   const chatRoom = Math.max(320, Math.round(vh * 0.42));
-  const leftStyle: CSSProperties = isNarrow ? { left: GUTTER, top: TOP, bottom: GUTTER, width: `min(${lw || 360}px, calc(100% - ${GUTTER * 2}px))` } : { left: GUTTER, top: PANEL_TOP, bottom: GUTTER + DOCK_BAR_H + (chatShown ? chatRoom + GUTTER : GUTTER), width: widths(mode).lw };
+  const leftStyle: CSSProperties = isNarrow ? { left: GUTTER, top: TOP, bottom: GUTTER, width: `min(${lw || 360}px, calc(100% - ${GUTTER * 2}px))` } : { left: GUTTER, top: clearOfNav(GUTTER, GUTTER + widths(mode).lw, vw, PANEL_TOP), bottom: GUTTER + DOCK_BAR_H + (chatShown ? chatRoom + GUTTER : GUTTER), width: widths(mode).lw };
   // Desktop and laptop: one box for an address or a question at the bottom left (AskDock), ParcelIQ above it. It can
   // grow up to the top and across, leaving the Details panel and some map on the right.
   const dockMaxW = vw - GUTTER * 2 - (rightOpen ? panelW + GUTTER : 0) - 160;
-  const rightStyle: CSSProperties = { right: GUTTER, top: PANEL_TOP, bottom: GUTTER, width: panelW };
+  // The page bar is centred over the window (FloatingNav): a panel that reaches under it starts below it.
+  const rightStyle: CSSProperties = { right: GUTTER, top: clearOfNav(vw - GUTTER - panelW, vw - GUTTER, vw, PANEL_TOP), bottom: GUTTER, width: panelW };
   // What the right side covers, for the floating map controls.
   const rightCover = rw;
   // The control row drops the Aerial label when the open map is narrow (laptop with the results drawer open).

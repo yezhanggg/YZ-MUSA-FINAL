@@ -477,7 +477,7 @@ const P: Record<string, Passage> = {
   app_views: {
     title: 'How to use the tool: Test Site',
     points: [
-      'The top bar has two buttons: Test Site (the tool) and Research (the MUSA 6950 page). Explore and the MUSA 5500 pages left the tool on Nov 22, 2026.',
+      'The top bar is the same glass pill as Home: Home, Slides, Tool, Method (the MUSA 6950 method page at #/method) and GitHub. Once the map is in use it folds to icons, and hover opens it again. Explore and the MUSA 5500 pages left the tool on Nov 22, 2026.',
       'Test Site works on one lot. Find a lot (search an address or click the map), test a unit (pick the type, size and height, and the zoning scenario: today, Local Bill or State Bill), then read the Results, Compare, Parcel and Next Step tabs.',
       'Results: the verdict, the rule checks with their code sections, the fit and the money. Compare: the unit under today\'s rules and under each bill that would change them, each bill marked "not law". Parcel: the parcel record, the district rules, tax, documents and offices. Next Step: the build steps and Be prepared (what to bring and what to ask).',
       'Testable Lots: a switch that puts every lot with a lot record on the map, coloured by its answer for the scenario and unit type picked. Each place row flies to that place.',

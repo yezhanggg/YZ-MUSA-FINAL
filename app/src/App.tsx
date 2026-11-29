@@ -1,12 +1,11 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { AnimatePresence } from 'motion/react';
-import { usePage, useResearch } from './lib/router';
+import { usePage } from './lib/router';
 import TopBar from './components/SiteNav';
 
-// One shell: the tool fills the screen, the top bar stays on it, and Research opens as a panel over the map.
-// The map (MapLibre) and the Research pages each load in their own chunk.
+// Four pages: Home, Slides, Method and the tool. The tool fills the screen with the glass nav pill over the map.
+// The map (MapLibre) and each page load in their own chunk.
 const ToolPage = lazy(() => import('./tool/ToolPage'));
-const ResearchPanel = lazy(() => import('./pages/ResearchPanel'));
+const Method = lazy(() => import('./pages/Research'));
 const Home = lazy(() => import('./pages/Home'));
 const Slides = lazy(() => import('./pages/Slides'));
 
@@ -14,16 +13,15 @@ export default function App() {
   const page = usePage();
   if (page === 'home') return <Suspense fallback={null}><Home /></Suspense>;
   if (page === 'slides') return <Suspense fallback={null}><Slides /></Suspense>;
+  if (page === 'method') return <Suspense fallback={null}><Method /></Suspense>;
   return <Tool />;
 }
 
-/** The tool screen (map, panels, Research). Home and the slides do not load the map. */
+/** The tool screen (map and panels). The other pages do not load the map. */
 function Tool() {
-  const research = useResearch();
-
   useEffect(() => {
-    document.title = research ? 'Room on the lot · Backyard Homes PA' : 'Backyard Homes PA';
-  }, [research]);
+    document.title = 'Backyard Homes PA';
+  }, []);
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#eef0f2]">
@@ -35,9 +33,6 @@ function Tool() {
         }
       >
         <ToolPage />
-      </Suspense>
-      <Suspense fallback={null}>
-        <AnimatePresence>{research && <ResearchPanel key="research" course={research} />}</AnimatePresence>
       </Suspense>
       <TopBar />
     </div>

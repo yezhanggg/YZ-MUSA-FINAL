@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { cx } from '../lib/cx';
 
 export const PANEL = 'flex flex-col overflow-hidden rounded-2xl bg-white/95 shadow-[0_10px_40px_-10px_rgba(15,23,42,0.28)] ring-1 ring-black/5 backdrop-blur';
-export const PANEL_BODY = 'scroll-quiet min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4';
+export const PANEL_BODY = 'scroll-quiet min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-1';
 
 export function PanelHeader({ eyebrow, title, sub, actions, children }: { eyebrow?: ReactNode; title: ReactNode; sub?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (

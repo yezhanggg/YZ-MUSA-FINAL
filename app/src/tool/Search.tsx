@@ -62,6 +62,48 @@ async function photon(text: string, signal: AbortSignal): Promise<Hit[]> {
     });
 }
 
+/** Example asks typed into the empty dock box, one after another, to show what the box takes. */
+const HINTS = ['Try 305 Alice St, Pittsburgh', 'Ask ParcelIQ: can I build a backyard home here?', 'Ask ParcelIQ: what changes under HB 2186?', 'Search an address or ask ParcelIQ'];
+
+/** Types each hint, holds it, erases it and moves on. Off (null) while the box is in use or motion is reduced. */
+function useTypedHint(on: boolean): string | null {
+  const [hint, setHint] = useState<string | null>(null);
+  useEffect(() => {
+    if (!on || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return void setHint(null);
+    let i = 0;
+    let n = 0;
+    let back = false;
+    let t = 0;
+    const step = () => {
+      const h = HINTS[i];
+      if (!back) {
+        n += 1;
+        setHint(h.slice(0, n));
+        if (n >= h.length) {
+          back = true;
+          t = window.setTimeout(step, 2200);
+          return;
+        }
+        t = window.setTimeout(step, 45);
+      } else {
+        n -= 2;
+        setHint(n > 0 ? h.slice(0, n) : '');
+        if (n <= 0) {
+          back = false;
+          n = 0;
+          i = (i + 1) % HINTS.length;
+          t = window.setTimeout(step, 350);
+          return;
+        }
+        t = window.setTimeout(step, 18);
+      }
+    };
+    t = window.setTimeout(step, 600);
+    return () => window.clearTimeout(t);
+  }, [on]);
+  return hint;
+}
+
 /** `joined`: ParcelIQ sits right on top of the box (dock mode), so the box's top corners are square. */
 export default function Search({ dock = false, joined = false }: { dock?: boolean; joined?: boolean }) {
   const [q, setQ] = useState('');
@@ -226,9 +268,12 @@ export default function Search({ dock = false, joined = false }: { dock?: boolea
   };
 
   const showList = open && rows > 0;
+  // The idle dock box turns a slow gradient ring and types example asks, so it catches the eye until it is used.
+  const idle = dock && !joined && ready && !q;
+  const hint = useTypedHint(idle);
 
   return (
-    <div className="relative">
+    <div className={cx('relative', idle && 'piq-glow')}>
       <div className={cx('flex h-11 items-center gap-2 rounded-xl bg-white pl-3 pr-1.5 ring-1 transition-shadow', dock && (joined ? 'h-11 rounded-full bg-stone-100 pl-4 ring-stone-200' : 'h-12 rounded-full pl-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.45)]'), showList ? 'shadow-[0_0_0_4px_rgba(124,58,237,0.12)] ring-violet-400' : 'ring-stone-300 hover:ring-stone-400 focus-within:shadow-[0_0_0_4px_rgba(124,58,237,0.12)] focus-within:ring-violet-400')}>
         {loading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-violet-600" /> : question ? <Sparkles className="h-4 w-4 shrink-0 text-violet-600" /> : <SearchIcon className="h-4 w-4 shrink-0 text-slate-500" />}
         <input
@@ -252,7 +297,7 @@ export default function Search({ dock = false, joined = false }: { dock?: boolea
           aria-expanded={showList}
           aria-autocomplete="list"
           aria-label={dock ? 'Search an address in Pennsylvania, or ask ParcelIQ' : 'Search an address in Pennsylvania'}
-          placeholder={ready ? (dock ? 'Search an address or ask ParcelIQ' : 'Search an address in PA') : 'Loading map data…'}
+          placeholder={ready ? (dock ? (hint ?? 'Search an address or ask ParcelIQ') : 'Search an address in PA') : 'Loading map data…'}
           autoComplete="off"
           className="min-w-0 flex-1 bg-transparent text-body text-slate-900 outline-none placeholder:text-slate-500 disabled:cursor-wait [&::-webkit-search-cancel-button]:hidden"
         />

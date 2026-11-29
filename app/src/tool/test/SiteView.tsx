@@ -6,9 +6,8 @@
 // Linked views: while the box is dragged, the main map's unit box moves with it on every frame (one box, drawn into
 // both maps once per animation frame); letting go writes the spot to the store, which both maps then draw from.
 // Zoom works like the main map: scroll wheel, trackpad scroll and pinch zoom around the pointer, double-click zooms,
-// + and - buttons. So the panel never gets stuck, the wheel goes to the map only once the pointer has rested on it
-// (REST_MS without scrolling, or a click on it); a scroll that passes over the map scrolls the panel, and at the
-// zoom limits the wheel goes back to the panel. Drag off the box pans; Cmd (Ctrl on Windows) + drag turns the view
+// + and - buttons. With the pointer on the map the wheel zooms it and never scrolls the panel; off the map the wheel
+// scrolls the panel. Drag off the box pans; Cmd (Ctrl on Windows) + drag turns the view
 // (sideways: bearing, up and down: pitch, 0 to 70 degrees). Recentre frames the lot and resets bearing and pitch.
 // 3D stands on the ground from our terrain tiles where the place has them (terrain.ts), Top is flat. A steep or
 // sloping lot is turned to look across the slope once the ground has loaded, so the hill shows side-on.
@@ -28,8 +27,6 @@ import { acrossSlopeBearing, applyTerrain, fitScale, groundPlane, placeOfLot, sa
 const PITCH_3D = 50;
 /** A sloping lot, turned to look across its slope: a little lower, so the hill shows in profile. */
 const PITCH_SLOPE = 60;
-/** The pointer rests this long on the site view before the wheel zooms it. */
-const REST_MS = 400;
 const MAX_PITCH = 70;
 /** How far the view may zoom out from and in on the framed lot. */
 const ZOOM_OUT = 3;
@@ -135,39 +132,10 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     const onZoom = () => setZoom({ z: map.getZoom(), min: map.getMinZoom(), max: map.getMaxZoom() });
     map.on('zoomend', onZoom);
     map.on('load', onZoom);
-    // The wheel: zoom once the pointer has rested on the map (or after a click on it), else scroll the panel.
-    // A pinch arrives as Ctrl + wheel and always zooms. At a zoom limit the wheel goes back to the panel.
-    let armed = false;
-    let rest: number | undefined;
-    const arm = () => {
-      window.clearTimeout(rest);
-      rest = window.setTimeout(() => (armed = true), REST_MS);
-    };
-    const onEnter = () => !armed && arm();
-    const onLeave = () => {
-      window.clearTimeout(rest);
-      armed = false;
-    };
-    const onDown = () => {
-      window.clearTimeout(rest);
-      armed = true;
-    };
-    const gate = (e: WheelEvent) => {
-      if (e.ctrlKey) return; // pinch
-      if (!armed) {
-        e.stopPropagation(); // the panel scrolls; keep waiting for the pointer to rest
-        arm();
-        return;
-      }
-      const z = map.getZoom();
-      const zoomIn = e.deltaY < 0;
-      if ((zoomIn && z >= map.getMaxZoom() - 0.01) || (!zoomIn && z <= map.getMinZoom() + 0.01)) e.stopPropagation();
-    };
-    container.addEventListener('pointerenter', onEnter);
-    container.addEventListener('pointermove', onEnter);
-    container.addEventListener('pointerleave', onLeave);
-    container.addEventListener('pointerdown', onDown);
-    container.addEventListener('wheel', gate, { capture: true });
+    // The wheel over the map always zooms it (MapLibre), and the panel never scrolls under it, even at a zoom limit.
+    // Off the map, the wheel scrolls the panel as usual.
+    const hold = (e: WheelEvent) => e.preventDefault();
+    container.addEventListener('wheel', hold, { passive: false });
     // Cmd (Ctrl on Windows) + drag turns the view. Caught before MapLibre's pan and the box drag.
     const mac = /Mac|iPhone|iPad/.test(navigator.platform);
     let orbit: { x: number; y: number; bearing: number; pitch: number } | null = null;
@@ -215,13 +183,8 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     const detachDrag = attachBoxDrag(map, ['site-unit-fill', 'site-unit-3d', 'site-model-3d']);
     return () => {
       ro.disconnect();
-      container.removeEventListener('wheel', gate, { capture: true });
-      container.removeEventListener('pointerenter', onEnter);
-      container.removeEventListener('pointermove', onEnter);
-      container.removeEventListener('pointerleave', onLeave);
-      container.removeEventListener('pointerdown', onDown);
+      container.removeEventListener('wheel', hold);
       container.removeEventListener('pointerdown', orbitStart, { capture: true });
-      window.clearTimeout(rest);
       orbitEnd();
       detachDrag();
       container.removeEventListener('click', onCreditsClick);
