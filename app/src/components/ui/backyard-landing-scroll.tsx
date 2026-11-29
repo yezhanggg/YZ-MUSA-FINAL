@@ -1,5 +1,5 @@
 // Landing for Backyard Homes PA, in the style of a scroll story: the sky opens on load, the headline
-// lands line by line and a real lot card rises out of the grass. Scrolling folds the hero into a header
+// lands line by line, alone on the first screen; the first scroll brings in a real lot with its fit test. Scrolling folds the hero into a header
 // and steps through three tabs: the bill, the method, the check. The 1440 x 900 design scales to fit;
 // narrow screens get a stacked page instead. Reduced motion skips the intro.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -34,6 +34,17 @@ export interface BackyardLandingProps {
 const W = 1440;
 const H = 900;
 const STORY = 2600; // scroll length of the story, in design px
+/** Once the lot and its fit test are fully in (story point HOLD_AT), the story stands still for HOLD design px of
+ *  scrolling, so a quick scroll does not skip past it. */
+const HOLD_AT = 0.155;
+const HOLD = 1100;
+const HOLD_PX = HOLD_AT * STORY;
+/** Scroll share of the page (0 to 1) to story point, with the pause on the lot; and back, for the tab buttons. */
+const storyOf = (r: number) => {
+  const px = r * (STORY + HOLD);
+  return px < HOLD_PX ? px / STORY : px < HOLD_PX + HOLD ? HOLD_AT : (px - HOLD) / STORY;
+};
+const scrollOf = (s: number) => (s * STORY + (s > HOLD_AT ? HOLD : 0)) / (STORY + HOLD);
 
 
 const CSS = `
@@ -46,25 +57,31 @@ const CSS = `
 .bhl a,.bhm a{color:inherit;text-decoration:none}
 .bhl .hero{position:absolute;left:0;top:0;width:100%;height:var(--hd,900px);border-radius:0 0 36px 36px;overflow:hidden;z-index:2}
 .bhl .scene{position:absolute;inset:0;transform-origin:50% 30%}
-.bhl .h1{position:absolute;left:0;right:0;top:calc(150px + var(--dy,0px));margin:0;text-align:center;font-size:40px;line-height:46px;color:#16151c;z-index:4}
+.bhl .h1{position:absolute;left:0;right:0;top:calc(var(--hd,900px) / 2 - 96px);margin:0;text-align:center;font-size:40px;line-height:46px;color:#16151c;z-index:4}
 .bhl .h1 span,.bhl .h2 span{display:block}
 .bhl .h2{position:absolute;left:0;right:0;top:132px;margin:0;text-align:center;font-size:40px;line-height:46px;color:#16151c;z-index:4;opacity:0}
-.bhl .card{position:absolute;left:calc(50% - 348px);top:calc(340px + var(--dy,0px));width:696px;height:380px;border-radius:26px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(14px);z-index:2;box-shadow:0 30px 70px -36px rgba(50,40,110,.45)}
-.bhl .card .ph{position:absolute;left:18px;top:18px;width:300px;height:344px;border-radius:16px;overflow:hidden;background:#cfd8d2}
-.bhl .card .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.bhl .card .ph small{position:absolute;left:10px;bottom:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px}
-.bhl .card .hd{position:absolute;left:340px;top:26px;right:24px}
-.bhl .card .hd b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em}
-.bhl .card .hd span{display:block;margin-top:3px;font-size:12px;color:#8a8a8a}
-.bhl .tiles{position:absolute;left:340px;top:88px;right:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.bhl .tile{background:#fff;border-radius:12px;padding:11px 12px;height:92px}
-.bhl .tile small{display:block;font-size:11px;color:#a3a3a3}
-.bhl .tile b{display:block;margin-top:10px;font-size:25px;line-height:1;font-weight:500;letter-spacing:-.04em}
-.bhl .tile em{display:block;margin-top:5px;font-style:normal;font-size:10.5px;color:#555}
-.bhl .msg{position:absolute;left:340px;top:196px;right:24px;background:#fff;border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.45;color:#3a3a3a}
+.bhl .card{position:absolute;left:calc(50% - 445px);top:calc(var(--hd,900px) / 2 - 196px);width:1080px;height:440px;z-index:2}
+.bhl .ph{position:absolute;left:0;top:0;width:440px;height:440px;border-radius:30px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(40,30,100,.55),0 0 0 1px rgba(255,255,255,.6)}
+.bhl .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.bhl .ph small{position:absolute;left:14px;bottom:14px;padding:4px 9px;border-radius:999px;background:rgba(20,18,30,.55);backdrop-filter:blur(6px);color:#fff;font-size:10.5px}
+.bhl .callouts{position:absolute;left:-190px;top:0;width:640px;height:440px;pointer-events:none;overflow:visible}
+.bhl .co{position:absolute;left:0;width:150px;text-align:right;font-size:12.5px;line-height:1.3;color:#2b2838}
+.bhl .co b{display:block;font-size:13.5px;font-weight:600;color:#141414}
+.bhl .co i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.bhl .facts{position:absolute;left:510px;top:6px;right:0}
+.bhl .kick{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--violet)}
+.bhl .addr{margin:10px 0 0;font-size:50px;line-height:1;color:#141414}
+.bhl .addr-sub{margin-top:10px;font-size:14px;color:#5e5a6e}
+.bhl .stats{margin-top:34px;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid rgba(20,20,20,.12)}
+.bhl .stat{padding:18px 18px 0 0}
+.bhl .stat + .stat{padding-left:20px;border-left:1px solid rgba(20,20,20,.12)}
+.bhl .stat small{display:block;font-size:12px;color:#6b6879}
+.bhl .stat b{display:block;margin-top:10px;font-size:42px;line-height:1;font-weight:500;letter-spacing:-.045em;color:#141414}
+.bhl .stat em{display:block;margin-top:8px;font-style:normal;font-size:12.5px;color:#4a4658}
+.bhl .msg{margin-top:30px;font-size:14px;line-height:1.55;color:#3a3648;max-width:500px}
 .bhl .msg p{margin:0;overflow:hidden}
-.bhl .msg .t{display:flex;align-items:center;gap:7px;font-weight:600;font-size:11.5px;color:#141414}
-.bhl .msg .t i{width:8px;height:8px;border-radius:50%;background:var(--violet)}
+.bhl .msg .t{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#141414}
+.bhl .msg .t i{width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.18)}
 .bhl .cur{position:absolute;left:0;top:0;z-index:6;pointer-events:none;opacity:0}
 .bhl .cur svg{width:16px;height:16px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 .bhl .cur span{position:absolute;left:13px;top:13px;height:20px;padding:0 8px;border-radius:6px;background:var(--violet);color:#fff;font-size:10.5px;font-weight:500;display:flex;align-items:center;white-space:nowrap}
@@ -149,6 +166,13 @@ function Bars({ bars }: { bars: PlaceBar[] }) {
   );
 }
 
+/** Callouts on the home lot photo (440 px square): label row y, and the point it marks in photo px. */
+const CALLOUTS = [
+  { label: 'Room for the unit', note: '27 × 36 ft in the back', color: '#8b5cf6', y: 120, px: 250, py: 140 },
+  { label: 'Lot line', note: 'from the city parcels', color: '#ffffff', y: 230, px: 262, py: 232 },
+  { label: 'House', note: 'from building outlines', color: '#eab308', y: 330, px: 196, py: 262 },
+];
+
 const HEADLINE = ['Room for a backyard home', 'on over a million Pennsylvania lots,', 'read from the sky and the law.'];
 
 function Story(p: BackyardLandingProps) {
@@ -165,7 +189,7 @@ function Story(p: BackyardLandingProps) {
       const z = Math.min(root.clientWidth / W, root.clientHeight / H) || 1;
       HD = Math.max(H, root.clientHeight / z);
       pg.style.zoom = String(z);
-      pg.style.height = `${STORY + HD}px`;
+      pg.style.height = `${STORY + HOLD + HD}px`;
       pg.style.setProperty('--wd', `${Math.max(W, root.clientWidth / z)}px`);
       pg.style.setProperty('--hd', `${HD}px`);
       pg.style.setProperty('--dy', `${(HD - H) / 2}px`);
@@ -194,23 +218,23 @@ function Story(p: BackyardLandingProps) {
     const SPLITS = [0.4, 0.6, 0.8, 1];
 
     const render = (t: number, s: number) => {
-      // load: the backdrop opens, the nav, the headline line by line, then the lot card rises
+      // load: the backdrop opens, the nav, then the headline line by line
       const grow = ease(prog(t, 0.1, 0.9)), collapse = easeIO(prog(s, 0.2, 0.32));
       hero.style.height = `${(HD * grow - (HD - 316) * collapse).toFixed(1)}px`;
       nav.style.opacity = ease(prog(t, 0.72, 1)).toFixed(3);
-      // scroll 1: the copy lifts away, the card climbs while the fit test answers
-      const out = 1 - easeIO(prog(s, 0.015, 0.1)), lift = -110 * easeIO(prog(s, 0, 0.12));
+      // first screen: the headline alone. scroll 1: it lifts away and the lot rises in while the fit test answers
+      const out = 1 - easeIO(prog(s, 0.01, 0.06)), lift = -140 * easeIO(prog(s, 0, 0.07));
       heads.forEach((el, i) => soft(el, ease(prog(t, 0.95 + i * 0.2, 1.5 + i * 0.2)), lift * (1 - i * 0.1), out));
-      const up = ease(prog(t, 1.5, 2.2)), climb = easeIO(prog(s, 0.02, 0.13)), sink = easeIO(prog(s, 0.17, 0.24));
-      card.style.transform = `translateY(${(60 * (1 - up) - 160 * climb + 420 * sink).toFixed(1)}px) scale(${(1 + climb * 0.04).toFixed(4)})`;
+      const up = easeIO(prog(s, 0.03, 0.1)), sink = easeIO(prog(s, 0.17, 0.24));
+      card.style.transform = `translateY(${(180 * (1 - up) + 420 * sink).toFixed(1)}px) scale(${(0.96 + up * 0.04).toFixed(4)})`;
       card.style.opacity = (up * (1 - prog(s, 0.2, 0.25))).toFixed(3);
-      scene.style.transform = `scale(${(1 + 0.045 * climb * (1 - collapse)).toFixed(4)})`;
-      reveal(lines[0], ease(prog(s, 0.06, 0.09)));
-      reveal(lines[1], ease(prog(s, 0.09, 0.12)));
-      const ck = easeIO(prog(s, 0.04, 0.15));
-      cur.style.opacity = (ease(prog(s, 0.03, 0.06)) * (1 - prog(s, 0.17, 0.2))).toFixed(3);
-      cur.style.transform = `translate(${(600 - 380 * ck).toFixed(1)}px,${(30 + 120 * ck).toFixed(1)}px)`;
-      hint.style.opacity = (prog(t, 2.2, 2.6) * (1 - prog(s, 0, 0.015))).toFixed(3);
+      scene.style.transform = `scale(${(1 + 0.03 * up * (1 - collapse)).toFixed(4)})`;
+      reveal(lines[0], ease(prog(s, 0.1, 0.125)));
+      reveal(lines[1], ease(prog(s, 0.125, 0.15)));
+      const ck = easeIO(prog(s, 0.09, 0.16));
+      cur.style.opacity = (ease(prog(s, 0.08, 0.1)) * (1 - prog(s, 0.17, 0.2))).toFixed(3);
+      cur.style.transform = `translate(${(820 - 570 * ck).toFixed(1)}px,${(60 + 80 * ck).toFixed(1)}px)`;
+      hint.style.opacity = (prog(t, 1.8, 2.2) * (1 - prog(s, 0, 0.012))).toFixed(3);
       // scroll 2: the hero folds into a header band, the second headline arrives
       h2.style.opacity = s > 0.27 ? '1' : '0';
       soft(h2s[0], ease(prog(s, 0.28, 0.33)));
@@ -246,7 +270,7 @@ function Story(p: BackyardLandingProps) {
     const max = () => Math.max(1, root.scrollHeight - root.clientHeight);
     const tick = (now: number) => {
       const t = (now - t0) / 1000;
-      sT = clamp(root.scrollTop / max());
+      sT = storyOf(clamp(root.scrollTop / max()));
       sC = still ? sT : sC + (sT - sC) * 0.12;
       if (Math.abs(sT - sC) < 0.0003) sC = sT;
       render(t, sC);
@@ -257,7 +281,7 @@ function Story(p: BackyardLandingProps) {
     };
     root.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('resize', wake);
-    const go = (s: number) => root.scrollTo({ top: s * max(), behavior: still ? 'auto' : 'smooth' });
+    const go = (s: number) => root.scrollTo({ top: scrollOf(s) * max(), behavior: still ? 'auto' : 'smooth' });
     const onTab = [0.5, 0.7, 0.95].map((s) => () => go(s));
     tabEls.forEach((el, i) => el.addEventListener('click', onTab[i]));
     raf = requestAnimationFrame(tick);
@@ -318,33 +342,53 @@ function Story(p: BackyardLandingProps) {
                   <img src={p.lotImage} alt="Aerial photo of 305 Alice St, Pittsburgh: the lot line in white, the house in yellow and the spot for a backyard home in violet" />
                   <small>Aerial photo, PEMA 2022</small>
                 </div>
-                <div className="hd">
-                  <b>305 Alice St, Pittsburgh</b>
-                  <span>4,388 sq ft lot · zoned R1D-M</span>
-                </div>
-                <div className="tiles">
-                  <div className="tile">
-                    <small>Room for</small>
-                    <b style={{ color: '#5f7d3f' }}>1,000</b>
-                    <em>sq ft, 27 × 36 ft</em>
+                {/* Labels left of the photo, each with a thin line to what it names (points in photo px, photo at x 190). */}
+                <svg className="callouts" viewBox="0 0 640 440" aria-hidden>
+                  {CALLOUTS.map((c) => (
+                    <g key={c.label}>
+                      <path d={`M156 ${c.y} H172 L${190 + c.px} ${c.py}`} fill="none" stroke="rgba(20,16,40,.35)" strokeWidth="3" strokeLinecap="round" />
+                      <path d={`M156 ${c.y} H172 L${190 + c.px} ${c.py}`} fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" />
+                      <circle cx={190 + c.px} cy={c.py} r="4.5" fill={c.color} stroke="#fff" strokeWidth="1.5" />
+                    </g>
+                  ))}
+                </svg>
+                {CALLOUTS.map((c) => (
+                  <div key={c.label} className="co" style={{ left: -190, top: c.y - 17 }}>
+                    <b>
+                      <i style={{ background: c.color, boxShadow: c.color === '#ffffff' ? 'inset 0 0 0 1px rgba(0,0,0,.25)' : undefined }} />
+                      {c.label}
+                    </b>
+                    {c.note}
                   </div>
-                  <div className="tile">
-                    <small>Today</small>
-                    <b>Fits</b>
-                    <em>by exception</em>
+                ))}
+                <div className="facts">
+                  <div className="kick">One lot, tested</div>
+                  <h2 className="addr serif">305 Alice St, Pittsburgh</h2>
+                  <div className="addr-sub">4,388 sq ft lot · zoned R1D-M · Allegheny County</div>
+                  <div className="stats">
+                    <div className="stat">
+                      <small>Room for</small>
+                      <b style={{ color: '#5f7d3f' }}>1,000</b>
+                      <em>sq ft, 27 × 36 ft</em>
+                    </div>
+                    <div className="stat">
+                      <small>Today</small>
+                      <b>Fits</b>
+                      <em>by exception</em>
+                    </div>
+                    <div className="stat">
+                      <small>Under HB 2186</small>
+                      <b style={{ color: '#7c3aed' }}>Fits</b>
+                      <em>allowed</em>
+                    </div>
                   </div>
-                  <div className="tile">
-                    <small>HB 2186</small>
-                    <b style={{ color: '#7c3aed' }}>Fits</b>
-                    <em>allowed</em>
+                  <div className="msg">
+                    <div className="t">
+                      <i /> Fit test
+                    </div>
+                    <p data-k="line">The house (yellow) and the setbacks leave a 27 × 36 ft spot in the back yard (violet).</p>
+                    <p data-k="line">Every lot gets the same test, today and under the bill.</p>
                   </div>
-                </div>
-                <div className="msg">
-                  <div className="t">
-                    <i /> Fit test
-                  </div>
-                  <p data-k="line">The house (yellow) and the setbacks leave a 27 × 36 ft spot in the back yard (violet).</p>
-                  <p data-k="line">Every lot gets the same test, today and under the bill.</p>
                 </div>
                 <div className="cur" data-k="cur">
                   <svg viewBox="0 0 16 16">
