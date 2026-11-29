@@ -114,13 +114,20 @@ def test_montgomery_conditional_use_paths() -> None:
     assert mont._cu_paths({"approval_path": "variance", "approval_by_type": {"internal": "conditional_use"}})
     assert mont._cu_paths({"path_to_ask": {"path": "conditional_use"}})
     # A path for another district (approval_by_district) is not this lot's path.
-    assert not mont._cu_paths({"approval_path": "by_right", "approval_by_district": {"IN": {"path": "conditional_use"}}})
+    assert not mont._cu_paths(
+        {"approval_path": "by_right", "approval_by_district": {"IN": {"path": "conditional_use"}}}
+    )
 
 
 def test_montgomery_conditional_use_lots_found_from_the_rule_files() -> None:
     lots = pd.DataFrame(
         {
-            "rule_file": ["pa_montgomery_skippack", "pa_montgomery_skippack", "pa_montgomery_conshohocken", "pa_montgomery_narberth"],
+            "rule_file": [
+                "pa_montgomery_skippack",
+                "pa_montgomery_skippack",
+                "pa_montgomery_conshohocken",
+                "pa_montgomery_narberth",
+            ],
             "zoning": ["VC", "R2", "R-O", "3A"],
             "housing_type": ["single_family_detached"] * 4,
         }
@@ -162,10 +169,18 @@ def test_montgomery_base_rows_kept_inside_the_old_area() -> None:
 
     crs = "EPSG:2272"
     area = box(0, 0, 100, 100)
-    base = gpd.GeoDataFrame({"name": ["OLD A", "OLD B"]}, geometry=[LineString([(1, 1), (5, 5)]), LineString([(90, 90), (150, 150)])], crs=crs)
+    base = gpd.GeoDataFrame(
+        {"name": ["OLD A", "OLD B"]},
+        geometry=[LineString([(1, 1), (5, 5)]), LineString([(90, 90), (150, 150)])],
+        crs=crs,
+    )
     new = gpd.GeoDataFrame(
         {"name": ["NEW A", "NEW B", "FAR"], "added": [1, 2, 3]},
-        geometry=[LineString([(1, 1), (6, 6)]), LineString([(90, 90), (160, 160)]), LineString([(200, 200), (300, 300)])],
+        geometry=[
+            LineString([(1, 1), (6, 6)]),
+            LineString([(90, 90), (160, 160)]),
+            LineString([(200, 200), (300, 300)]),
+        ],
         crs=crs,
     )
     out = mont.with_base(new, base, area)

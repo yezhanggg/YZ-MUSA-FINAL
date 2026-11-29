@@ -475,7 +475,7 @@ def add_housing(lots: gpd.GeoDataFrame, bldgs: gpd.GeoDataFrame) -> gpd.GeoDataF
     has_main = out["lot_id"].isin(mains["lot_id"])
     units = pd.to_numeric(out["units"], errors="coerce").where(has_main)
     out["units"] = units
-    types = []
+    types: list[str | None] = []
     for u, d, c in zip(units, out["dwelling_type"], out["wall_chain"], strict=True):
         if pd.isna(u):
             types.append(None)

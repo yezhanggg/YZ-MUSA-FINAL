@@ -100,7 +100,9 @@ def _pack_children(v: dict[str, Any], earlier: list[tuple[str, Any]], depth: int
         if hit is not None:
             v[k] = {"$same": hit}
         elif isinstance(x, dict) and depth < MAX_DEPTH:
-            _pack_children(x, [(e, ev[k]) for e, ev in earlier if isinstance(ev, dict) and isinstance(ev.get(k), dict)], depth + 1)
+            _pack_children(
+                x, [(e, ev[k]) for e, ev in earlier if isinstance(ev, dict) and isinstance(ev.get(k), dict)], depth + 1
+            )
 
 
 def _unpack_children(v: dict[str, Any], b: dict[str, Any], path: tuple[str, ...]) -> None:

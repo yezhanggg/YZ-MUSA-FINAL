@@ -185,4 +185,7 @@ def test_publish_packs_tract_files_and_gzips_the_lot_index(tmp_path):
     # The lot index is published gzipped only, and the manifest names it for the app.
     assert json.loads(gzip.decompress((pub / "lot_tract.json.gz").read_bytes())) == {"42003-1": "42003000100"}
     assert not (pub / "lot_tract.json").exists()
-    assert json.loads((pub / "manifest.json").read_text())["published"] == {"lot_tract": "lot_tract.json.gz", "pack": "pack1"}
+    assert json.loads((pub / "manifest.json").read_text())["published"] == {
+        "lot_tract": "lot_tract.json.gz",
+        "pack": "pack1",
+    }

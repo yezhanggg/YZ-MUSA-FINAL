@@ -370,7 +370,9 @@ def fill_tile(h: np.ndarray, valid: np.ndarray) -> np.ndarray:
     return out
 
 
-def lot_tile_mask(place: str, lots_dir: Path, minzoom: int, maxzoom: int, ring: int = 1) -> dict[int, set[tuple[int, int]]]:
+def lot_tile_mask(
+    place: str, lots_dir: Path, minzoom: int, maxzoom: int, ring: int = 1
+) -> dict[int, set[tuple[int, int]]]:
     """Tiles to write per zoom: the max-zoom tiles that hold a lot, with a ring of `ring` tiles around them, and their
     parents. A county place spreads its towns over a wide box; without the mask the file covers the empty land between
     them too (Chester County's 14 towns: 380 MB against GitHub's 100 MiB file limit)."""
@@ -386,7 +388,9 @@ def lot_tile_mask(place: str, lots_dir: Path, minzoom: int, maxzoom: int, ring: 
     return {z: {(x >> (maxzoom - z), y >> (maxzoom - z)) for x, y in base} for z in range(minzoom, maxzoom + 1)}
 
 
-def build(place: str, lots_dir: Path, minzoom: int, maxzoom: int, step: float, work: Path, ring: int = 1) -> dict[str, object]:
+def build(
+    place: str, lots_dir: Path, minzoom: int, maxzoom: int, step: float, work: Path, ring: int = 1
+) -> dict[str, object]:
     import rasterio
 
     data_root = lots_dir.parent
@@ -451,7 +455,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--maxzoom", type=int, default=16)
     ap.add_argument("--step", type=float, default=0.1, help="height rounding in metres before encoding")
     ap.add_argument("--lots-dir", default=os.environ.get("LOT_DATA_DIR", str(Path.home() / "musa-drive" / "lots")))
-    ap.add_argument("--ring", type=int, default=1, help="tiles kept around each lot's max-zoom tile (0: only tiles under lots)")
+    ap.add_argument(
+        "--ring", type=int, default=1, help="tiles kept around each lot's max-zoom tile (0: only tiles under lots)"
+    )
     ap.add_argument("--work", default=str(Path.home() / "Library" / "Caches" / "yz-musa" / "terrain-tiles"))
     a = ap.parse_args(argv)
     lots_dir = Path(a.lots_dir)

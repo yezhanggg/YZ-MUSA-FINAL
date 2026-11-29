@@ -400,7 +400,8 @@ def test_data_version_date_is_fixed_per_build(tmp_path: Path) -> None:
     assert bl.data_version("pittsburgh", {}, tmp_path, started=day2) == f"pittsburgh-20261128-{digest}"
     # Tracts built before midnight with this hash: the next day's run keeps their date
     (tmp_path / "progress.jsonl").write_text(
-        json.dumps({"tract": "42003000100", "ok": 1, "errors": 0, "data_version": first}) + "\n"
+        json.dumps({"tract": "42003000100", "ok": 1, "errors": 0, "data_version": first})
+        + "\n"
         + json.dumps({"tract": "42003000200", "ok": 1, "errors": 0, "data_version": "pittsburgh-20261101-0000000000"})
         + "\n"
     )

@@ -267,7 +267,7 @@ def rule_answer(rule: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
     legal = RULE_CLASS.get(raw or "", "unknown")
     status, legal, in_doubt = _counted(rule, raw, status, legal)
     if status in ("not_addressed", "prohibited") and any(
-        RULE_STATUS.get(it.get("status"), "") in ("by_right", "limited") for it in _overlay_items(rule)
+        RULE_STATUS.get(str(it.get("status")), "") in ("by_right", "limited") for it in _overlay_items(rule)
     ):
         status = "limited"  # pass 30: no ADU rule town-wide, but an overlay allows one
     detail = status_detail(rule, raw, entry.get("file", ""))

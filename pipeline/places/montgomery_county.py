@@ -36,7 +36,7 @@ import time
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import geopandas as gpd
 import numpy as np
@@ -103,15 +103,21 @@ TOWNS: tuple[Town, ...] = (
     Town("35", "Hatfield township", "Hatfield Township", "4209133120", "pa_montgomery_hatfield"),
     Town("36", "Horsham township", "Horsham Township", "4209135808", "pa_montgomery_horsham"),
     Town("37", "Limerick township", "Limerick Township", "4209143312", "pa_montgomery_limerick"),
-    Town("42", "Lower Pottsgrove township", "Lower Pottsgrove Township", "4209145072", "pa_montgomery_lower_pottsgrove"),
-    Town("43", "Lower Providence township", "Lower Providence Township", "4209145080", "pa_montgomery_lower_providence"),
+    Town(
+        "42", "Lower Pottsgrove township", "Lower Pottsgrove Township", "4209145072", "pa_montgomery_lower_pottsgrove"
+    ),
+    Town(
+        "43", "Lower Providence township", "Lower Providence Township", "4209145080", "pa_montgomery_lower_providence"
+    ),
     Town("46", "Montgomery township", "Montgomery Township", "4209150640", "pa_montgomery_montgomery"),
     Town("49", "Plymouth township", "Plymouth Township", "4209161664", "pa_montgomery_plymouth"),
     Town("51", "Skippack township", "Skippack Township", "4209171016", "pa_montgomery_skippack"),
     Town("52", "Springfield township", "Springfield Township", "4209173088", "pa_montgomery_springfield"),
     Town("56", "Upper Gwynedd township", "Upper Gwynedd Township", "4209179056", "pa_montgomery_upper_gwynedd"),
     Town("58", "Upper Merion township", "Upper Merion Township", "4209179136", "pa_montgomery_upper_merion"),
-    Town("61", "Upper Providence township", "Upper Providence Township", "4209179256", "pa_montgomery_upper_providence"),
+    Town(
+        "61", "Upper Providence township", "Upper Providence Township", "4209179256", "pa_montgomery_upper_providence"
+    ),
     Town("63", "West Norriton township", "West Norriton Township", "4209183696", "pa_montgomery_west_norriton"),
     Town("65", "Whitemarsh township", "Whitemarsh Township", "4209184624", "pa_montgomery_whitemarsh"),
     Town("66", "Whitpain township", "Whitpain Township", "4209184888", "pa_montgomery_whitpain"),
@@ -619,7 +625,8 @@ def drop_conditional_use(lots: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     k = list(zip(lots["rule_file"], zone, lots["housing_type"].astype(str), strict=True))
     cu = np.array([x in keys for x in k])
     left = pd.DataFrame([x for x, c in zip(k, cu, strict=True) if c], columns=["rule_file", "zoning", "type"])
-    for (rf, z), n in left.groupby(["rule_file", "zoning"], dropna=False).size().items():
+    for key, n in left.groupby(["rule_file", "zoning"], dropna=False).size().items():
+        rf, z = cast(tuple[Any, Any], key)
         step(f"left out {n} lots in {rf} {z} (conditional use)")
     return lots[~cu].reset_index(drop=True)
 

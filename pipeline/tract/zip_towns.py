@@ -35,7 +35,9 @@ APP_OUT = REPO / "app" / "public" / "data" / "zip_towns.json"
 
 def read_block_points(path: Path) -> gpd.GeoDataFrame:
     """Blocks with homes, people and their internal point. The block shapes are not read."""
-    df = gpd.read_file(path, columns=["GEOID20", "HOUSING20", "POP20", "INTPTLAT20", "INTPTLON20"], ignore_geometry=True)
+    df = gpd.read_file(
+        path, columns=["GEOID20", "HOUSING20", "POP20", "INTPTLAT20", "INTPTLON20"], ignore_geometry=True
+    )
     pts = gpd.points_from_xy(df.INTPTLON20.astype(float), df.INTPTLAT20.astype(float), crs="EPSG:4326")
     return gpd.GeoDataFrame(
         {"block": df.GEOID20, "homes": df.HOUSING20.astype(int), "people": df.POP20.astype(int)}, geometry=pts
@@ -81,7 +83,9 @@ def main() -> None:
     placed = placed[~placed.town_geoid.str.endswith("00000")]  # open water
     out = zip_json(crosswalk(placed))
     APP_OUT.write_text(json.dumps(out, separators=(",", ":")))
-    print(f"blocks {len(placed):,}  zctas {len(out):,} of {len(shown):,} shown  wrote {APP_OUT} ({APP_OUT.stat().st_size / 1024:.0f} KB)")
+    print(
+        f"blocks {len(placed):,}  zctas {len(out):,} of {len(shown):,} shown  wrote {APP_OUT} ({APP_OUT.stat().st_size / 1024:.0f} KB)"
+    )
 
 
 if __name__ == "__main__":

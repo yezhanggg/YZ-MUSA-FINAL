@@ -58,7 +58,7 @@ import time
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import geopandas as gpd
 import numpy as np
@@ -641,7 +641,7 @@ def check(n: int = 1000, seed: int = 2026) -> dict[str, Any]:
         "sample_left_out_conditional_use": int(conditional_use_mask(sample).sum()),
         "buildings_in_sample_by_source": sb["source"].value_counts().to_dict(),
         "use_code_stem_by_type": {
-            str(k): {c: int(v) for c, v in row.items() if v} for k, row in cross.iterrows() if 100 <= k < 900
+            str(k): {c: int(v) for c, v in row.items() if v} for k, row in cross.iterrows() if 100 <= cast(int, k) < 900
         },
         "zoning_codes_not_in_rule_file": sorted(
             {

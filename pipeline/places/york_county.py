@@ -541,8 +541,8 @@ def join_lot_layers(lots: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
             o = ov[ov["MUNI_NAME"].astype(str).str.strip() == t.boundary]
             if sub.empty or o.empty:
                 continue
-            hit = names_at_points(sub, o, "lot_id", "ZN_OV_NAME")
-            out.loc[sub.index, "overlays"] = hit.to_numpy()
+            ov_names = names_at_points(sub, o, "lot_id", "ZN_OV_NAME")
+            out.loc[sub.index, "overlays"] = ov_names.to_numpy()
     for town, name in FLOOD_OVERLAY.items():
         hit = (out["town"] == town) & out["flood_zone"].notna()
         old = out.loc[hit, "overlays"]

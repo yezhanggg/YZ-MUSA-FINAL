@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import contextlib
 import dataclasses
 import datetime as dt
 import functools
@@ -2119,9 +2120,7 @@ def write_tract(
 # ---------------------------------------------------------------- run
 
 
-def data_version(
-    place: str, paths: dict[str, Path], out: Path | None = None, started: dt.date | None = None
-) -> str:
+def data_version(place: str, paths: dict[str, Path], out: Path | None = None, started: dt.date | None = None) -> str:
     """Changes when an input table, a rule file or this code changes: <place>-<YYYYMMDD>-<hash>. The date is fixed
     once per build: the date a tract was first built with this same hash (read from out's progress log and
     manifest), else the start date of this run (started, default today). So a build or a one-tract rebuild that
@@ -2158,10 +2157,8 @@ def _version_dates(out: Path | None, place: str, digest: str) -> list[str]:
     found = [e.get("data_version") for e in read_progress(out).values()]
     mpath = out / "manifest.json"
     if mpath.exists():
-        try:
+        with contextlib.suppress(OSError, ValueError):
             found.append(json.loads(mpath.read_text()).get("data_version"))
-        except (OSError, ValueError):
-            pass
     return [m.group(1) for v in found if isinstance(v, str) and (m := pat.match(v))]
 
 

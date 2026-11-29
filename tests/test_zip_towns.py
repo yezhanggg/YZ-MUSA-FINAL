@@ -16,7 +16,9 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def test_blocks_go_to_the_zcta_that_holds_their_point() -> None:
-    zctas = gpd.GeoDataFrame({"ZCTA5": ["15001", "15002"]}, geometry=[box(0, 0, 1, 1), box(1, 0, 2, 1)], crs="EPSG:4326")
+    zctas = gpd.GeoDataFrame(
+        {"ZCTA5": ["15001", "15002"]}, geometry=[box(0, 0, 1, 1), box(1, 0, 2, 1)], crs="EPSG:4326"
+    )
     blocks = gpd.GeoDataFrame(
         {"block": ["a", "b", "c"], "homes": [10, 5, 3], "people": [20, 9, 0]},
         geometry=[Point(0.5, 0.5), Point(1.5, 0.5), Point(5, 5)],

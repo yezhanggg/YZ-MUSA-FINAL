@@ -4712,20 +4712,20 @@ def _resolve_town(place: str, scenario: str, lot: dict[str, Any]) -> dict[str, A
     if not state:
         # pass 30: a gate whose test is a condition of the ADU status itself (Worcester: Option 3 only)
         for g, met in _status_only_if(data, lot, historic):
-            words = _status_words(status)
+            status_text = _status_words(status)
             if met is None:
                 text = (
-                    f"The code's ADU status is {words} only if {g['status_only_if']} ({g['section']}). "
+                    f"The code's ADU status is {status_text} only if {g['status_only_if']} ({g['section']}). "
                     "That was not given for this lot"
                 )
             elif met is False:
                 only_if_failed = True
                 text = (
-                    f"The code's ADU status ({words}) holds only if {g['status_only_if']} ({g['section']}). "
+                    f"The code's ADU status ({status_text}) holds only if {g['status_only_if']} ({g['section']}). "
                     "This lot does not qualify"
                 )
             else:
-                text = f"The code's ADU status is {words}: {g['status_only_if']} ({g['section']})"
+                text = f"The code's ADU status is {status_text}: {g['status_only_if']} ({g['section']})"
             conditions.append(_cond("adu_status", text, g, met))
         if ov_status and ov_status[1]["status"] != (status_leaf.get("value") if ov_status[0] == "open" else None):
             line = _overlay_status_line(ov_status)
