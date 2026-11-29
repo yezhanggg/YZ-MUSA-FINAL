@@ -15,7 +15,7 @@ Say once in the talk: not legal advice, not a zoning determination, parcel lines
 
 - Can a backyard home fit on this lot, and what is on the lot now?
 - Aerial images give land cover: buildings, trees, open ground, hard surface. Lot, building and street data give the geometry.
-- The tool answers for every 1 to 4 unit lot in 14 lot places: Philadelphia, Pittsburgh, Allentown, Erie, and towns in ten more counties (1,134,553 lots, Nov 28, 2026).
+- The tool answers for every 1 to 4 unit lot in 14 lot places: Philadelphia, Pittsburgh, Allentown, Erie, and towns in ten more counties (1,224,579 lots, Nov 29, 2026).
 
 ### 2. Data and labels (1.5 min)
 
@@ -113,9 +113,9 @@ All runs are scored on the same 109,183,195 test pixels, with 8 flips and turns 
 
 ### 7. Lot results (1 min)
 
-<!-- source: ~/musa-drive/lots/<place>/stats.json all.paths and by_town, read 2026-11-28 (lot data 13). Data versions as in docs/LIMITS.md "What works today" -->
+<!-- source: ~/musa-drive/lots/<place>/stats.json all.paths and by_town, read 2026-11-29 (lot data 14). Data versions as in docs/LIMITS.md "What works today" -->
 
-Lot data 13, Nov 28, 2026: 14 lot places, 100 towns, 1,134,553 lots.
+Lot data 14, Nov 29, 2026: 14 lot places, 117 towns, 1,224,579 lots.
 
 | Lot place | Lots | Any legal ADU path today | Detached unit legal and fits today | Same under HB 2186 |
 |---|---|---|---|---|
@@ -125,9 +125,9 @@ Lot data 13, Nov 28, 2026: 14 lot places, 100 towns, 1,134,553 lots.
 | Montgomery County (24 towns) | 142,072 | 47.2 % | 7.0 % | 63.0 % |
 | Delaware County (19 towns) | 104,738 | 26.9 % | 4.5 % | 63.1 % |
 | Lancaster County (11 towns) | 62,735 | 43.0 % | 20.4 % | 80.1 % |
-| Bucks County (8 towns) | 48,764 | 76.0 % | 5.0 % | 58.9 % |
-| Chester County (14 towns) | 42,306 | 66.8 % | 16.4 % | 72.3 % |
-| York County (7 towns) | 40,295 | 67.5 % | 13.7 % | 72.7 % |
+| Bucks County (15 towns) | 97,220 | 38.1 % | 2.5 % | 60.6 % |
+| Chester County (21 towns) | 71,743 | 39.4 % | 9.7 % | 69.9 % |
+| York County (10 towns) | 52,428 | 51.9 % | 10.5 % | 67.1 % |
 | Dauphin County (3 towns) | 35,475 | 92.8 % | 57.2 % | 67.1 % |
 | Northampton County (5 towns) | 33,695 | 66.8 % | 33.3 % | 68.3 % |
 | Erie | 26,150 | 99.6 % | 90.8 % | 90.1 % |
@@ -135,7 +135,7 @@ Lot data 13, Nov 28, 2026: 14 lot places, 100 towns, 1,134,553 lots.
 | Centre County (2 towns) | 6,827 | 69.6 % | 24.3 % | 81.8 % |
 
 - What stops it: in Philadelphia the law, in Pittsburgh yard space (40.7 %).
-- Towns differ a lot inside one county: Narberth 77.2 %, Upper Dublin 65.0 %, Lower Merion 0 % (no new detached unit by rule). In 59 of the 97 county-place towns it is 0 %.
+- Towns differ a lot inside one county: Narberth 77.2 %, Upper Dublin 65.0 %, Lower Merion 0 % (no new detached unit by rule). In 76 of the 114 county-place towns it is 0 %.
 - 600 sq ft detached fits under HB 2186 setbacks: Philadelphia 7.7 %, Pittsburgh 46.3 %.
 
 ### 8. What is not measured yet (30 s)

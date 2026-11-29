@@ -81,15 +81,17 @@ class Town:
     rule_file: str
 
 
-# Towns with a verified rule file whose districts the county zoning layer names and where the file gives
-# an ADU a path the lot record can hold (by right, administrator or special exception) in at least one
-# mapped district. First five checked 2026-11-13, the rest 2026-11-26 (rules.resolve on each layer
-# district, several lot sizes and house types).
-# Left out (verified files): Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield and
-# West Brandywine (no ADU path: variance everywhere, or a conditional use only), West Bradford (the
-# in-law unit is a conditional use in R-1 and R-1C, 450-11B(3)(e) and 450-12B(2)(d), variance
-# elsewhere), New Garden (the layer still has the old R-1 to R-4 map, 2016; the file has the new RL,
-# RM, RF, VC, VG and MUL districts).
+# Towns with a verified rule file whose districts the county zoning layer names. First five checked
+# 2026-11-13, the next nine 2026-11-26, the last seven 2026-11-29 (rules.resolve on each layer district,
+# several lot sizes and house types). Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield,
+# West Brandywine and West Bradford have no ADU path a lot record holds today outside a few districts:
+# the resolver gives a use variance with the reason, and HB 2186 gives by right, as Montgomery's
+# Springfield and Conshohocken. Their conditional use lots are left out (conditional_use_keys): East
+# Fallowfield MU, West Bradford R-1 and R-1C single family (the in-law unit, 450-11B(3)(e) and
+# 450-12B(2)(d)), and West Brandywine lots of 10 acres or more in R-1 to R-4, RM, L-2 and LI (the country
+# property, 200-15B(3)), read at the lot's own area.
+# Left out (verified file): New Garden (the layer still has the old R-1 to R-4 map, 2016; the file has the
+# new RL, RM, RF, VC, VG and MUL districts).
 # Drafted files (Kennett Square, Upper Uwchlan, East Vincent) wait for their check.
 TOWNS: tuple[Town, ...] = (
     Town(1, "West Chester borough", "pa_chester_west_chester"),
@@ -106,23 +108,38 @@ TOWNS: tuple[Town, ...] = (
     Town(53, "East Goshen township", "pa_chester_east_goshen"),
     Town(67, "Westtown township", "pa_chester_westtown"),
     Town(69, "East Nottingham township", "pa_chester_east_nottingham"),
+    Town(11, "Downingtown borough", "pa_chester_downingtown"),
+    Town(29, "West Brandywine township", "pa_chester_west_brandywine"),
+    Town(33, "Uwchlan township", "pa_chester_uwchlan"),
+    Town(41, "West Whiteland township", "pa_chester_west_whiteland"),
+    Town(43, "Tredyffrin township", "pa_chester_tredyffrin"),
+    Town(47, "East Fallowfield township", "pa_chester_east_fallowfield"),
+    Town(50, "West Bradford township", "pa_chester_west_bradford"),
 )
 MUNIS = tuple(t.muni for t in TOWNS)
 MUNI_SQL = ",".join(str(m) for m in MUNIS)
 # Loose lon/lat box around the towns (for footprints, roads, flood, ZCTAs and Microsoft tiles): from
 # Honey Brook in the west and East Nottingham in the south to North and East Coventry in the north and
-# Phoenixville and Malvern in the east.
-TOWNS_BBOX = (-76.06, 39.70, -75.44, 40.26)
+# Tredyffrin in the east (to -75.360).
+TOWNS_BBOX = (-76.06, 39.70, -75.35, 40.26)
 
 # Layer codes that name a district of the rule file under another code. Honey Brook: the county layer
 # holds the map of Chapter 27 as adopted 9-12-2018 (LAST_UPDATED 2018-09-12), with "AR Agricultural";
 # the ordinance's agricultural district is A (27-1702). Its other codes (RC, NR, MUR, MUC, BI)
-# are the ordinance's.
-LAYER_ALIASES: dict[str, dict[str, str]] = {"pa_chester_honey_brook": {"AR": "A"}}
+# are the ordinance's. West Bradford: the layer draws the two Unified Development Area tracts (1,051 acres)
+# as their own district "U.D.A."; a UDA tract is zoned R-1 with the changes its master plan adopts
+# (450-22C, 450-23), so its lots read R-1 (the file's planned development reason line says so).
+LAYER_ALIASES: dict[str, dict[str, str]] = {
+    "pa_chester_honey_brook": {"AR": "A"},
+    "pa_chester_west_bradford": {"U.D.A.": "R-1"},
+}
 
 # Lots whose ADU path is a conditional use are left out: the lot record has no conditional use path
 # (lot_schema.json, the app's APPROVAL_PATHS). Found from the rule files per district and house type
-# (conditional_use_keys): West Vincent BV (390-48B(4)) and West Caln SRR, RR, RC and MP today.
+# (conditional_use_keys): West Vincent BV (390-48B(4)), West Caln SRR, RR, RC and MP, East Fallowfield MU
+# and West Bradford R-1 and R-1C single family today. A district whose path is a conditional use only at
+# some of the probed sizes (West Brandywine: a country property of 10 acres or more, 200-15B(3)) is read
+# at each lot's own area (conditional_use_mask with by_lot_size).
 CU_LOT_SQFT = (None, 5000.0, 20000.0, 100000.0, 500000.0)  # lot sizes probed: a size gate can change the path
 
 # Lot data 12 (the first five towns) was built on the 2026-11-13 pulls of the box layers. Their copies sit
@@ -406,31 +423,47 @@ def _cu_paths(res: dict[str, Any]) -> bool:
 def conditional_use_keys(lots: pd.DataFrame) -> set[tuple[str, str | None, str]]:
     """(rule_file, zoning, housing_type) whose path under any scenario, at any probed lot size, is a
     conditional use. Read only."""
-    from pipeline import build_lots as bl
-    from pipeline import rules as rulesmod
-
     combos = lots[["rule_file", "zoning", "housing_type"]].astype(object).drop_duplicates()
     out: set[tuple[str, str | None, str]] = set()
     for rf, z, ht in combos.itertuples(index=False):
         if not isinstance(rf, str):
             continue
         zone = None if pd.isna(z) else str(z)
-        lot = {"zoning_district": zone, "building_type": bl.HOUSING_TO_BUILDING.get(str(ht), ht), "overlays": []}
-        if any(
-            _cu_paths(rulesmod.resolve(rf, sc, {**lot, "lot_sqft": size}, extra=True))
-            for sc in rulesmod.SCENARIOS
-            for size in CU_LOT_SQFT
-        ):
+        if any(_cu_at(rf, zone, str(ht), size) for size in CU_LOT_SQFT):
             out.add((rf, zone, str(ht)))
     return out
 
 
-def conditional_use_mask(lots: pd.DataFrame) -> pd.Series:
-    """True for lots whose ADU path is a conditional use (conditional_use_keys)."""
+def _cu_at(rule_file: str, zone: str | None, housing_type: str, lot_sqft: float | None) -> bool:
+    """True when the path under any scenario, at this lot size, is a conditional use. Read only."""
+    from pipeline import build_lots as bl
+    from pipeline import rules as rulesmod
+
+    lot: dict[str, Any] = {
+        "zoning_district": zone,
+        "building_type": bl.HOUSING_TO_BUILDING.get(housing_type, housing_type),
+        "overlays": [],
+        "lot_sqft": lot_sqft,
+    }
+    return any(_cu_paths(rulesmod.resolve(rule_file, sc, lot, extra=True)) for sc in rulesmod.SCENARIOS)
+
+
+def conditional_use_mask(lots: pd.DataFrame, by_lot_size: bool = False) -> pd.Series:
+    """True for lots whose ADU path is a conditional use (conditional_use_keys). With `by_lot_size`, a
+    key whose path is a conditional use at some probed sizes only is read at the lot's own area (the
+    geometry's, as pipeline/build_lots.py measures it, else lot_area_sqft)."""
     keys = conditional_use_keys(lots)
     zone = lots["zoning"].astype(object).where(lots["zoning"].notna(), None)
-    k = zip(lots["rule_file"], zone, lots["housing_type"].astype(str), strict=True)
-    return pd.Series([x in keys for x in k], index=lots.index, dtype=bool)
+    k = list(zip(lots["rule_file"], zone, lots["housing_type"].astype(str), strict=True))
+    mask = [x in keys for x in k]
+    if by_lot_size:
+        gated = {x for x in keys if not all(_cu_at(*x, s) for s in CU_LOT_SQFT if s is not None)}
+        if gated:
+            area = lots.geometry.area if isinstance(lots, gpd.GeoDataFrame) else lots["lot_area_sqft"]
+            for i, (x, a) in enumerate(zip(k, area, strict=True)):
+                if x in gated:
+                    mask[i] = _cu_at(*x, round(float(a), 1))
+    return pd.Series(mask, index=lots.index, dtype=bool)
 
 
 def load_parcels() -> gpd.GeoDataFrame:
@@ -608,8 +641,8 @@ def build() -> None:
     lots = lots[lots["housing_type"].isin(HOUSING_TYPES) & lots["rule_file"].notna()].reset_index(drop=True)
     step(f"{len(parcels)} parcels, {len(lots)} lots with 1 to 4 units")
     lots = join_lot_layers(lots)
-    # Conditional use paths (West Vincent BV, West Caln SRR, RR, RC and MP): left out, see CU_LOT_SQFT.
-    cu = conditional_use_mask(lots)
+    # Conditional use paths (West Vincent BV, West Caln SRR, RR, RC and MP, ...): left out, see CU_LOT_SQFT.
+    cu = conditional_use_mask(lots, by_lot_size=True)
     for (town, zone), n in lots[cu].groupby(["municipality", "zoning"]).size().items():
         step(f"left out {n} {town} {zone} lots (conditional use)")
     lots = lots[~cu].reset_index(drop=True)

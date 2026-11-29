@@ -24,7 +24,7 @@ describe('Chester County lots (a county place with several towns)', () => {
     expect(placeOfGeoid('42029302400')).toBe('chester_county');
     expect(fixture('wch_detached').lot.place).toBe('chester_county');
     expect(townsOfPlace('chester_county').map((t) => t.name).slice(0, 5)).toEqual(['West Chester borough', 'Phoenixville borough', 'West Vincent township', 'Malvern borough', 'East Brandywine township']);
-    expect(townsOfPlace('chester_county')).toHaveLength(14);
+    expect(townsOfPlace('chester_county')).toHaveLength(21); // 14, plus 7 with no ADU path today (Nov 29)
   });
 
   it('a lot resolves to its own town from its rule file, and a record field wins when the build writes one', () => {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-29
+
+Not legal advice. Not a zoning determination. HB 2186 is a bill, not law.
+
+- Lot data 14: Bucks, Chester and York Counties rebuilt with 17 more towns, 1,224,579 lots in all (up from 1,134,553), still 14 lot places, now 117 towns. The new towns have verified rule files whose code gives an ADU no path today (no ADU text: a use variance at most; Quakertown bars one). They read no today and by right under HB 2186, as the Delaware and Montgomery County towns of that kind already did. Bucks: Bensalem, Middletown, Northampton, Falls, Lower Makefield, Bristol borough and Quakertown (97,220 lots, from 48,764). Chester: Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield, West Brandywine and West Bradford (71,743, from 42,306). York: West Manchester, Spring Garden and Carroll (52,428, from 40,295). Left out still: drafted rule files, New Garden and Millcreek (the county layer draws an old map), Penn (York, new map), West Manheim (conditional use only), and the Pittsburgh suburbs and new counties (they need new place modules).
+- All 14 places: any legal path today 35.4% (was 38.2%), a detached unit legal and fits 14.0% today and 52.2% under HB 2186 (was 51.4%). The today share of lot data 13 was 15.1%, not the 15.5% the slides and LIMITS.md gave: the All row is now the lot-weighted share of each place's stats.json. The slides now say the bill would more than triple the lots with room (3.7 times).
+- Chester County: a conditional use that applies only above a lot size (West Brandywine's country property at 10 acres, 200-15B(3)) is read at each lot's own area (`conditional_use_mask(..., by_lot_size=True)`), so only those lots are left out. West Bradford's U.D.A. tracts read as R-1 (450-22C, 450-23).
+- Eleven more 1 m DEM tiles of USGS project PA_17County_D24 for the new towns (5 Bucks, 2 Chester, 4 York), from the USGS S3 bucket (the TNM products API timed out). Terrain tiles: Bucks and York now cover only tiles under lots (`--ring 0`, zoom 15), Chester goes to zoom 14, so no published file is over 50 MB.
+- Town info (`shared/lot_towns_info.json`) for the 17 towns: the municipal and school millage from each county's 2026 rate sheet and the zoning code link. Offices and fee links are not checked yet.
+- CI: the Python job passes again (ruff 0.17.4 check and format, mypy). It had failed since Nov 23 on one SIM105 lint, nine files out of format and eleven mypy errors; the fixes change no behavior.
+
 ## 2026-11-28
 
 Not legal advice. Not a zoning determination. HB 2186 is a bill, not law.

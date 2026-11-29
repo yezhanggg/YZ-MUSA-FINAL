@@ -1,15 +1,16 @@
 // Numbers on the home page and the slides. Each one is in docs/LIMITS.md or docs/RULES.md (slideFacts.test.ts checks).
-// Source: ~/musa-drive/lots/<place>/manifest.json counts, lot data 13 (2026-11-28); HB 2186 PN 3373 (docs/RULES.md).
+// Source: ~/musa-drive/lots/<place>/manifest.json counts and stats.json all.paths, weighted by lots, lot data 14
+// (2026-11-29); HB 2186 PN 3373 (docs/RULES.md).
 
-export const HOME_FACTS = { lots: '1,134,553' };
+export const HOME_FACTS = { lots: '1,224,579' };
 
 export const FACTS = {
-  lots: '1,134,553',
+  lots: '1,224,579',
   places: 14,
-  towns: 100,
-  legalToday: '38.2%',
-  detachedToday: '15.5%',
-  detachedBill: '51.4%',
+  towns: 117,
+  legalToday: '35.4%',
+  detachedToday: '14.0%',
+  detachedBill: '52.2%',
   billVote: '139-62',
   miou: '0.71',
   rfMiou: '0.36',

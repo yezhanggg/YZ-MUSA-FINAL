@@ -161,7 +161,7 @@ const SLIDES: { title: string; body: ReactNode }[] = [
         left={
           <>
             <p className={KICK}>What we found</p>
-            <h2 className={cx(H, 'mt-4 max-w-[16ch]')}>The bill would roughly triple the lots with room</h2>
+            <h2 className={cx(H, 'mt-4 max-w-[16ch]')}>The bill would more than triple the lots with room</h2>
             <div className="mt-[clamp(20px,5vh,48px)] grid grid-cols-3 gap-[clamp(14px,2vw,28px)] max-sm:grid-cols-1">
               <Big value={FACTS.lots} label={`lots tested in ${FACTS.places} places`} />
               <Big value={FACTS.detachedToday} label="a backyard unit is legal and fits today" />

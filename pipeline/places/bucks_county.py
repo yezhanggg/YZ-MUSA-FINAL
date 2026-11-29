@@ -1,4 +1,4 @@
-"""Bucks County lot data: download, build and check, for the towns with a verified rule file and an ADU path.
+"""Bucks County lot data: download, build and check, for the towns with a verified rule file.
 
 One place (`bucks_county`, county FIPS 42017) holds the lots of several towns. Each lot carries its town's
 rule file in `rule_file`, and pipeline/build_lots.py resolves the rules per lot with it. A town joins when
@@ -11,18 +11,17 @@ Dauphin County.
     python -m pipeline.places.bucks_county build      # lots, buildings, streets, alleys
     python -m pipeline.places.bucks_county check      # join test on 1,000 random lots
 
-Towns (eight): Bristol township (accessory apartment, special exception), Warminster (accessory in-law
+Towns (fifteen). With an ADU path (eight): Bristol township (accessory apartment, special exception), Warminster (accessory in-law
 dwelling, by right, family only), Doylestown borough (ADU, special exception), Doylestown township (ADU,
 by right), Lower Southampton (accessory in-law dwelling, by right, family only), Warwick (accessory family
 apartment, special exception, family only), Plumstead (accessory dwelling B11, by right, relatives or
 caretakers) and New Britain township (accessory dwelling H14, by right in C/R and WS, relatives or farm
 or estate employees).
 
-Left out (LEFT_OUT): the seven verified towns whose code does not address ADUs (a use variance only, or no
-path at all where a use variance is barred): Bensalem, Middletown, Northampton, Falls, Lower Makefield,
-Bristol borough and Quakertown, as Dauphin and Erie Counties leave theirs out. Each joins with one line in
-TOWNS: the county zoning layer names their districts too. Drafted rule files (Warrington, Newtown,
-Perkasie) wait for their review.
+With no ADU text in the code (seven, in since 2026-11-29): Bensalem, Middletown, Northampton, Falls, Lower
+Makefield, Bristol borough and Quakertown. Today their lots answer no (a use variance only, or no path at all
+where Quakertown bars a use variance); HB 2186 would allow one. They were left out until then, as Dauphin and
+Erie Counties still leave theirs out. Drafted rule files (Warrington, Newtown, Perkasie) wait for their review.
 
 Sources (Bucks County GIS on ArcGIS Online, org SP47Tddf7RK32lBU; DVRPC; the Census; FEMA; OSM; Microsoft):
 
@@ -130,21 +129,24 @@ TOWNS: tuple[Town, ...] = (
     Town("Plumstead Township", "Plumstead township", "4201761616", "pa_bucks_plumstead"),
     Town("New Britain Township", "New Britain township", "4201753304", "pa_bucks_new_britain"),
     Town("Doylestown Borough", "Doylestown borough", "4201719784", "pa_bucks_doylestown_borough"),
+    # Verified, but the code does not address ADUs (a use variance only; Quakertown bars a use variance too).
+    # In since 2026-11-29: under today's rules these lots answer no with the reason, and HB 2186 would allow one,
+    # as Montgomery County holds Springfield and Conshohocken. The county layers name their districts.
+    Town("Bensalem Township", "Bensalem township", "4201705616", "pa_bucks_bensalem"),
+    Town("Middletown Township", "Middletown township", "4201749120", "pa_bucks_middletown"),
+    Town("Northampton Township", "Northampton township", "4201754688", "pa_bucks_northampton"),
+    Town("Falls Township", "Falls township", "4201725112", "pa_bucks_falls"),
+    Town("Lower Makefield Township", "Lower Makefield township", "4201744968", "pa_bucks_lower_makefield"),
+    Town("Bristol Borough", "Bristol borough", "4201708760", "pa_bucks_bristol_borough"),
+    Town("Quakertown Borough", "Quakertown borough", "4201763048", "pa_bucks_quakertown"),
 )
-# Verified Bucks County rule files left out, and why.
-LEFT_OUT: dict[str, str] = {
-    "pa_bucks_bensalem": "no ADU text (not_addressed): a use variance only",
-    "pa_bucks_middletown": "no ADU text (not_addressed): a use variance only",
-    "pa_bucks_northampton": "no ADU text (not_addressed): a use variance only",
-    "pa_bucks_falls": "no ADU text (not_addressed): a use variance only",
-    "pa_bucks_lower_makefield": "no ADU text (not_addressed): a use variance only",
-    "pa_bucks_bristol_borough": "no ADU text (not_addressed): a use variance only",
-    "pa_bucks_quakertown": "no ADU text (not_addressed), and the code bars a use variance (704.6C(2)(d))",
-}
+# Verified Bucks County rule files left out, and why. Empty since 2026-11-29: the seven towns whose code does not
+# address ADUs joined TOWNS (see there). Drafted files (Warrington, Newtown, Perkasie) are not listed: they wait.
+LEFT_OUT: dict[str, str] = {}
 MUNI_SQL = ",".join(f"'{t.muni}'" for t in TOWNS)
 OVERLAY_SQL = ",".join(f"'{t.overlay_muni or t.muni}'" for t in TOWNS)
-# Lon/lat box around the eight towns (TIGERweb extent, rounded out).
-TOWNS_BBOX = (-75.27, 40.07, -74.81, 40.45)
+# Lon/lat box around the fifteen towns (TIGERweb extent -75.370, 40.049, -74.722, 40.452, rounded out).
+TOWNS_BBOX = (-75.38, 40.04, -74.71, 40.46)
 
 # Layer codes spelled differently from the rule file, where dropping hyphens does not match them.
 # Plumstead: the layer writes R-4 and R-5 for the districts the code (27-1001, 27-1101) and the rule file
@@ -636,7 +638,8 @@ def drop_unmapped(lots: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 def drop_conditional_use(lots: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """Lots whose path is a conditional use are left out (no such path in the lot record). None expected:
-    the eight towns' paths are by right or special exception. Probed from the rule files."""
+    the eight towns with a path have it by right or special exception, and the seven with no ADU text have no
+    conditional use. Probed from the rule files."""
     keys = mont.conditional_use_keys(lots)
     if not keys:
         return lots

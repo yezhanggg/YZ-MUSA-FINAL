@@ -209,7 +209,8 @@ def test_chester_towns_are_verified_and_distinct() -> None:
     ]
     assert tuple(t.muni for t in chester.TOWNS[:5]) == chester.BASE_MUNIS
     assert chester.town_of("52") is not None and chester.town_of("52").name == "West Goshen township"
-    assert chester.town_of(43) is None  # Tredyffrin: no ADU path
+    assert chester.town_of(43) is not None and chester.town_of(43).rule_file == "pa_chester_tredyffrin"
+    assert chester.town_of(60) is None  # New Garden: the layer still has its 2016 map
 
 
 def test_chester_honey_brook_layer_code_alias() -> None:
@@ -236,6 +237,21 @@ def test_chester_conditional_use_lots_found_from_the_rule_files() -> None:
         }
     )
     assert list(chester.conditional_use_mask(lots)) == [True, False, True, False, False]
+
+
+def test_chester_conditional_use_read_at_the_lot_area_when_a_size_gate_sets_it() -> None:
+    # West Brandywine: the country property path (conditional use) needs 10 acres (200-15B(3)). West Bradford
+    # R-1: the in-law unit is a conditional use at every size (450-11B(3)(e)).
+    lots = pd.DataFrame(
+        {
+            "rule_file": ["pa_chester_west_brandywine"] * 2 + ["pa_chester_west_bradford"] * 2,
+            "zoning": ["R-3", "R-3", "R-1", "R-1"],
+            "housing_type": ["single_family_detached"] * 3 + ["semi_detached"],
+            "lot_area_sqft": [20000.0, 500000.0, 20000.0, 20000.0],
+        }
+    )
+    assert list(chester.conditional_use_mask(lots)) == [True, True, True, False]
+    assert list(chester.conditional_use_mask(lots, by_lot_size=True)) == [False, True, True, False]
 
 
 def test_chester_base_rows_kept_for_the_first_towns() -> None:

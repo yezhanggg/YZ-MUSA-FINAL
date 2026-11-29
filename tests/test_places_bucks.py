@@ -19,7 +19,8 @@ def test_towns_by_parcel_municipality() -> None:
     assert bucks.town_of("Bristol Township").rule_file == "pa_bucks_bristol"
     assert bucks.town_of("Doylestown Borough").rule_file == "pa_bucks_doylestown_borough"
     assert bucks.town_of("Doylestown Township").rule_file == "pa_bucks_doylestown"
-    assert bucks.town_of("Bensalem Township") is None  # no ADU text: left out
+    assert bucks.town_of("Bensalem Township").rule_file == "pa_bucks_bensalem"  # no ADU text: in since 2026-11-29
+    assert bucks.town_of("Upper Makefield Township") is None  # no rule file: not a lot town
     assert bucks.town_of(None) is None
     assert "'Lower Southampton'" in bucks.OVERLAY_SQL  # the overlay layer drops "Township"
 

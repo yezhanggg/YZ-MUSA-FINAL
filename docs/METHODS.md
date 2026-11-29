@@ -659,6 +659,8 @@ Today no Philadelphia lot can add a new detached unit by right: the code allows 
 
 Each lot answers with its own town's rule file. A town joins when its rule file is verified, its code gives the ADU a path and a public zoning layer names its districts. Delaware and Montgomery County also keep their towns whose code has no ADU text: their lots read a use variance today and show what HB 2186 would allow. Who is left out of each place, and why, is in `STATS_CAVEATS` in `pipeline/build_lots.py` and in each `stats.json` ("caveats").
 
+Lot data 14 (Nov 29, 2026) rebuilt Bucks, Chester and York Counties with 17 more towns whose verified code gives an ADU no path today (Bensalem, Middletown, Northampton, Falls, Lower Makefield, Bristol borough, Quakertown; Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield, West Brandywine, West Bradford; West Manchester, Spring Garden, Carroll): 1,224,579 lots in 117 towns. Their lots read no today and by right under HB 2186. The other towns of the three counties are unchanged, but for a few lots the fresh county pulls moved.
+
 Lot data 13 (Nov 27 and 28, 2026) grew the lot places from 6 to 14 in the app, and from 625,687 to 1,134,553 lots. New: Dauphin County (Harrisburg, Lower Paxton, Swatara), Erie County (Erie city, the first place in EPSG:2271), Lancaster County (11 towns), Cumberland County (3 towns), Northampton County (5 towns, Bethlehem's Northampton part only), Bucks County (8 towns), York County (7 towns) and Delaware County (19 towns). Grown: Chester County from 5 to 14 towns, Montgomery County from 3 to 24 towns, Centre County with State College. Berks County (Amity township) is built but held back for its data license. Every town place was rebuilt with the separation fix of section 1.2. No share moved with that fix, since state reform allows a detached unit everywhere. Philadelphia and Pittsburgh were not rebuilt (lot data 12).
 
 The "detached unit legal today" column of earlier versions is left out. It counts the approval path of the detached form alone, and it can be above the share with any legal path (Lancaster city 1.0 against 0.0, West Earl 0.983 against 0.0), so it does not read on its own. The "legal and fits" share counts only lots that also have a legal path.
@@ -723,18 +725,27 @@ The "detached unit legal today" column of earlier versions is left out. It count
 | West Earl township | 2,191 | 0.0 | 0.0 | 0.745 |
 | West Hempfield township | 5,290 | 0.6 | 0.588 | 0.99 |
 | West Lampeter township | 4,309 | 0.776 | 0.0 | 0.897 |
-| **Bucks County, all** | 48,764 | 0.76 | 0.05 | 0.589 |
-| Bristol township | 15,610 | 0.893 | 0.0 | 0.433 |
+| **Bucks County, all** | 97,220 | 0.381 | 0.025 | 0.606 |
+| Bensalem township | 8,569 | 0.0 | 0.0 | 0.702 |
+| Bristol borough | 2,725 | 0.0 | 0.0 | 0.363 |
+| Bristol township | 15,631 | 0.893 | 0.0 | 0.432 |
 | Doylestown borough | 1,840 | 0.947 | 0.192 | 0.373 |
 | Doylestown township | 4,547 | 0.878 | 0.0 | 0.924 |
+| Falls township | 8,261 | 0.0 | 0.0 | 0.489 |
+| Lower Makefield township | 7,181 | 0.0 | 0.0 | 0.923 |
 | Lower Southampton township | 5,811 | 0.559 | 0.0 | 0.653 |
+| Middletown township | 10,298 | 0.0 | 0.0 | 0.41 |
 | New Britain township | 3,833 | 0.062 | 0.062 | 0.539 |
+| Northampton township | 8,939 | 0.0 | 0.0 | 0.767 |
 | Plumstead township | 4,160 | 0.768 | 0.251 | 0.728 |
+| Quakertown borough | 2,462 | 0.0 | 0.0 | 0.565 |
 | Warminster township | 8,142 | 0.898 | 0.096 | 0.767 |
 | Warwick township | 4,821 | 0.699 | 0.0 | 0.406 |
-| **Chester County, all** | 42,306 | 0.668 | 0.164 | 0.723 |
+| **Chester County, all** | 71,743 | 0.394 | 0.097 | 0.699 |
+| Downingtown borough | 2,324 | 0.0 | 0.0 | 0.567 |
 | East Brandywine township | 3,622 | 0.092 | 0.0 | 0.802 |
 | East Coventry township | 2,232 | 0.794 | 0.0 | 0.638 |
+| East Fallowfield township | 2,607 | 0.0 | 0.0 | 0.605 |
 | East Goshen township | 5,222 | 0.957 | 0.0 | 0.587 |
 | East Nottingham township | 2,585 | 0.998 | 0.966 | 0.838 |
 | Honey Brook township | 1,702 | 0.219 | 0.017 | 0.881 |
@@ -742,18 +753,26 @@ The "detached unit legal today" column of earlier versions is left out. It count
 | North Coventry township | 2,569 | 0.01 | 0.01 | 0.798 |
 | Phoenixville borough | 5,375 | 0.941 | 0.495 | 0.556 |
 | Schuylkill township | 2,822 | 0.001 | 0.001 | 0.837 |
+| Tredyffrin township | 8,741 | 0.0 | 0.0 | 0.796 |
+| Uwchlan township | 5,543 | 0.0 | 0.0 | 0.833 |
+| West Bradford township | 1,518 | 0.0 | 0.0 | 0.408 |
+| West Brandywine township | 2,648 | 0.0 | 0.0 | 0.79 |
 | West Caln township | 146 | 0.973 | 0.836 | 0.877 |
 | West Chester borough | 3,070 | 0.898 | 0.438 | 0.458 |
 | West Goshen township | 6,839 | 0.809 | 0.0 | 0.823 |
 | West Vincent township | 2,014 | 0.847 | 0.128 | 0.877 |
+| West Whiteland township | 6,056 | 0.0 | 0.0 | 0.39 |
 | Westtown township | 3,342 | 0.782 | 0.0 | 0.815 |
-| **York County, all** | 40,295 | 0.675 | 0.137 | 0.727 |
-| East Manchester township | 2,555 | 0.966 | 0.0 | 0.544 |
-| Hanover borough | 4,799 | 0.984 | 0.632 | 0.8 |
+| **York County, all** | 52,428 | 0.519 | 0.105 | 0.671 |
+| Carroll township | 2,184 | 0.0 | 0.0 | 0.591 |
+| East Manchester township | 2,554 | 0.966 | 0.0 | 0.544 |
+| Hanover borough | 4,798 | 0.984 | 0.632 | 0.8 |
 | Lower Windsor township | 2,058 | 0.257 | 0.257 | 0.524 |
-| Newberry township | 4,568 | 0.455 | 0.43 | 0.616 |
+| Newberry township | 4,567 | 0.455 | 0.43 | 0.616 |
+| Spring Garden township | 4,155 | 0.0 | 0.0 | 0.527 |
 | Springettsbury township | 7,267 | 0.978 | 0.0 | 0.445 |
-| York city | 11,587 | 0.321 | 0.0 | 0.819 |
+| West Manchester township | 5,797 | 0.0 | 0.0 | 0.418 |
+| York city | 11,587 | 0.321 | 0.0 | 0.82 |
 | York township | 7,461 | 0.882 | 0.0 | 0.996 |
 | **Dauphin County, all** | 35,475 | 0.928 | 0.572 | 0.671 |
 | Harrisburg city | 12,446 | 0.988 | 0.551 | 0.627 |

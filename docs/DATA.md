@@ -242,7 +242,7 @@ As of 2026-11-28. Philadelphia and Pittsburgh are lot data 12. The other places 
 | Philadelphia | `philadelphia-20261126-331f84072a` | 2026-11-26 18:17 (lot data 12) | 459,998 | 385 | 0 | 358,567,552 bytes, 52 tracts split into chunks |
 | Pittsburgh | `pittsburgh-20261126-d747c67f1d` | 2026-11-26 16:13 (lot data 12) | 92,081 | 128 | 0 | 152,764,190 bytes, 74 tracts split |
 | Allentown | `allentown-20261127-9be163090f` | 2026-11-27 06:09 | 29,158 | 31 | 0 | 111,649,146 bytes, 26 tracts split |
-| Chester County | `chester_county-20261127-61e3e7c924` | 2026-11-27 05:28 | 42,306 | 41 | 1 | 198,981,207 bytes, 30 tracts split |
+| Chester County | `chester_county-20261129-d7868c1040` | 2026-11-29 15:58 | 71,743 | 70 | 1 | 334,920,697 bytes, 53 tracts split |
 | Centre County | `centre_county-20261127-ad60715d09` | 2026-11-27 02:01 | 6,827 | 11 | 0 | 18,659,613 bytes, 6 tracts split |
 | Montgomery County | `montgomery_county-20261128-a60d9ea1ce` | 2026-11-28 10:21 | 142,072 | 140 | 0 | 595,366,309 bytes, 122 tracts split |
 | Dauphin County | `dauphin_county-20261128-d423841a40` | 2026-11-28 07:34 | 35,475 | 35 | 0 | 94,393,097 bytes, 25 tracts split |
@@ -250,12 +250,12 @@ As of 2026-11-28. Philadelphia and Pittsburgh are lot data 12. The other places 
 | Lancaster County | `lancaster_county-20261128-b62011a32a` | 2026-11-28 11:04 | 62,735 | 61 | 0 | 249,341,279 bytes, 49 tracts split |
 | Cumberland County | `cumberland_county-20261127-0e017dd0c9` | 2026-11-27 02:57 | 10,259 | 19 | 0 | 51,902,929 bytes, 10 tracts split |
 | Northampton County | `northampton_county-20261128-11547385f4` | 2026-11-28 07:12 | 33,695 | 34 | 0 | 121,318,932 bytes, 28 tracts split |
-| Bucks County | `bucks_county-20261127-669c83737a` | 2026-11-27 03:52 | 48,764 | 42 | 1 | 197,181,355 bytes, 35 tracts split |
-| York County | `york_county-20261127-170b781fee` | 2026-11-27 04:40 | 40,295 | 56 | 0 | 160,742,362 bytes, 39 tracts split |
+| Bucks County | `bucks_county-20261129-52cfde6fca` | 2026-11-29 16:10 | 97,220 | 96 | 1 | 329,436,907 bytes, 80 tracts split |
+| York County | `york_county-20261129-a8ef5d6ec0` | 2026-11-29 16:03 | 52,428 | 65 | 0 | 222,603,044 bytes, 49 tracts split |
 | Delaware County | `delaware_county-20261128-c88715b1cd` | 2026-11-28 09:02 | 104,738 | 105 | 0 | 368,559,307 bytes, 95 tracts split |
 | Berks County (built, not in the app) | `berks_county-20261127-e6dec1911f` | 2026-11-27 03:06 | 3,746 | 6 | 0 | 14,748,171 bytes, 3 tracts split |
 
-1,134,553 lots in the app (14 places), 1,138,299 with Berks. Before lot data 13 there were 625,687 lots in 6 places.
+1,224,579 lots in the app (14 places), 1,228,325 with Berks. Lot data 14 (Nov 29) rebuilt Bucks, Chester and York Counties with 17 more towns (+90,026 lots); lot data 13 (Nov 28) had 1,134,553. Before lot data 13 there were 625,687 lots in 6 places.
 
 The two errors are one lot each, in `errors.jsonl`: Chester County `42029-67-2H-73` (a lot edge with no line, so the record failed the schema) and Bucks County `42017-51-003-143-001` (a GEOS topology error on its outline). Neither lot has a record.
 

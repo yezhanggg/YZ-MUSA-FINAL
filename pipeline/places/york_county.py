@@ -3,16 +3,18 @@
 One place (`york_county`, county FIPS 42133) holds the lots of several towns. Each lot carries the rule
 file of its town in `rule_file`, and pipeline/build_lots.py resolves the rules per lot with it. Towns and
 files are in TOWNS. A town joins when its rule file is verified, the code gives the ADU a path other than
-a conditional use, and the county zoning layer names its districts.
+a conditional use (a use variance where the code does not address ADUs counts, as in Montgomery County),
+and the county zoning layer names its districts.
 
     python -m pipeline.places.york_county download   # fetch each layer once
     python -m pipeline.places.york_county build      # lots, buildings, streets
     python -m pipeline.places.york_county check      # join test on 1,000 random lots
 
-Towns: York city, York township, Springettsbury, Penn, Hanover borough, Newberry, East Manchester and
-Lower Windsor. Left out (LEFT_OUT): West Manchester, Spring Garden and Carroll (verified, but the code does
-not address ADUs: a use variance only, the case Dauphin County leaves Susquehanna out for), West Manheim
-(ECHO housing by conditional use only, a path the lot record cannot hold) and Dover township (drafted).
+Towns: York city, York township, Springettsbury, Penn, Hanover borough, Newberry, East Manchester, Lower
+Windsor, West Manchester, Spring Garden and Carroll. West Manchester, Spring Garden and Carroll have no ADU
+text: their lots read a use variance today (Spring Garden a special exception, its unlisted use path) and
+by right under HB 2186. Left out (LEFT_OUT): West Manheim (ECHO housing by conditional use in every
+district, a path the lot record cannot hold, so no lot would stay) and Dover township (drafted).
 
 Sources (York County Planning Commission GIS, arcweb1.ycpc.org OPEN_DATA, the Census, FEMA, OSM, Microsoft):
 
@@ -106,7 +108,8 @@ class Town:
     rule_file: str
 
 
-# Verified rule files with an ADU path (checked 2026-11-27 against towns_index.json).
+# Verified rule files with an ADU path (checked 2026-11-27 against towns_index.json; West Manchester, Spring
+# Garden and Carroll, whose codes do not address ADUs, joined 2026-11-29).
 TOWNS: tuple[Town, ...] = (
     Town(
         "york",
@@ -148,13 +151,30 @@ TOWNS: tuple[Town, ...] = (
         "4213345152",
         "pa_york_lower_windsor",
     ),
+    Town(
+        "west_manchester",
+        ("51",),
+        "51",
+        "WEST MANCHESTER TWP",
+        "West Manchester township",
+        "4213383432",
+        "pa_york_west_manchester",
+    ),
+    Town(
+        "spring_garden",
+        ("48",),
+        "48",
+        "SPRING GARDEN TWP",
+        "Spring Garden township",
+        "4213373168",
+        "pa_york_spring_garden",
+    ),
+    Town("carroll", ("20",), "20", "CARROLL TWP", "Carroll township", "4213311432", "pa_york_carroll"),
 )
 # York County rule files left out, and why.
 LEFT_OUT: dict[str, str] = {
-    "pa_york_west_manchester": "verified, but the code does not address ADUs (not_addressed: a use variance only)",
-    "pa_york_spring_garden": "verified, but the code does not address ADUs (not_addressed: a use variance only)",
-    "pa_york_carroll": "verified, but the code does not address ADUs (not_addressed: a use variance only)",
-    "pa_york_west_manheim": "verified, ECHO housing by conditional use only (no conditional use path in the lot record)",
+    "pa_york_west_manheim": "verified, ECHO housing by conditional use in every district (no conditional use path "
+    "in the lot record, so no lot would stay)",
     "pa_york_dover": "drafted, not verified",
 }
 # Towns whose parcels are read but whose lots are left out whole (coordinator, 2026-11-27). Penn replaced its zoning
@@ -165,8 +185,8 @@ LEFT_OUT_TOWNS: dict[str, str] = {
 }
 PARCEL_DISTRICTS = tuple(d for t in TOWNS for d in t.districts)
 ZONING_SQL = f"DISTRICT in ({','.join(repr(t.zoning_district) for t in TOWNS)})"
-# Loose lon/lat box around the eight towns (footprints, roads, flood, ZCTAs and Microsoft tiles).
-TOWNS_BBOX = (-77.06, 39.71, -76.45, 40.21)
+# Loose lon/lat box around the towns (footprints, roads, flood, ZCTAs and Microsoft tiles).
+TOWNS_BBOX = (-77.09, 39.71, -76.45, 40.21)  # Carroll reaches -77.076
 
 
 @dataclass(frozen=True)
@@ -195,7 +215,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_YCPC,
         "DISTRICT,MUNI_NAME,TYPE",
         where=f"MUNI_NAME in ({','.join(repr(t.boundary) for t in TOWNS)})",
-        note="County municipal boundaries, the eight towns only",
+        note="County municipal boundaries, the towns only",
     ),
     Layer(
         "parcels",
@@ -203,7 +223,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_YCPC,
         PARCEL_FIELDS,
         where=f"DISTRICT in ({','.join(repr(d) for d in PARCEL_DISTRICTS)})",
-        note="County tax parcels of the eight towns (assessment district). Only id, district, site address, "
+        note="County tax parcels of the towns (assessment district). Only id, district, site address, "
         "class, land use code, style, stories, living area, year built and acres are requested. Owner, "
         "mailing, deed, sale and value fields stay on the server",
     ),
@@ -213,7 +233,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_YCPC,
         "DISTRICT,ZCODE,ZNAME,MODIFY_DATE",
         where=ZONING_SQL,
-        note="County compiled zoning map, the eight towns (DISTRICT is the town code, ZCODE the district)",
+        note="County compiled zoning map, the towns (DISTRICT is the town code, ZCODE the district)",
     ),
     Layer(
         "zoning_overlays",
@@ -221,7 +241,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_YCPC,
         "MUNI_NAME,ZN_OV_TYPE,ZN_OV_NAME,DESCRIPTION",
         where=f"MUNI_NAME in ({','.join(repr(t.boundary) for t in TOWNS)})",
-        note="County compiled zoning overlays of the eight towns",
+        note="County compiled zoning overlays of the towns",
     ),
     Layer(
         "buildings_county",
@@ -275,7 +295,7 @@ def drop_owner_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def fetch_msft(out: Path, boundary: Path) -> int:
-    """Microsoft outlines inside the eight towns, from the zoom 9 tiles over the towns box."""
+    """Microsoft outlines inside the towns, from the zoom 9 tiles over the towns box."""
     urls = pgh.msft_tile_urls(TOWNS_BBOX)
     rows: list[dict[str, Any]] = []
     for url in urls:
@@ -384,7 +404,7 @@ def download(only: list[str] | None = None) -> None:
                     LIC_MSFT,
                     n,
                     out,
-                    "Zoom 9 quadkey tiles clipped to the eight towns. Used only for outlines the county set misses",
+                    "Zoom 9 quadkey tiles clipped to the towns. Used only for outlines the county set misses",
                 ),
             )
     record_source("imagery", IMAGERY)
@@ -426,7 +446,11 @@ KEEP_ONLY_NAMED = {"penn"}
 # Floodplain overlays the rule files gate on, drawn by no public layer. Each ordinance's floodplain is the
 # FEMA flood insurance study's special flood hazard area, so a lot whose representative point sits in the
 # NFHL 1 percent annual chance area carries the town's overlay name.
-FLOOD_OVERLAY = {"east_manchester": "FP", "lower_windsor": "Identified floodplain area"}
+FLOOD_OVERLAY = {
+    "east_manchester": "FP",
+    "lower_windsor": "Identified floodplain area",
+    "carroll": "Identified floodplain area",  # Chapter 400, the FIRM of 2015-12-16
+}
 # The county outlines and the parcel lines do not quite agree in the row house blocks: a cut piece
 # narrower than this (both sides) is a sliver of the neighbor's wall and is dropped, unless the lot has
 # nothing else (as in Dauphin County).
@@ -460,7 +484,7 @@ def clean_address(s: pd.Series) -> pd.Series:
 
 
 def load_parcels() -> gpd.GeoDataFrame:
-    """Parcels of the eight towns, one row per PIDN. A PIDN drawn in pieces is merged."""
+    """Parcels of the towns, one row per PIDN. A PIDN drawn in pieces is merged."""
     p = read_layer("parcels")
     p["PIDN"] = p["PIDN"].astype("string").str.strip()
     p = p[p["PIDN"].notna() & (p["PIDN"] != "")].copy()

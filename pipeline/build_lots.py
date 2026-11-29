@@ -284,6 +284,13 @@ PLACES = {
             "pa_chester_east_goshen",
             "pa_chester_westtown",
             "pa_chester_east_nottingham",
+            "pa_chester_downingtown",
+            "pa_chester_west_brandywine",
+            "pa_chester_uwchlan",
+            "pa_chester_west_whiteland",
+            "pa_chester_tredyffrin",
+            "pa_chester_east_fallowfield",
+            "pa_chester_west_bradford",
         ),
         # Schuylkill R-1: an accessory building only in the rear yard (370-22, accessory_rear_yard_only), so
         # behind the house too. Read for the whole town: its FR lots get the stricter reading.
@@ -464,10 +471,10 @@ PLACES = {
             ("pa_delaware_media", "behind_house"),
         ),
     ),
-    # York County (pipeline/places/york_county.py): the eight verified towns with an ADU path whose districts
-    # the county zoning layer names (York city, York, Springettsbury, Penn, Hanover, Newberry, East
-    # Manchester, Lower Windsor). County outlines plus Microsoft, no building height. Living area from the
-    # county assessor layer.
+    # York County (pipeline/places/york_county.py): the eleven verified towns whose districts the county zoning
+    # layer names (York city, York, Springettsbury, Penn, Hanover, Newberry, East Manchester, Lower Windsor, and
+    # West Manchester, Spring Garden and Carroll, whose codes do not address ADUs). County outlines plus
+    # Microsoft, no building height. Living area from the county assessor layer.
     "york_county": Place(
         "york_county",
         "42133",
@@ -485,6 +492,9 @@ PLACES = {
             "pa_york_newberry",
             "pa_york_east_manchester",
             "pa_york_lower_windsor",
+            "pa_york_west_manchester",
+            "pa_york_spring_garden",
+            "pa_york_carroll",
         ),
     ),
     # Berks County (pipeline/places/berks_county.py): Amity township (family member suite by right in RC, LDR,
@@ -520,6 +530,14 @@ PLACES = {
             "pa_bucks_plumstead",
             "pa_bucks_new_britain",
             "pa_bucks_doylestown_borough",
+            # No ADU text in the code (a use variance only); in since 2026-11-29.
+            "pa_bucks_bensalem",
+            "pa_bucks_middletown",
+            "pa_bucks_northampton",
+            "pa_bucks_falls",
+            "pa_bucks_lower_makefield",
+            "pa_bucks_bristol_borough",
+            "pa_bucks_quakertown",
         ),
     ),
 }
@@ -2846,12 +2864,17 @@ STATS_LABELS = {
 # Approval caveats by place that the rule files do not carry yet.
 STATS_CAVEATS = {
     "chester_county": [
-        "Fourteen towns, each on its own rule file (by_town). Zoning from the county's compiled 'working' layer: "
-        "map dates by town 2005 (East Goshen), 2007 (North Coventry; West Caln, whose code was replaced in 2026), "
-        "2008 (East Nottingham), 2013 (Phoenixville, whose code was replaced in 2025), 2014 (West Vincent), "
-        "2017 (Westtown), 2018 (Malvern, Honey Brook), 2019 (East Coventry, Schuylkill, West Goshen), "
-        "2021 (West Chester), 2024 (East Brandywine). Lots in a district where the ADU is a conditional use "
-        "(West Vincent BV; West Caln SRR, RR, RC and MP) are left out.",
+        "21 towns, each on its own rule file (by_town). Zoning from the county's compiled 'working' layer: "
+        "map dates by town 2002 (East Fallowfield), 2005 (East Goshen), 2007 (North Coventry; West Caln, whose code "
+        "was replaced in 2026), 2008 (East Nottingham), 2009 (Uwchlan), 2013 (Phoenixville, whose code was "
+        "replaced in 2025; Tredyffrin), 2014 (West Vincent), 2017 (Westtown, Downingtown), 2018 (Malvern, Honey "
+        "Brook), 2019 (East Coventry, Schuylkill, West Goshen), 2021 (West Chester, West Bradford), 2023 (West "
+        "Brandywine), 2024 (East Brandywine, West Whiteland). Lots in a district where the ADU is a conditional use "
+        "(West Vincent BV; West Caln SRR, RR, RC and MP; East Fallowfield MU; West Bradford R-1 and R-1C single "
+        "family; West Brandywine lots of 10 acres or more in R-1 to R-4, RM, L-2 and LI) are left out. Seven towns "
+        "(Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield, West Brandywine, West Bradford) have "
+        "no ADU rule a lot record holds: a use variance. New Garden is left out: the county layer still draws its "
+        "2016 map.",
         "No living area in the open data: share-of-house caps are not checked, except Phoenixville's two thirds of "
         "the house footprint for an accessory building. House heights are DVRPC 2015 lidar estimates.",
     ],
@@ -2912,9 +2935,10 @@ STATS_CAVEATS = {
         "Microsoft outlines, no heights; living area from the county assessor.",
     ],
     "bucks_county": [
-        "Eight towns on the county Planning Commission's compiled zoning layer, each on its own rule file. Lots in a "
-        "district the town's rule file does not name are left out. Bensalem, Middletown, Northampton, Falls, Lower "
-        "Makefield, Bristol borough and Quakertown (no ADU text) are left out.",
+        "Fifteen towns on the county Planning Commission's compiled zoning layer, each on its own rule file. Lots in a "
+        "district the town's rule file does not name are left out. Seven have no ADU text in their code (Bensalem, "
+        "Middletown, Northampton, Falls, Lower Makefield, Bristol borough and Quakertown): their lots read a use "
+        "variance today (Quakertown bars one, so no path).",
         "Microsoft outlines with DVRPC 2015 lidar heights. Units from the assessor's land use code; no living area, so "
         "share-of-house caps are not checked. County data: not for commercial use or resale.",
     ],
@@ -2927,10 +2951,12 @@ STATS_CAVEATS = {
         "free-standing houses there are left out. Microsoft outlines with DVRPC 2015 lidar heights.",
     ],
     "york_county": [
-        "Seven towns on the county Planning Commission's zoning layer, each on its own rule file: York city, York "
-        "township, Springettsbury, Hanover, Newberry, East Manchester and Lower Windsor. Penn township is left out: it "
-        "replaced its zoning map in 2025 and the county layer still draws the old one. West Manchester, Spring Garden "
-        "and Carroll (no ADU text) and West Manheim (conditional use) are left out.",
+        "Ten towns on the county Planning Commission's zoning layer, each on its own rule file: York city, York "
+        "township, Springettsbury, Hanover, Newberry, East Manchester, Lower Windsor, West Manchester, Spring Garden "
+        "and Carroll. West Manchester, Spring Garden and Carroll have no ADU text in their code: their lots read a use "
+        "variance today (Spring Garden a special exception, its unlisted use path). Penn township is left out: it "
+        "replaced its zoning map in 2025 and the county layer still draws the old one. West Manheim (conditional use) "
+        "is left out.",
         "County outlines (no heights) plus Microsoft outlines where the county misses one. Living area from the "
         "assessor. Few York city alleys are in the street data, so many lots that back onto an alley read no alley.",
     ],

@@ -19,7 +19,9 @@ def test_towns_from_the_assessment_district() -> None:
     assert york.town_of("39").key == "newberry"
     assert york.town_of("26").key == "east_manchester"
     assert york.town_of("35").key == "lower_windsor"
-    assert york.town_of("51") is None  # West Manchester: no ADU text, left out
+    assert york.town_of("51").key == "west_manchester"  # no ADU text: a use variance today
+    assert york.town_of("48").key == "spring_garden"
+    assert york.town_of("20").key == "carroll"
     assert york.town_of("52") is None  # West Manheim: conditional use only
     assert york.town_of("10").key == "york"  # ward 10 (also York city's code in the zoning layer)
     assert york.town_of("24") is None  # Dover township: drafted
@@ -28,9 +30,9 @@ def test_towns_from_the_assessment_district() -> None:
 
 def test_parcel_filter_names_every_district() -> None:
     where = york.LAYERS[1].where
-    for d in ("'01'", "'15'", "'54'", "'67'", "'35'"):
+    for d in ("'01'", "'15'", "'54'", "'67'", "'35'", "'51'", "'48'", "'20'"):
         assert d in where
-    assert "'51'" not in where and "'48'" not in where and "'20'" not in where
+    assert "'52'" not in where and "'24'" not in where  # West Manheim, Dover
 
 
 def test_units_from_class_and_land_use_code() -> None:
@@ -80,6 +82,7 @@ def test_towns_name_their_rule_files_and_place_lists_them() -> None:
         assert chester.district_names(t.rule_file), t.rule_file
         assert t.rule_file in place.rule_files
     assert not set(york.LEFT_OUT) & {t.rule_file for t in york.TOWNS}
+    assert set(york.LEFT_OUT) == {"pa_york_west_manheim", "pa_york_dover"}
 
 
 def test_penn_keeps_only_districts_its_file_names() -> None:

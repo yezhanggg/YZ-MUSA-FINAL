@@ -13838,6 +13838,810 @@
     "R-4": "Residential District"
    },
    "notes": []
+  },
+  "pa_bucks_bensalem": {
+   "name": "Bensalem township",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Bensalem Township",
+     "mills": 23.0,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Bensalem Township School District",
+    "levy": {
+     "name": "Bensalem Township School District",
+     "mills": 188.9474,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on Municode",
+     "url": "https://library.municode.com/pa/bensalem/codes/code_of_ordinances?nodeId=PTIIGELE_CH232ZO",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_bucks_middletown": {
+   "name": "Middletown township",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Middletown Township",
+     "mills": 24.605,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Neshaminy School District",
+    "levy": {
+     "name": "Neshaminy School District",
+     "mills": 198.0124,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/13027681",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_bucks_northampton": {
+   "name": "Northampton township",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Northampton Township",
+     "mills": 35.25,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Council Rock School District",
+    "levy": {
+     "name": "Council Rock School District",
+     "mills": 149.9692,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/30784843",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_bucks_falls": {
+   "name": "Falls township",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Falls Township",
+     "mills": 9.97,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Pennsbury School District",
+    "levy": {
+     "name": "Pennsbury School District",
+     "mills": 211.143,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/7125081",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_bucks_lower_makefield": {
+   "name": "Lower Makefield township",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Lower Makefield Township",
+     "mills": 24.993,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Pennsbury School District",
+    "levy": {
+     "name": "Pennsbury School District",
+     "mills": 211.143,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/11226088",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_bucks_bristol_borough": {
+   "name": "Bristol borough",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Bristol Borough",
+     "mills": 51.39,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Bristol Borough School District",
+    "levy": {
+     "name": "Bristol Borough School District",
+     "mills": 161.0,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/30841462",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_bucks_quakertown": {
+   "name": "Quakertown borough",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Quakertown Borough",
+     "mills": 4.625,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Quakertown Community School District",
+    "levy": {
+     "name": "Quakertown Community School District",
+     "mills": 181.8,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/14361599",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_york_west_manchester": {
+   "name": "West Manchester township",
+   "county_fips": "42133",
+   "municipal_levies": [
+    {
+     "name": "West Manchester Township",
+     "mills": 1.75,
+     "tax_year": "2026",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "West York Area School District",
+    "levy": {
+     "name": "West York Area School District",
+     "mills": 27.2739,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/15443121",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_york_spring_garden": {
+   "name": "Spring Garden township",
+   "county_fips": "42133",
+   "municipal_levies": [
+    {
+     "name": "Spring Garden Township",
+     "mills": 4.29,
+     "tax_year": "2026",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    },
+    {
+     "name": "Spring Garden Township, second rate (unlabeled on the county sheet)",
+     "mills": 0.586,
+     "tax_year": "2026",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "York Suburban School District",
+    "levy": {
+     "name": "York Suburban School District",
+     "mills": 28.6565,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/14755449",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_york_carroll": {
+   "name": "Carroll township",
+   "county_fips": "42133",
+   "municipal_levies": [
+    {
+     "name": "Carroll Township",
+     "mills": 2.62,
+     "tax_year": "2026",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    },
+    {
+     "name": "Carroll Township, second rate (unlabeled on the county sheet)",
+     "mills": 0.59,
+     "tax_year": "2026",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Northern York County School District",
+    "levy": {
+     "name": "Northern York County School District",
+     "mills": 21.1485,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/31947744",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_chester_tredyffrin": {
+   "name": "Tredyffrin township",
+   "county_fips": "42029",
+   "municipal_levies": [
+    {
+     "name": "Tredyffrin Township",
+     "mills": 4.313,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Tredyffrin/Easttown School District",
+    "levy": {
+     "name": "Tredyffrin/Easttown School District",
+     "mills": 31.1364,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/7115532",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_chester_west_whiteland": {
+   "name": "West Whiteland township",
+   "county_fips": "42029",
+   "municipal_levies": [
+    {
+     "name": "West Whiteland Township",
+     "mills": 2.0,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "West Chester Area School District",
+    "levy": {
+     "name": "West Chester Area School District",
+     "mills": 24.1573,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/11701933",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_chester_uwchlan": {
+   "name": "Uwchlan township",
+   "county_fips": "42029",
+   "municipal_levies": [
+    {
+     "name": "Uwchlan Township",
+     "mills": 1.025,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Downingtown Area School District",
+    "levy": {
+     "name": "Downingtown Area School District",
+     "mills": 33.0268,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/8009217",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_chester_downingtown": {
+   "name": "Downingtown borough",
+   "county_fips": "42029",
+   "municipal_levies": [
+    {
+     "name": "Downingtown Borough",
+     "mills": 8.65,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Downingtown Area School District",
+    "levy": {
+     "name": "Downingtown Area School District",
+     "mills": 33.0268,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/6454989",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_chester_east_fallowfield": {
+   "name": "East Fallowfield township",
+   "county_fips": "42029",
+   "municipal_levies": [
+    {
+     "name": "East Fallowfield Township",
+     "mills": 3.75,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Coatesville Area School District",
+    "levy": {
+     "name": "Coatesville Area School District",
+     "mills": 45.917,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/30859926",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_chester_west_brandywine": {
+   "name": "West Brandywine township",
+   "county_fips": "42029",
+   "municipal_levies": [
+    {
+     "name": "West Brandywine Township",
+     "mills": 3.703,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Coatesville Area School District",
+    "levy": {
+     "name": "Coatesville Area School District",
+     "mills": 45.917,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/7990904",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_chester_west_bradford": {
+   "name": "West Bradford township",
+   "county_fips": "42029",
+   "municipal_levies": [
+    {
+     "name": "West Bradford Township",
+     "mills": 0.25,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Downingtown Area School District",
+    "levy": {
+     "name": "Downingtown Area School District",
+     "mills": 33.0268,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/16247593",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
   }
  }
 }

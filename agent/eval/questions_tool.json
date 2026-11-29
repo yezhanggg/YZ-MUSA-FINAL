@@ -385,7 +385,7 @@
           "accept": [
             "14 lot places",
             "14 places",
-            "1,134,553"
+            "1,224,579"
           ],
           "evidence": "14 lot places"
         },
@@ -707,7 +707,7 @@
         {
           "kind": "number",
           "label": "lots in all",
-          "value": 1134553,
+          "value": 1224579,
           "tol_pct": 1,
           "unit": "count"
         }
@@ -719,7 +719,7 @@
         }
       ],
       "scenario": null,
-      "rubric": "14 lot places (lot data 13, Nov 28, 2026): Philadelphia, Pittsburgh, Allentown, Erie, and towns in Montgomery, Delaware, Lancaster, Bucks, Chester, York, Dauphin, Northampton, Cumberland and Centre counties: 100 towns, 1,134,553 lots. Berks is built but not in the tool."
+      "rubric": "14 lot places (lot data 14, Nov 29, 2026): Philadelphia, Pittsburgh, Allentown, Erie, and towns in Montgomery, Delaware, Lancaster, Bucks, Chester, York, Dauphin, Northampton, Cumberland and Centre counties: 117 towns, 1,224,579 lots. Berks is built but not in the tool."
     },
     {
       "id": "tool-12",

@@ -81,7 +81,7 @@ describe('search_tool_docs ranking', () => {
     ['where is the lot data hosted', 'docs/HOSTING.md#decision', 1],
     ['how much does it cost to build per square foot', 'shared/ASSUMPTIONS.md#construction-cost', 1],
     // Review of Nov 28.
-    ['What changed this week?', 'docs/CHANGELOG.md#2026-11-28', 1],
+    ['What changed this week?', 'docs/CHANGELOG.md#2026-11-29', 1],
     ['What happened on Nov 27?', 'docs/CHANGELOG.md#2026-11-27', 1],
     ['Where is the data hosted?', 'docs/HOSTING.md#decision', 1],
     ['Why is Penn township in York left out?', 'docs/LIMITS.md#what-does-not-work-yet', 1],
@@ -92,7 +92,7 @@ describe('search_tool_docs ranking', () => {
 
   it('the bundle size answer is the current figure, not an operator page', async () => {
     const [top] = (await ask('how big is the lot data bundle')).passages!;
-    expect(top.text).toMatch(/1,713\.5 MB/);
+    expect(top.text).toMatch(/1,842\.0 MB/);
   });
 
   it('"not addressed" is the ADU status, not the address index', async () => {

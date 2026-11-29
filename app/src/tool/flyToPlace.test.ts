@@ -12,7 +12,11 @@ const ambiguous = (name: string, withTowns = false) => {
   return m.kind === 'ambiguous' ? m.options : null;
 };
 /** Lot towns whose name some other lot place also has: they must be asked about, not guessed. */
-const sharedName = (t: (typeof LOT_TOWNS)[number]) => nameKeys(t.name).some((k) => (TOWNS_BY_KEY.get(k) ?? []).some((o) => o.place !== t.place) || k === 'chester');
+// A name is shared when another place's town has it, or when it is the name of another county place (Chester
+// County, and Northampton County for Bucks County's Northampton township).
+const countyPlaceOf = (k: string) => [...new Set(LOT_TOWNS.map((o) => o.place))].find((p) => p === `${k}_county`);
+const sharedName = (t: (typeof LOT_TOWNS)[number]) =>
+  nameKeys(t.name).some((k) => (TOWNS_BY_KEY.get(k) ?? []).some((o) => o.place !== t.place) || k === 'chester' || (countyPlaceOf(k) ?? t.place) !== t.place);
 
 describe('ParcelIQ moves the map to a place', () => {
   it('knows the lot places by their everyday names', () => {

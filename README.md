@@ -31,16 +31,16 @@ The search box doubles as a chat assistant. Ask things like *"Can I build an ADU
 | Montgomery County (24 towns) | 142,072 |
 | Delaware County (19 towns) | 104,738 |
 | Lancaster County (11 towns) | 62,735 |
-| Bucks County (8 towns) | 48,764 |
-| Chester County (14 towns) | 42,306 |
-| York County (7 towns) | 40,295 |
+| Bucks County (15 towns) | 97,220 |
+| Chester County (21 towns) | 71,743 |
+| York County (10 towns) | 52,428 |
 | Dauphin County: Harrisburg, Lower Paxton, Swatara | 35,475 |
 | Northampton County (5 towns, with Easton and Bethlehem's Northampton part) | 33,695 |
 | Allentown | 29,158 |
 | Erie | 26,150 |
 | Cumberland County: Upper Allen, Lower Allen, Camp Hill | 10,259 |
 | Centre County: College Township, State College | 6,827 |
-| **Total** (Nov 28, 2026) | **1,134,553** |
+| **Total** (Nov 29, 2026) | **1,224,579** |
 
 Outside these places, the map still shows the ADU rule for every county, town, census tract and ZIP code in Pennsylvania. 225 towns and cities have their own rule file (201 checked by a second reading, Nov 27, 2026). Every other town uses a statewide baseline.
 
