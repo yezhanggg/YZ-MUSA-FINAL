@@ -22,6 +22,7 @@ describe('slide numbers match the docs', () => {
   it('the hand-label agreement', () => {
     expect(limits).toContain(`${FACTS.handPhilly} of Philadelphia lots`);
     expect(limits).toContain(`${FACTS.handPitt} of Pittsburgh lots`);
+    expect(limits).toContain(`and ${FACTS.handDataErrors} are product data errors`);
   });
   it('the bill facts', () => {
     expect(rules).toContain(`Passed House ${FACTS.billVote}`);

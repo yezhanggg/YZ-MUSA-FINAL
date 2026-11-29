@@ -9,7 +9,7 @@ Short version:
 - In Philadelphia the model cannot see trees or lawns in the 2022 spring photos (tree IoU about 0.26). The lot tool uses the city's 2018 land cover raster there instead.
 - The structure detector reaches garage AP50 0.469 (goal 0.50) with classes set by the label size rule. Its scores are agreement with unchecked labels, not accuracy.
 - The lot tool's fit test is a vector test on lot lines, buildings and streets with rule-based setbacks. Land cover adds context.
-- No hand-labeled lot exists yet, so the fit answers have not been checked against a person looking at the lot.
+- A person hand-labeled the 250-lot sample on Nov 28. For a 600 sq ft unit the fit answer agrees on 80.0% of Philadelphia lots and 78.3% of Pittsburgh lots. Of the 51 disagreements, 25 are differences in definition, 17 are hand labels that missed a protocol rule (mostly narrow and corner lots), 5 are borderline and 4 are real data errors: sheds, a deck and a house missing from the building data.
 
 ## 1. Model comparison on the held-out counties
 
@@ -279,18 +279,44 @@ Philadelphia by housing type:
 
 ## 7. Hand-label check
 
-<!-- source: ~/musa-drive/validation/DESIGN.md, ~/musa-drive/validation/results/<city>.json -->
+<!-- source: ~/musa-drive/validation/results/<city>.md and results/diagnosis/diagnosis.md (2026-11-28) -->
 
-250 lots are sampled, 125 per city, with sheets and image chips ready. 0 are labeled. There is no measured agreement between the fit answer and a person looking at the lot. This is the most important missing check.
+250 lots are sampled, 125 per city, stratified by lot type (detached, semi-detached, row) and shape (regular, corner, irregular), with corner and irregular lots oversampled. One person labeled all 250 on Nov 28 from the half-foot aerial photo, following the written protocol (`~/musa-drive/validation/PROTOCOL.md`): could a 20 x 30 ft (or 16 x 25 ft) unit fit in the rear or side yard, 5 ft from the lot lines and 10 ft from the house?
+
+| | Philadelphia | Pittsburgh |
+|---|---|---|
+| 600 sq ft, agreement (95% CI) | 80.0% (72.1 to 86.1) | 78.3% (70.2 to 84.8) |
+| 400 sq ft | 71.2% (62.7 to 78.4) | 78.3% (70.2 to 84.8) |
+| Lots compared | 125 | 120 (5 marked cannot tell) |
+
+The product is weakest on Philadelphia corner lots (66.7% at 600 sq ft), irregular lots (61.1%) and lots it calls borderline (68.4% Philadelphia, 60.9% Pittsburgh). Regular lots agree on 87.9% in Philadelphia.
+
+**Why they disagree** (600 sq ft, 51 of 245 lots). `pipeline/validation/protocol_fit.py` rebuilds each answer on the protocol's own terms from the product's lot line, buildings and streets. Claude then looked at every lot left over: the labeling sheet next to the product's lot line, buildings and best spot (`~/musa-drive/validation/labels/manual_review.json`).
+
+| Reason | Lots | What it means |
+|---|---|---|
+| Definitions | 25 | The product uses the zoning code's yards and an area test. The protocol uses flat 5 and 10 ft clearances and a 20 x 30 ft box. Each is right for its own question |
+| Hand label missed a protocol rule | 17 | Narrow or small lots where the clearances leave no room (8), the second street side of a corner lot (6), trees read as blocking (2), a pool (1) |
+| Borderline or unclear | 5 | Fits only just (3), or where the front is, or what sits in the spot, is a judgment call (2) |
+| Product data error | 4 | Two sheds, a deck with a hot tub, and a whole house missing from the building data |
+
+At 400 sq ft the 62 disagreements split the same way: 26 definitions, 24 hand label misses, 5 borderline and 7 data errors (two sheds and two pools missing, a garage drawn in the wrong place, an unclear lot line, and one lot whose front is on the wrong end because the cul-de-sac's centreline runs into the lot).
+
+Two possible fixes, checked:
+
+- Alleys. The hand labels put 68 Pittsburgh and 35 Philadelphia sample lots on an alley or shared drive; the product flags 22 and 4 of them. Pittsburgh lets an accessory building sit 2 ft from a rear line on a way instead of 5 ft. Rebuilding the 46 missed Pittsburgh lots with the alley on adds up to 14% room but changes no 400 or 600 sq ft answer. Philadelphia has no alley rule, so the flag does not change its answers.
+- Missing sheds, pools and decks are the main real error. The structure detector finds them but covers only 10 of the 250 sample lots, so it cannot be tested here and is not in the lot records.
+
+One person labeled each lot, so there is no inter-rater agreement. The review of the disagreements was done by Claude reading the sheets, not by a second person.
 
 ## 8. Limits
 
 - Land cover single models sit near 0.70 on the held-out counties, the best ensemble at 0.709. The labels set the ceiling.
 - Philadelphia tree and open ground from NAIP 2022 are not reliable. The 2018 raster misses changes since 2018.
 - The Pittsburgh per-lot land cover check covers 128 lots.
-- The detector is not checked against hand labels and is not used in the lot records.
+- The detector is not checked against hand labels and is not used in the lot records. Sheds, pools and decks it could add are the main real error in the hand-label check.
 - Land cover in Allentown, Chester and Montgomery is not validated: there are no labels there.
-- The fit answers are not checked against hand labels.
+- The fit answers agree with one person's hand labels on about 4 lots in 5 (250 lots, two cities). There is no second labeler.
 - Lot lines come from county and city parcel maps. They are not a survey. Building outlines can be old or merged.
 - Rules come from rule files read from the codes. This is not legal advice and not a zoning determination. The bills behind the reform scenarios are not law.
 - Slope, flood and historic flags are shown but do not change the fit answer.

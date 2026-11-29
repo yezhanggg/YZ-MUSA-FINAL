@@ -236,13 +236,14 @@ $G -m pipeline.validation.sample restratify --city pittsburgh
 $G -m pipeline.validation.sample show
 $G -m pipeline.validation.sheets all --city philadelphia     # chips, sheets and label.html
 $G -m pipeline.validation.score --city philadelphia
+$G -m pipeline.validation.protocol_fit                     # why they disagree: hand labels, labels/manual_review.json
 ```
 
-Output in `<data root>/validation/`: `sample.parquet`, `<city>/chips/`, `<city>/sheets/`, `<city>/label.html`, and `results/<city>.json` and `.md`. Score reads hand labels from `validation/labels/`.
+Output in `<data root>/validation/`: `sample.parquet`, `<city>/chips/`, `<city>/sheets/`, `<city>/label.html`, and `results/<city>.json` and `.md`. Score reads hand labels from `validation/labels/`. `protocol_fit` writes `results/diagnosis/` (`--labels-dir validation/labels_claude --out validation/labels_claude` for the vision-model read).
 
 <!-- source: ~/musa-drive/validation/results/philadelphia.json and pittsburgh.json (n_sample, n_labeled), generated 2026-11-28T16:54 -->
 
-Status: 250 lots are sampled (125 per city), all 250 labeled by hand on Nov 28. A 600 sq ft unit agrees on 80.0% (Philadelphia) and 78.3% (Pittsburgh).
+Status: 250 lots are sampled (125 per city), all 250 labeled by hand on Nov 28. A 600 sq ft unit agrees on 80.0% (Philadelphia) and 78.3% (Pittsburgh). Of the 51 disagreements, 25 are definitions and 4 are product data errors.
 
 ### 4.5 Tract analysis (MUSA 5500)
 

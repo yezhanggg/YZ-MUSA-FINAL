@@ -98,4 +98,4 @@ The same test runs in the browser for a unit the user draws (`app/src/lib/lot/ve
 
 ## 10. Hand-label check
 
-A sample of 250 lots (125 per city), stratified by lot type and shape, with corner and irregular lots oversampled (`pipeline/validation/`). A person looks at half-foot imagery and answers the same fit question. Sheets and chips are built. No lot has been labeled yet, so this check has no result.
+A sample of 250 lots (125 per city), stratified by lot type and shape, with corner and irregular lots oversampled (`pipeline/validation/`). A person looks at half-foot imagery and answers the same fit question (`~/musa-drive/validation/PROTOCOL.md`), on a labeling page with the questions in English and Chinese. All 250 were labeled on Nov 28. `pipeline/validation/score.py` compares the answers with the product's (Wilson 95% intervals, and weights for the oversampling), and `protocol_fit.py` rebuilds the product's answer on the protocol's terms to sort disagreements into definitions, label misses and data errors. Results: [results.md](results.md) section 7.

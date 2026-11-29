@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import shapely
 from shapely.geometry import LineString, box
@@ -93,3 +95,21 @@ def test_through_lot_rear_street_stays_rear() -> None:
     ]
     street_behind = LineString([(-50, 120), (100, 120)])
     assert P.street_edges(lines, street_behind, [0], side_ids=[1, 3]) == [0]
+
+
+def test_city_label_files_reads_both_names(tmp_path: Path) -> None:
+    for name in (
+        "pittsburgh.csv",
+        "labels_pittsburgh_20261128_1653.csv",
+        "labels_philadelphia_20261128_1610.csv",
+        "diagnosis_lots.csv",
+    ):
+        (tmp_path / name).write_text("lot_id\n")
+    got = [p.name for p in P.city_label_files(tmp_path, "pittsburgh")]
+    assert got == ["labels_pittsburgh_20261128_1653.csv", "pittsburgh.csv"]
+    assert [p.name for p in P.city_label_files(tmp_path, "philadelphia")] == ["labels_philadelphia_20261128_1610.csv"]
+
+
+def test_hand_or_vision_labels() -> None:
+    assert P.is_hand(Path("/data/validation/labels"))
+    assert not P.is_hand(Path("/data/validation/labels_claude"))

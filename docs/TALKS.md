@@ -147,8 +147,9 @@ Lot data 13, Nov 28, 2026: 14 lot places, 100 towns, 1,134,553 lots.
 ### 9. Likely questions
 
 1. **"Why not train longer or on a bigger model?"** We tried other model types too. Single models land near 0.70. An ensemble of two model types reached 0.709. The error analysis puts a third of the errors on label edges and half on tree against open ground, where the label and the photo disagree. More training on the same labels would not fix that.
-2. **"So is the fit answer right?"** About 4 times in 5. A person labeled 250 lots from the aerial photo, and the product agrees on 80.0% in Philadelphia and 78.3% in Pittsburgh for a 600 sq ft unit. The misses are mostly corner, irregular and borderline lots, where parcel lines and setbacks matter most. One labeler, so no second-person check.
-3. **"Why keep a model that failed in Philadelphia?"** It works in Pittsburgh on the photos we have. In Philadelphia the 2022 photos do not show the trees, so we used the better source. Reporting that is part of the result.
+2. **"So is the fit answer right?"** About 4 times in 5. A person labeled 250 lots from the aerial photo, and the product agrees on 80.0% in Philadelphia and 78.3% in Pittsburgh for a 600 sq ft unit. The misses are mostly corner, irregular and borderline lots, where parcel lines and setbacks matter most. Looking at all 51 misses: 25 are definitions (the code's yards against the protocol's flat 5 and 10 ft), 17 are quick-look misses in the hand label (narrow lots, corner lots), 5 are borderline, and 4 are real errors: sheds, a deck and a house missing from the building data. One labeler, so no second-person check.
+3. **"Why not improve the model, then?"** The misses are mostly not model errors. Turning on the alley rule for the 46 lots where the product missed an alley changed no answer. The real errors are objects missing from the building data, so the next step is running the shed and pool detector on every lot, then a second labeler.
+4. **"Why keep a model that failed in Philadelphia?"** It works in Pittsburgh on the photos we have. In Philadelphia the 2022 photos do not show the trees, so we used the better source. Reporting that is part of the result.
 
 ---
 

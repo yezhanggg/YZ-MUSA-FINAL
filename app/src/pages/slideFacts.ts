@@ -16,6 +16,8 @@ export const FACTS = {
   /** Hand labels, 250 lots, 600 sq ft unit (docs/LIMITS.md, validation/results/<city>.md). */
   handPhilly: '80.0%',
   handPitt: '78.3%',
+  /** Disagreements at 600 sq ft that are product data errors (validation/results/diagnosis/diagnosis.md). */
+  handDataErrors: 4,
 };
 
 /** A few places, today against the bill: a detached unit is legal and fits (docs/LIMITS.md "What works today"). */

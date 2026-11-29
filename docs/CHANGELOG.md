@@ -6,6 +6,7 @@ Not legal advice. Not a zoning determination. HB 2186 is a bill, not law.
 
 - No lot data changed: the lot files are still lot data 13 (2026-11-28).
 - Hand labels changed from 0 of 250 to 250 of 250: a person labeled all 250 sample lots (125 per city) on the bilingual labeling pages (`pipeline/validation/label_page.html`, questions now in English and Chinese). A 600 sq ft unit agrees with the product on 80.0% of Philadelphia lots (72.1 to 86.1) and 78.3% of Pittsburgh lots (70.2 to 84.8); 400 sq ft on 71.2% and 78.3%. Weakest on Philadelphia corner (66.7%) and irregular (61.1%) lots and on borderline answers. One labeler, so no inter-rater check.
+- Why the hand labels disagree: `protocol_fit.py` now reads the hand labels by default (both file names, `labels_<city>_<date>.csv` and `<city>.csv`), writes `validation/results/diagnosis/`, and says in its report whether the labels are hand or vision-model labels. Every leftover lot was looked at next to the product's geometry (`labels/manual_review.json`, by Claude). At 600 sq ft, 51 disagreements: 25 definitions, 17 hand-label misses, 5 borderline, 4 product data errors (sheds, a deck, a house missing from the building data). No model change: forcing the alley flag on the 46 Pittsburgh lots where it was missed moves no answer. Found and documented, not fixed: a street line running into a lot can put the front on the wrong end.
 - Home page (`#/`) with two ways in, the slides (`#/slides`) and the tool. The slides are five: title, HB 2186, the question, method, results.
 
 ## 2026-11-27

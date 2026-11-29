@@ -16,8 +16,10 @@ Three answers per sample lot and size, each with sheds kept and sheds cleared:
 - C `protocol`: the product's lot outline, buildings and streets, with the protocol's clearances,
   front-yard exclusion on every street side and the protocol's box.
 
-Each answer is scored against the label CSVs (default: validation/labels_claude/). The remaining
-disagreements of C are put in classes. Nothing here changes a lot record.
+Each answer is scored against the label CSVs (default: the hand labels in validation/labels/;
+`--labels-dir validation/labels_claude --out validation/labels_claude` for the vision-model read).
+The remaining disagreements of C are put in classes, and `manual_review.json` in the labels folder
+sets the class of lots looked at by eye. Nothing here changes a lot record.
 """
 
 from __future__ import annotations
@@ -291,11 +293,23 @@ def run(labels_dir: Path, out: Path, from_csv: bool = False) -> dict[str, Any]:
     return summarize(compute(labels_dir), labels_dir, out)
 
 
+def city_label_files(labels_dir: Path, city: str) -> list[Path]:
+    """One city's label CSVs: `<city>.csv` (vision-model read) or the labeling page's download,
+    `labels_<city>_<date>.csv`. Never a diagnosis file written next to them."""
+    files = set(labels_dir.glob(f"{city}*.csv")) | set(labels_dir.glob(f"labels_{city}*.csv"))
+    return sorted(p for p in files if not p.name.startswith("diagnosis"))
+
+
+def is_hand(labels_dir: Path) -> bool:
+    """Hand labels unless the folder is the vision model's (labels_claude)."""
+    return "claude" not in labels_dir.name
+
+
 def compute(labels_dir: Path) -> pd.DataFrame:
     sample = pd.read_parquet(C.sample_path())
     frames = []
     for city in ("pittsburgh", "philadelphia"):
-        lab = C.read_labels(sorted(labels_dir.glob(f"{city}*.csv")))
+        lab = C.read_labels(city_label_files(labels_dir, city))
         s = sample[sample["city"] == city]
         recs = load_records(city, s["lot_id"].tolist())
         sidx, _ = street_index(city, recs)
@@ -321,7 +335,11 @@ def compute(labels_dir: Path) -> pd.DataFrame:
 
 
 def summarize(df: pd.DataFrame, labels_dir: Path, out: Path) -> dict[str, Any]:
-    res: dict[str, Any] = {"generated": datetime.now().isoformat(timespec="seconds"), "labels": str(labels_dir)}
+    res: dict[str, Any] = {
+        "generated": datetime.now().isoformat(timespec="seconds"),
+        "labels": str(labels_dir),
+        "hand": is_hand(labels_dir),
+    }
     for city, g in [("all", df), *df.groupby("city")]:
         r: dict[str, Any] = {"lots": len(g)}
         for k in BOXES:
@@ -333,6 +351,7 @@ def summarize(df: pd.DataFrame, labels_dir: Path, out: Path) -> dict[str, Any]:
         df[f"{k}_class"] = df.apply(classify, axis=1, size=k)
     rp = labels_dir / "manual_review.json"
     review = json.loads(rp.read_text()) if rp.exists() else {}
+    res["manual_review_by"] = review.pop("_by", None)  # who looked: a person, or a model reading the sheets
     df = apply_review(df, review)
     res["manual_review"] = {lid: v for lid, v in review.items() if lid in set(df["lot_id"])}
     res["stored_breakdown"] = stored_breakdown(df, review)
@@ -393,9 +412,10 @@ def stored_breakdown(df: pd.DataFrame, review: dict[str, Any]) -> dict[str, Any]
 
 def to_md(res: dict[str, Any]) -> str:
     out = [
-        "# Fit answers on the protocol's terms vs the claude-vision labels",
+        f"# Fit answers on the protocol's terms vs the {'hand' if res.get('hand') else 'vision-model'} labels",
         "",
-        f"Generated {res['generated']}. Labels: `{res['labels']}` (a vision-model read, not hand labels).",
+        f"Generated {res['generated']}. Labels: `{res['labels']}` "
+        + ("(hand labels)." if res.get("hand") else "(a vision-model read, not hand labels)."),
         "",
         "- stored: score.py's comparison, the product's largest open rectangle area (room_sqft) against the size.",
         "- box: the product's stored buildable ground, with the protocol's 20 x 30 / 16 x 25 ft box.",
@@ -438,6 +458,8 @@ def to_md(res: dict[str, Any]) -> str:
             )
     if res.get("manual_review"):
         out += ["", "## Lots looked at by eye (sheet and product geometry)", ""]
+        if res.get("manual_review_by"):
+            out += [f"Looked at by: {res['manual_review_by']}", ""]
         for lid, v in res["manual_review"].items():
             out.append(f"- {lid}: {v['class']}. {v.get('note', '')}")
     out += ["", "## Examples", ""]
@@ -457,8 +479,8 @@ def to_md(res: dict[str, Any]) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--labels-dir", type=Path, default=C.validation_dir() / "labels_claude")
-    ap.add_argument("--out", type=Path, default=C.validation_dir() / "labels_claude")
+    ap.add_argument("--labels-dir", type=Path, default=C.validation_dir() / "labels")
+    ap.add_argument("--out", type=Path, default=C.validation_dir() / "results" / "diagnosis")
     ap.add_argument("--from-csv", action="store_true", help="reuse diagnosis_lots.csv, redo only the scoring")
     a = ap.parse_args(argv)
     res = run(a.labels_dir, a.out, a.from_csv)

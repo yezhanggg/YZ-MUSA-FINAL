@@ -19,7 +19,7 @@ Then work through the notebooks in order.
 
 | Notebook | What it does | Saves |
 |---|---|---|
-| `notebooks/01_look_and_label.ipynb` | Check images + labels. Hand-label 200-300 lots (not done yet) | figures, `hand_labels.csv` (by hand) |
+| `notebooks/01_look_and_label.ipynb` | Check images + labels. The 250-lot hand-label check itself runs in `pipeline/validation/` (done Nov 28, results in `docs/results.md` section 7) | figures, `hand_labels.csv` (by hand) |
 | `notebooks/02_random_forest.ipynb` | Pixel Random Forest baseline (Lab 6) | `6950_metrics_rf.json` |
 | `notebooks/03_unet.ipynb` | U-Net: building, tree, open ground (Lab 9, A6). Loads the weights from `train_unet.py`, checks leakage, scores the test once | `6950_metrics_unet.json`, `data/models/unet.pt` |
 | `notebooks/04_sheds.ipynb` | Garages and sheds. Outlines only, YOLO optional (Lab 8, A5). Picks the single-family lots | `sheds.csv`, `6950_lots_sf.gpkg` |

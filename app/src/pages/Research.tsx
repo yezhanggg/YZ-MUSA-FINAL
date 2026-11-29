@@ -47,7 +47,7 @@ const PAGES: Record<Course, Page> = {
       { title: 'Structure detector', body: 'A YOLO model for garages, sheds, other outbuildings and pools on PEMA images. It is scored against first-pass labels that no one has checked, so its scores are agreement, not accuracy. It is not used in the lot records.' },
       { title: 'Fit test', body: 'A vector test on the lot lines, building outlines and streets. The lot shrinks by the setbacks of the rules, the house and garages are cut out, and the largest rectangle that fits is the room for a unit. Land cover adds context and does not change the answer.' },
       { title: 'Lot results', body: <>{NUMBERS.lotsPittsburgh} {NUMBERS.lotsPhiladelphia}</> },
-      { title: 'Hand check', body: 'A person labeled 250 sample lots (125 per city) from the aerial photo. For a 600 sq ft unit the fit answer agrees on 80.0% of Philadelphia lots and 78.3% of Pittsburgh lots. Corner, irregular and borderline lots do worse.' },
+      { title: 'Hand check', body: 'A person labeled 250 sample lots (125 per city) from the aerial photo. For a 600 sq ft unit the fit answer agrees on 80.0% of Philadelphia lots and 78.3% of Pittsburgh lots. Corner, irregular and borderline lots do worse. Of the 51 misses at 600 sq ft, 25 are differences in definition, 17 are quick-look misses in the hand label and 4 are real data errors: sheds, a deck and a house missing from the building data.' },
     ],
     figure: { src: figLots, caption: 'Twenty random Pittsburgh lots from the final build. Gray: house. Brown: garage. Green: buildable ground today. Blue: the suggested unit.', after: 6 },
   },

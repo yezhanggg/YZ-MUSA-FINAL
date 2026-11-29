@@ -299,7 +299,7 @@ const P: Record<string, Passage> = {
       'Its size is the smallest of the yard space, the size cap over the stories, the share of the house cap, the building coverage cap and the impervious cap. The one that wins is the limiting reason.',
       'A unit whose only room is the front yard does not count as fitting (since Nov 26, 2026).',
       'Garage conversions use the largest garage on the lot as the unit. A unit inside the house uses the house living area. Attached additions are not modeled, so the inside fit stands in for them.',
-      'Hand labels of a 250-lot sample (one labeler, Nov 28) agree with the fit answer on 80.0 percent of Philadelphia lots and 78.3 percent of Pittsburgh lots for a 600 sq ft unit. Corner, irregular and borderline lots do worse. Parcel lines are not a survey.',
+      'Hand labels of a 250-lot sample (one labeler, Nov 28) agree with the fit answer on 80.0 percent of Philadelphia lots and 78.3 percent of Pittsburgh lots for a 600 sq ft unit. Corner, irregular and borderline lots do worse. Of the 51 disagreements at 600 sq ft, 25 are differences in definition, 17 are hand-label misses, 5 are borderline and 4 are product data errors (sheds, a deck and a house missing from the building data). Parcel lines are not a survey.',
     ],
     source: 'docs/METHODS.md sections 1.1 to 1.5, docs/LIMITS.md "What does not work yet", docs/CHANGELOG.md 2026-11-26',
     for_one_place: 'test_unit_on_lot and explain_limit on a lot',

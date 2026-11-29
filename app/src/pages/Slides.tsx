@@ -8,7 +8,7 @@ import { FACTS, PLACE_BARS } from './slideFacts';
 import { HOME_HREF, TOOL_HREF, slideOf } from '../lib/router';
 import { cx } from '../lib/cx';
 
-const H = 'font-display font-bold tracking-tight text-slate-900 text-[clamp(30px,4.6vw,60px)] leading-[1.05]';
+const H = 'font-display font-bold tracking-tight text-slate-900 text-[clamp(30px,min(4.6vw,7.4vh),60px)] leading-[1.05]';
 const LEAD = 'text-[clamp(18px,2vw,26px)] leading-snug text-slate-600';
 const KICK = 'text-[clamp(13px,1.2vw,16px)] font-semibold tracking-wide text-violet-700 uppercase';
 
@@ -26,8 +26,8 @@ function Point({ n, title, children }: { n?: string; title: string; children?: R
 
 function Big({ value, label, tone = 'slate' }: { value: string; label: string; tone?: 'slate' | 'violet' }) {
   return (
-    <div className={cx('rounded-2xl p-5 ring-1', tone === 'violet' ? 'bg-violet-50 ring-violet-200' : 'bg-white ring-black/5')}>
-      <p className={cx('font-display text-[clamp(34px,4.4vw,58px)] leading-none font-bold', tone === 'violet' ? 'text-violet-700' : 'text-slate-900')}>{value}</p>
+    <div className={cx('rounded-2xl p-5 ring-1 [@media(max-height:760px)]:p-4', tone === 'violet' ? 'bg-violet-50 ring-violet-200' : 'bg-white ring-black/5')}>
+      <p className={cx('font-display text-[clamp(34px,min(4.4vw,6.6vh),58px)] leading-none font-bold', tone === 'violet' ? 'text-violet-700' : 'text-slate-900')}>{value}</p>
       <p className="mt-2 text-[clamp(14px,1.4vw,18px)] leading-snug text-slate-600">{label}</p>
     </div>
   );
@@ -107,22 +107,22 @@ const SLIDES: { title: string; body: ReactNode }[] = [
       <div className="flex min-h-full flex-col justify-center">
         <p className={KICK}>What we found</p>
         <h2 className={cx(H, 'mt-3 max-w-[24ch]')}>The bill would roughly triple the lots with room</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-3 [@media(max-height:760px)]:mt-4">
           <Big value={FACTS.lots} label={`lots tested in ${FACTS.places} places`} />
           <Big value={FACTS.detachedToday} label="a backyard unit is legal and fits today" />
           <Big value={FACTS.detachedBill} label="the same under HB 2186" tone="violet" />
         </div>
-        <div className="mt-6 grid gap-2.5">
+        <div className="mt-5 grid gap-2.5 [@media(max-height:760px)]:mt-4 [@media(max-height:760px)]:gap-2">
           {PLACE_BARS.map((p) => (
-            <div key={p.name} className="grid grid-cols-[minmax(120px,190px)_1fr] items-center gap-3">
-              <span className="text-[clamp(13px,1.3vw,17px)] font-medium text-slate-700">{p.name}</span>
-              <div className="relative h-[clamp(16px,1.8vw,22px)] rounded-full bg-stone-200/70">
+            <div key={p.name} className="grid grid-cols-[minmax(120px,190px)_1fr_auto] items-center gap-3 max-sm:grid-cols-[96px_1fr_auto] max-sm:gap-2">
+              <span className="text-[clamp(12px,1.3vw,17px)] leading-tight font-medium text-slate-700">{p.name}</span>
+              <div className="relative h-[clamp(14px,1.8vw,22px)] rounded-full bg-stone-200/70">
                 <div className="absolute inset-y-0 left-0 rounded-full bg-violet-300" style={{ width: `${p.bill}%` }} />
                 <div className="absolute inset-y-0 left-0 rounded-full bg-slate-700" style={{ width: `${p.today}%` }} />
-                <span className="absolute inset-y-0 flex items-center pl-2 text-[clamp(11px,1.1vw,14px)] font-semibold text-slate-700" style={{ left: `${p.bill}%` }}>
-                  {p.today}% → {p.bill}%
-                </span>
               </div>
+              <span className="w-[clamp(84px,9vw,124px)] text-right text-[clamp(11px,1.1vw,14px)] font-semibold whitespace-nowrap text-slate-700 tabular-nums">
+                {p.today}% → {p.bill}%
+              </span>
             </div>
           ))}
           <p className="mt-1 text-[clamp(12px,1.1vw,14px)] text-slate-500">
@@ -130,12 +130,10 @@ const SLIDES: { title: string; body: ReactNode }[] = [
             <span className="mr-1 ml-4 inline-block size-2.5 rounded-full bg-violet-300" /> under HB 2186
           </p>
         </div>
-        <p className="mt-5 max-w-[60ch] text-[clamp(14px,1.4vw,18px)] text-slate-700">
-          <span className="font-semibold">Checked by hand:</span> on 250 sample lots, a person and the tool agree on {FACTS.handPhilly} in Philadelphia and {FACTS.handPitt} in Pittsburgh.
+        <p className="mt-4 max-w-[110ch] text-[clamp(14px,1.4vw,18px)] leading-snug text-slate-700">
+          <span className="font-semibold">Checked by hand:</span> on 250 sample lots, a person and the tool agree on {FACTS.handPhilly} in Philadelphia and {FACTS.handPitt} in
+          Pittsburgh. About half the misses are differences in definition; only {FACTS.handDataErrors} were real data errors (a shed, deck or house missing from the map).
         </p>
-        <a href={TOOL_HREF} className="tap mt-6 inline-flex w-fit items-center rounded-xl bg-violet-600 px-5 py-3 text-[clamp(15px,1.5vw,19px)] font-semibold text-white hover:bg-violet-700">
-          Try any lot in the tool →
-        </a>
       </div>
     ),
   },
