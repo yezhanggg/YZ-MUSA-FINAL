@@ -1,11 +1,14 @@
 """Centre County lot data: download, build and check, for the towns with a verified rule file.
 
 One place (`centre_county`, county FIPS 42027). Each lot names its town's rule file in `rule_file`, and
-pipeline/build_lots.py resolves the rules per lot with it. Two towns are built: College Township
-(pa_centre_college) and State College borough (pa_centre_state_college), both verified. A town joins by
+pipeline/build_lots.py resolves the rules per lot with it. Four towns are built, all verified: College
+Township (pa_centre_college), State College borough (pa_centre_state_college), Ferguson Township
+(pa_centre_ferguson) and Patton Township (pa_centre_patton), the last two joined 2026-11-29. A town joins by
 adding a line to TOWNS once its rule file is verified and has a `districts` table for the codes the county
-zoning layer uses (the county layers cover every municipality). Ferguson Township (verified) is not in yet:
-its file has no `districts` table, and its accessory yards (27-207) were not read.
+zoning layer uses (the county layers cover every municipality). Ferguson allows an ADU today only in the
+TTD (27-303.3A(4)); its other lots read a use variance today and by right under HB 2186. Patton allows one
+by right in R-1, R-2, R-3, R-M, R-MHP and A-1 (425-66, Ord. No. 2026-658); its other districts bar the
+variance (425-66I) and read not allowed today.
 
 Town layers (boundary, parcels, zoning, Microsoft outlines) are kept per town: College Township in
 `<key>.gpkg` (pulled 2026-11-13), each added town in `<key>-<slug>.gpkg`, so adding a town never refetches
@@ -73,8 +76,9 @@ COUNTY_FIPS = "42027"
 # NAD83 / Pennsylvania South (ftUS). Centre County is in the PA North zone, but the lot schema takes one
 # local CRS. College Township (40.77 to 40.85 N) and State College (40.77 to 40.81 N, 77.82 to 77.89 W) lie
 # between the South zone's standard parallels (39 56' and 40 58') and next to its central meridian
-# (77 45' W), so lengths and areas are as true there. Ferguson (to 40.82 N, 78.09 W), Patton (to 40.88 N)
-# and Harris (to 40.83 N) are inside the band too.
+# (77 45' W), so lengths and areas are as true there. Ferguson (40.69 to 40.82 N, to 78.09 W), Patton (40.78
+# to 40.88 N) and Harris (to 40.83 N) are inside the band too (Census outlines, checked 2026-11-29). The
+# Lambert scale error depends on latitude only, so Ferguson's distance from the central meridian adds none.
 WORK_CRS = "EPSG:2272"
 
 OPEN = "https://gissites4.centrecountypa.gov/arcgis/rest/services/OpenData/MapServer"
@@ -116,6 +120,24 @@ TOWNS: tuple[Town, ...] = (
         "pa_centre_state_college",
         zoning_muni="State College",
         slug="state_college",
+    ),
+    # Ferguson (-78.085, 40.692, -77.831, 40.816) and Patton (-77.998, 40.775, -77.852, 40.875) reach past
+    # TOWNS_BBOX: each has its own box layer files, on its Census outline's extent with a margin.
+    Town(
+        "Ferguson Township",
+        "Ferguson township",
+        "4202725624",
+        "pa_centre_ferguson",
+        slug="ferguson",
+        bbox=(-78.095, 40.685, -77.825, 40.825),
+    ),
+    Town(
+        "Patton Township",
+        "Patton township",
+        "4202758440",
+        "pa_centre_patton",
+        slug="patton",
+        bbox=(-78.005, 40.77, -77.845, 40.88),
     ),
 )
 # The box the box layers were pulled for (2026-11-13). State College (-77.886, 40.768, -77.819, 40.808) is

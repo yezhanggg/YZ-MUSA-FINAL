@@ -4,7 +4,7 @@
     "instrument": "Ferguson Township Zoning Ordinance, Chapter 27 Zoning (Ord. No. 1049 of 2019, as amended), as published on eCode360",
     "kind": "place",
     "status": "in_force",
-    "status_detail": "Chapter 27 enacted 11-18-2019 by Ord. No. 1049, amended by Ord. No. 1076 (3-15-2022), Ord. No. 1087 (2-21-2023) and Ord. No. 1097 (4-16-2024), among others. The district use tables ('District Quicks') are image attachments. eCode360 header: legislation through 03-04-2025. New Laws (read 2026-11-13) list Res. No. 2025-24 and Ord. Nos. 1114 and 1115 (fire hydrants, street lights), none a zoning change. A web search found no 2025 or 2026 zoning amendment on ADUs. Rechecked 2026-11-26: 27-303.3C(1)(b)2) reread ('shall not exceed 800 total square feet', 'designated at the time of plan submission'); New Laws unchanged (Res. 2025-24, Ord. 1112, 1114, 1115), none a zoning change.",
+    "status_detail": "Chapter 27 enacted 11-18-2019 by Ord. No. 1049, amended by Ord. No. 1076 (3-15-2022), Ord. No. 1087 (2-21-2023) and Ord. No. 1097 (4-16-2024), among others. The district use tables ('District Quicks') are image attachments. eCode360 header: legislation through 03-04-2025. New Laws (read 2026-11-13) list Res. No. 2025-24 and Ord. Nos. 1114 and 1115 (fire hydrants, street lights), none a zoning change. A web search found no 2025 or 2026 zoning amendment on ADUs. Rechecked 2026-11-26: 27-303.3C(1)(b)2) reread ('shall not exceed 800 total square feet', 'designated at the time of plan submission'); New Laws unchanged (Res. 2025-24, Ord. 1112, 1114, 1115), none a zoning change. Rechecked 2026-11-29: districts table added from the District Quick image tables (Attachments 1, 2, 5 to 9, 11) and 27-303.3, and 27-207 read in a browser (eCode360 print view).",
     "effective_date": null,
     "source_urls": [
       "https://ecode360.com/30847049",
@@ -28,7 +28,7 @@
       "https://ecode360.com/FE3697/laws",
       "https://ecode360.com/print/FE3697?guid=36059516"
     ],
-    "verified_on": "2026-11-26",
+    "verified_on": "2026-11-29",
     "county": "Centre",
     "municipality_type": "township",
     "geoid": "4202725624",
@@ -49,9 +49,10 @@
       "A TTD development is approved through the TTD plan process (27-904). The ADU is an accessory use within it",
       "Size: at most 800 sq ft in any form, and a detached unit's footprint at most 600 sq ft. The elder cottage definition says not less than 600 sq ft. Read together: 600 to 800 sq ft (27-303.3C(1)(b)2), 27-303.3A(4)(a)5), 27-1102)",
       "27-207 (accessory structure caps) does not apply in the TTD (27-303.2F). Accessory structures shown on the approved plan may be 5 ft from the rear line, 0 ft from an alley. A 6 ft side yard is suggested (27-303.3D(1)(j), (k))",
-      "Parking: no ADU row in Chapter 22 (22-5C01). A single-family detached house needs 2 spaces, a two-family unit 1.5. In a TTD only 60% may be off-street (27-303.2F(1))"
+      "Parking: no ADU row in Chapter 22 (22-5C01). A single-family detached house needs 2 spaces, a two-family unit 1.5. In a TTD only 60% may be off-street (27-303.2F(1))",
+      "Outside the TTD an accessory building must meet the yard setbacks and height rules of the house (27-207.1), except a shed of at most 144 sq ft and 10 ft, which may stand in the rear setback area 3 ft from any line (27-207.2F). On residential lots of two acres or less (not RA or RR) all accessory structures together are at most 25% of the house's usable floor area, and at most two (27-207.2C). The V table sets a 5 ft accessory setback on all sides"
     ],
-    "notes": "Zoning office: Ferguson Township (Centre County). Read on eCode360 in a browser, one section print view at a time. 27-303.2F lists the Chapter 27 sections that apply in the TTD. The District Quick attachments are image PDFs, read page by page. eCode360 search for 'accessory dwelling' returns only the two definitions and 27-303. The index note's '27-1503 Accessory Dwelling' is not in the current Chapter 27, which ends at 27-1102. District codes: RA, RR, AR, FG, R1, R1B, R2, R3, R4, MHP, V, OC, C, I, IRD, plus the TTD and PRD districts and overlays. The earlier town survey has no Ferguson entry."
+    "notes": "Zoning office: Ferguson Township (Centre County). Read on eCode360 in a browser, one section print view at a time. 27-303.2F lists the Chapter 27 sections that apply in the TTD. The District Quick attachments are image PDFs, read page by page. eCode360 search for 'accessory dwelling' returns only the two definitions and 27-303. The index note's '27-1503 Accessory Dwelling' is not in the current Chapter 27, which ends at 27-1102. District codes: RA, RR, AR, FG, R1, R1B, R2, R3, R4, MHP, V, OC, C, I, IRD, plus the TTD and PRD districts and overlays. The earlier town survey has no Ferguson entry. Districts table added 2026-11-29 for RA, RR, R1, R1B, R2, R3, R4, V and TTD, using the area and bulk category for single-family detached dwellings. The county layer writes R1, R1B and so on, as the file does. Not in the table: AR, FG, MHP, PRD, TSD (no house lots, or figures set by a plan) and OC, C, I, IRD."
   },
   "adu": {
     "term": {
@@ -420,6 +421,682 @@
       "verified_on": "2026-11-13",
       "confidence": "secondary",
       "note": "The elder cottage definition: 'sharing utility connections with a principal building'."
+    }
+  },
+  "districts": {
+    "RA": {
+      "min_lot_sqft": {
+        "value": 43560,
+        "section": "27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027a%20205.1.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "Category 2, a single-family detached dwelling on a lot subdivided off (one for every 50 acres): 1 acre minimum, 2 acres maximum, 60 ft wide. Read from the image table, 2026-11-29. Category 1 (farm, 50 acres) has 50 ft yards on all sides and 60 ft accessory height. The tool shows the house lot figures."
+      },
+      "setback_front_ft": {
+        "value": 20,
+        "section": "27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027a%20205.1.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "On a local or collector street. 50 ft on an arterial street."
+      },
+      "setback_side_ft": {
+        "value": 30,
+        "section": "27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027a%20205.1.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 50,
+        "section": "27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027a%20205.1.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 50,
+        "section": "27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027a%20205.1.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 40,
+        "section": "27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027a%20205.1.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.3,
+        "section": "27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027a%20205.1.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_impervious_coverage": {
+        "value": 0.5,
+        "section": "27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027a%20205.1.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_setback_side_ft": {
+        "value": 30,
+        "section": "27-207.1, 27-207.2F, 27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "27-207.1: accessory structures comply with the yard setbacks of the primary use. A shed of at most 144 sq ft and 10 ft may stand in the rear setback area 3 ft from any line (27-207.2F)."
+      },
+      "accessory_setback_rear_ft": {
+        "value": 50,
+        "section": "27-207.1, 27-207.2F, 27-205.1 (Attachment 1)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Same as the primary use (27-207.1)."
+      }
+    },
+    "RR": {
+      "min_lot_sqft": {
+        "value": 43560,
+        "section": "27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027b%20205.2.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Category 3, dwellings: 1 acre, 150 ft wide at the setback line, 100 ft at the street. Read from the image table, 2026-11-29."
+      },
+      "setback_front_ft": {
+        "value": 20,
+        "section": "27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027b%20205.2.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "On a local or collector street. 50 ft on an arterial street."
+      },
+      "setback_side_ft": {
+        "value": 30,
+        "section": "27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027b%20205.2.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 30,
+        "section": "27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027b%20205.2.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 50,
+        "section": "27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027b%20205.2.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 40,
+        "section": "27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027b%20205.2.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.3,
+        "section": "27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027b%20205.2.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_impervious_coverage": {
+        "value": 0.3,
+        "section": "27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027b%20205.2.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_setback_side_ft": {
+        "value": 30,
+        "section": "27-207.1, 27-207.2F, 27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "27-207.1: accessory structures comply with the yard setbacks of the primary use. A shed of at most 144 sq ft and 10 ft may stand in the rear setback area 3 ft from any line (27-207.2F)."
+      },
+      "accessory_setback_rear_ft": {
+        "value": 30,
+        "section": "27-207.1, 27-207.2F, 27-205.2 (Attachment 2)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Same as the primary use (27-207.1)."
+      }
+    },
+    "R1": {
+      "min_lot_sqft": {
+        "value": 10000,
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Category 2, dwellings with off-site sewage: 10,000 sq ft, 80 ft wide at the setback line, 50 ft at the street. Read from the image table, 2026-11-29."
+      },
+      "setback_front_ft": {
+        "value": 25,
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "On a local or collector street. 50 ft on an arterial street."
+      },
+      "setback_side_ft": {
+        "value": 10,
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 30,
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 40,
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 24,
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.3,
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_impervious_coverage": {
+        "value": 0.5,
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_setback_side_ft": {
+        "value": 10,
+        "section": "27-207.1, 27-207.2F, 27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "27-207.1: accessory structures comply with the yard setbacks of the primary use. A shed of at most 144 sq ft and 10 ft may stand in the rear setback area 3 ft from any line (27-207.2F)."
+      },
+      "accessory_setback_rear_ft": {
+        "value": 30,
+        "section": "27-207.1, 27-207.2F, 27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Same as the primary use (27-207.1)."
+      },
+      "utility_rows": {
+        "value": [
+          {
+            "when": "Without public sewer (on-lot sewage)",
+            "public_sewer": false,
+            "min_lot_sqft": 43560,
+            "section": "27-205.5 (Attachment 5)",
+            "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+            "note": "Category 3, other residential uses with on-lot sewage: 1 acre, 100 ft wide at the setback line, 75 ft at the street. Same yards and heights."
+          }
+        ],
+        "section": "27-205.5 (Attachment 5)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027e%20205.5.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      }
+    },
+    "R1B": {
+      "min_lot_sqft": {
+        "value": 20000,
+        "section": "27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027f%20205.6.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Category 2, dwellings: 20,000 sq ft, 100 ft wide at the setback line, 60 ft at the street. Read from the image table, 2026-11-29."
+      },
+      "setback_front_ft": {
+        "value": 30,
+        "section": "27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027f%20205.6.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "On a local or collector street. 75 ft on an arterial street."
+      },
+      "setback_side_ft": {
+        "value": 15,
+        "section": "27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027f%20205.6.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 40,
+        "section": "27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027f%20205.6.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 40,
+        "section": "27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027f%20205.6.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 24,
+        "section": "27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027f%20205.6.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.2,
+        "section": "27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027f%20205.6.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_impervious_coverage": {
+        "value": 0.3,
+        "section": "27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027f%20205.6.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_setback_side_ft": {
+        "value": 15,
+        "section": "27-207.1, 27-207.2F, 27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "27-207.1: accessory structures comply with the yard setbacks of the primary use. A shed of at most 144 sq ft and 10 ft may stand in the rear setback area 3 ft from any line (27-207.2F)."
+      },
+      "accessory_setback_rear_ft": {
+        "value": 40,
+        "section": "27-207.1, 27-207.2F, 27-205.6 (Attachment 6)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Same as the primary use (27-207.1)."
+      }
+    },
+    "R2": {
+      "min_lot_sqft": {
+        "value": 7500,
+        "section": "27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027g%20205.7.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Category 2, single-family detached dwellings: 7,500 sq ft, 90 ft wide at the setback line, 60 ft at the street. Read from the image table, 2026-11-29."
+      },
+      "setback_front_ft": {
+        "value": 25,
+        "section": "27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027g%20205.7.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "On a local or collector street. 50 ft on an arterial street."
+      },
+      "setback_side_ft": {
+        "value": 10,
+        "section": "27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027g%20205.7.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 30,
+        "section": "27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027g%20205.7.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 40,
+        "section": "27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027g%20205.7.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 24,
+        "section": "27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027g%20205.7.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.3,
+        "section": "27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027g%20205.7.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_impervious_coverage": {
+        "value": 0.5,
+        "section": "27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027g%20205.7.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_setback_side_ft": {
+        "value": 10,
+        "section": "27-207.1, 27-207.2F, 27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "27-207.1: accessory structures comply with the yard setbacks of the primary use. A shed of at most 144 sq ft and 10 ft may stand in the rear setback area 3 ft from any line (27-207.2F)."
+      },
+      "accessory_setback_rear_ft": {
+        "value": 30,
+        "section": "27-207.1, 27-207.2F, 27-205.7 (Attachment 7)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Same as the primary use (27-207.1)."
+      }
+    },
+    "R3": {
+      "min_lot_sqft": {
+        "value": 7500,
+        "section": "27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027h%20205.8.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Category 2, single-family detached dwellings: 7,500 sq ft, 90 ft wide at the setback line, 60 ft at the street. Read from the image table, 2026-11-29."
+      },
+      "setback_front_ft": {
+        "value": 25,
+        "section": "27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027h%20205.8.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "On a local or collector street. 50 ft on an arterial street."
+      },
+      "setback_side_ft": {
+        "value": 10,
+        "section": "27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027h%20205.8.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 30,
+        "section": "27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027h%20205.8.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 40,
+        "section": "27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027h%20205.8.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 24,
+        "section": "27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027h%20205.8.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.3,
+        "section": "27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027h%20205.8.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_impervious_coverage": {
+        "value": 0.6,
+        "section": "27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027h%20205.8.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_setback_side_ft": {
+        "value": 10,
+        "section": "27-207.1, 27-207.2F, 27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "27-207.1: accessory structures comply with the yard setbacks of the primary use. A shed of at most 144 sq ft and 10 ft may stand in the rear setback area 3 ft from any line (27-207.2F)."
+      },
+      "accessory_setback_rear_ft": {
+        "value": 30,
+        "section": "27-207.1, 27-207.2F, 27-205.8 (Attachment 8)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Same as the primary use (27-207.1)."
+      }
+    },
+    "R4": {
+      "min_lot_sqft": {
+        "value": 5400,
+        "section": "27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027i%20205.9.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Category 1, single-family detached dwellings: 5,400 sq ft, 90 ft wide at the setback line, 60 ft at the street. Read from the image table, 2026-11-29."
+      },
+      "setback_front_ft": {
+        "value": 25,
+        "section": "27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027i%20205.9.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "On a local or collector street. 50 ft on an arterial street."
+      },
+      "setback_side_ft": {
+        "value": 15,
+        "section": "27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027i%20205.9.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 30,
+        "section": "27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027i%20205.9.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 40,
+        "section": "27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027i%20205.9.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 24,
+        "section": "27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027i%20205.9.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.3,
+        "section": "27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027i%20205.9.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_impervious_coverage": {
+        "value": 0.65,
+        "section": "27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027i%20205.9.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_setback_side_ft": {
+        "value": 15,
+        "section": "27-207.1, 27-207.2F, 27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "27-207.1: accessory structures comply with the yard setbacks of the primary use. A shed of at most 144 sq ft and 10 ft may stand in the rear setback area 3 ft from any line (27-207.2F)."
+      },
+      "accessory_setback_rear_ft": {
+        "value": 30,
+        "section": "27-207.1, 27-207.2F, 27-205.9 (Attachment 9)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114270",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Same as the primary use (27-207.1)."
+      }
+    },
+    "V": {
+      "min_lot_sqft": {
+        "value": 7500,
+        "section": "27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Category 2, single-family detached dwellings: 7,500 sq ft, 50 ft wide. Read from the image table, 2026-11-29."
+      },
+      "setback_front_ft": {
+        "value": 0,
+        "section": "27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "On a local or collector street. 0 ft on an arterial street."
+      },
+      "setback_side_ft": {
+        "value": 3,
+        "section": "27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 20,
+        "section": "27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 40,
+        "section": "27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 24,
+        "section": "27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.45,
+        "section": "27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_impervious_coverage": {
+        "value": 0.75,
+        "section": "27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_setback_side_ft": {
+        "value": 5,
+        "section": "27-207.1, 27-207.2F, 27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "The V table's 'Accessory Structure (All Sides)' setback: 5 ft."
+      },
+      "accessory_setback_rear_ft": {
+        "value": 5,
+        "section": "27-207.1, 27-207.2F, 27-205.11 (Attachment 11)",
+        "url": "https://ecode360.com/attachment/330377/FE3697-027k%20205.11.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "The V table's 'Accessory Structure (All Sides)' setback: 5 ft."
+      }
+    },
+    "TTD": {
+      "min_lot_sqft": {
+        "value": 1700,
+        "section": "27-303.3C(1)(b)5)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114583",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "Single-family detached lot size 'Max: 12,000 square feet Min: 1,700 square feet/unit', width at most 75 ft, depth at least 60 ft, as printed. Lots are set on the approved TTD plan."
+      },
+      "setback_front_ft": {
+        "value": null,
+        "section": "27-303.3D(1)(h)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114583",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "No front setback for dwellings was found. Front entry garages at least 10 ft."
+      },
+      "setback_side_ft": {
+        "value": null,
+        "section": "27-303.3D(1)(i), (j)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114583",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'no minimum side yard setbacks are mandated for residential uses'. Six feet is suggested for detached houses."
+      },
+      "setback_rear_ft": {
+        "value": 25,
+        "section": "27-303.3D(1)(k)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114583",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'A minimum rear yard setback of 25 feet is applicable to all primary dwelling units.'"
+      },
+      "accessory_setback_rear_ft": {
+        "value": 5,
+        "section": "27-303.3D(1)(k)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114583",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Accessory structures and detached garages shown on the approved plan 5 ft from the rear line, 0 ft from an alley."
+      },
+      "principal_max_stories": {
+        "value": 3,
+        "section": "27-303.3A(3)",
+        "url": "https://ecode360.com/print/FE3697?guid=36114583",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'New residential structures within a TTD shall be no more than three stories.'"
+      }
     }
   }
 }

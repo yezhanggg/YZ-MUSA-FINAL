@@ -28,7 +28,7 @@
       "https://abingtonpa.gov/departments/fire-and-emergency-management-services/code-enforcement-division",
       "https://www2.census.gov/geo/docs/reference/codes2020/cousub/st42_pa_cousub2020.txt"
     ],
-    "verified_on": "2026-11-11",
+    "verified_on": "2026-11-29",
     "county": "Montgomery",
     "municipality_type": "township",
     "geoid": "4209100156",
@@ -51,7 +51,7 @@
       "Parking: 2 spaces for the house not counting the garage, plus 1 for the ADU. A single-car garage does not count",
       "Separate path: as a special exception the Zoning Hearing Board may treat two related housekeeping units as one family, one unit with at most two people and one aged 60 or more, with a recorded removal agreement (Article II 'Family')"
     ],
-    "notes": "Zoning office: Code Enforcement Division, https://abingtonpa.gov/departments/fire-and-emergency-management-services/code-enforcement-division. The land use page says there are no active zoning amendment applications and lists no township-requested amendments. No pending ADU ordinance found. The use matrix appendix is titled 'Abington Comprehensive Use Matrix Draft' in the adopted 2017 PDF."
+    "notes": "Zoning office: Code Enforcement Division, https://abingtonpa.gov/departments/fire-and-emergency-management-services/code-enforcement-division. The land use page says there are no active zoning amendment applications and lists no township-requested amendments. No pending ADU ordinance found. The use matrix appendix is titled 'Abington Comprehensive Use Matrix Draft' in the adopted 2017 PDF. Second read 2026-11-29: the 2017 Zoning Ordinance PDF (LF2031151) was read as text, Use A-1, Use A-22, Article II 'Family', 2304.A.1, Figures 3.1 to 6.1 and the Use Matrix row A-1. All 15 amending ordinances listed on the Chapter 162 page (2131, 2136, 2147, 2150, 2162, 2186, 2196, 2199, 2215, 2216, 2222, 2225, 2232, 2234, 2237) were read: none touches Use A-1, Use A-22 or the R1 to R4 figures for houses. Ord. 2215 restates Figures 3.1 to 6.1 with the same house figures. Ord. 2199 adds the age-restricted carriage home and the AR overlay."
   },
   "adu": {
     "term": {
@@ -253,6 +253,26 @@
       "verified_on": "2026-11-11",
       "confidence": "secondary",
       "note": "No historic rule in Use A-1."
+    },
+    "districts_read_no_listing": {
+      "value": [
+        "AO",
+        "BC",
+        "BC NT",
+        "CS",
+        "MS-H",
+        "MS-L",
+        "MS-VC",
+        "RC",
+        "SI-G",
+        "SI-W",
+        "SNR"
+      ],
+      "section": "Use Matrix row A-1, Section 301",
+      "url": "https://ecode360.com/AB0569/laws/LF2031151.pdf#page=357",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "The Use Matrix row A-1 is blank in AO, the BC columns other than Noble and Willow Grove Park, CS, MS-H, MS-L, MS-VC, RC, SI-G, SI-W and SNR, and 'N' in BC Noble and BC Willow Grove Park. Section 301 permits only the uses the matrix shows 'and no other'. Codes as the county zoning layer spells them (BC NT is the Noble Triangle part of BC)."
     }
   },
   "form": {

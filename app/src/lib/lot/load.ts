@@ -10,14 +10,19 @@
 // or not the host sends Content-Encoding. GitHub Pages sends .json.gz as application/gzip, with no
 // Content-Encoding and no CORS header on a 404 (docs/HOSTING.md). A tract the manifest does not list is
 // reported as not_found without trusting the failed request.
+import { COUNTY_SPLITS } from './countySplits.js';
 import { SCHEMA_VERSION, type AreaGeom, type LotRecord } from './types.js';
+
+export { COUNTY_SPLITS };
 
 export const DEFAULT_LOT_DATA_URL = '/data/lots2/';
 /** Tracts kept in memory. A tract head file is up to 1.5 MB gzipped. */
 export const CACHE_TRACTS = 12;
 
 /** County FIPS (state + county) -> place folder. Only places with built lot files are listed. A city place is one
- * town; a county place (chester_county) holds the lots of several towns (lib/lot/towns.ts). */
+ * town; a county place (chester_county) holds the lots of several towns (lib/lot/towns.ts). A county with a second
+ * place (Allegheny: pittsburgh, then allegheny_county) is split by tract in COUNTY_SPLITS (countySplits.ts): use
+ * placesOfCounty, placeOfGeoid and LOT_PLACE_IDS rather than this table's values. */
 export const PLACE_BY_COUNTY: Readonly<Record<string, string>> = { '42003': 'pittsburgh', '42101': 'philadelphia', '42077': 'allentown', '42029': 'chester_county', '42027': 'centre_county', '42091': 'montgomery_county', '42043': 'dauphin_county', '42049': 'erie_county', '42041': 'cumberland_county', '42095': 'northampton_county', '42017': 'bucks_county', '42133': 'york_county', '42045': 'delaware_county', '42071': 'lancaster_county' };
 
 export type LotLoadErrorKind = 'not_found' | 'offline' | 'server' | 'bad_data' | 'version_mismatch' | 'aborted';
@@ -132,10 +137,43 @@ export function lotFileUrl(path: string, base: string = lotDataUrl()): string {
   return i > 0 ? `${placeDataUrl(path.slice(0, i), base)}${path.slice(i + 1)}` : `${base}${path}`;
 }
 
-/** Place folder of a tract GEOID (11 digits, starts with the 5 digit county FIPS). */
+/** Every lot place folder of a county FIPS, the county's first place first. [] for a county with no lot data. */
+export function placesOfCounty(county: string): string[] {
+  const first = PLACE_BY_COUNTY[county];
+  if (!first) return [];
+  const split = COUNTY_SPLITS[county];
+  return split ? [first, split.place] : [first];
+}
+
+/** Every lot place folder, in registry order (a county's places side by side). */
+export const LOT_PLACE_IDS: readonly string[] = [...new Set(Object.keys(PLACE_BY_COUNTY).flatMap(placesOfCounty))];
+
+/** County FIPS of a place folder ("allegheny_county" -> "42003"), else null. */
+export const countyFipsOfPlace = (place: string): string | null => Object.keys(PLACE_BY_COUNTY).find((c) => placesOfCounty(c).includes(place)) ?? null;
+
+/** Place folders holding lots of a tract GEOID (11 digits, starts with the 5 digit county FIPS). One place, except a
+ *  tract both places of a split county hold (the county's first place first). A tract of a split county that the
+ *  second place does not hold goes to the first place. */
+export function placesOfGeoid(geoid: string): string[] {
+  if (!/^\d{11}$/.test(geoid)) return [];
+  const county = geoid.slice(0, 5);
+  const first = PLACE_BY_COUNTY[county];
+  if (!first) return [];
+  const split = COUNTY_SPLITS[county];
+  if (!split || !split.tracts.has(geoid)) return [first];
+  return split.shared.has(geoid) ? [first, split.place] : [split.place];
+}
+
+/** Place folder of a tract GEOID: its only place, or the first of a tract both places of a county hold. */
 export function placeOfGeoid(geoid: string): string | null {
-  if (!/^\d{11}$/.test(geoid)) return null;
-  return PLACE_BY_COUNTY[geoid.slice(0, 5)] ?? null;
+  return placesOfGeoid(geoid)[0] ?? null;
+}
+
+/** Place folder of a lot id from its county ("42091-..." -> montgomery_county). In a split county this is the county's
+ *  first place (42003 -> pittsburgh) though the lot may be in the second (allegheny_county): prefer the record's own
+ *  lot.place, or its tract (placeOfGeoid), when there is one. */
+export function placeOfLotId(lotId: string | null | undefined): string | null {
+  return lotId ? (PLACE_BY_COUNTY[lotId.slice(0, 5)] ?? null) : null;
 }
 
 /** Tract GEOID of a lot id is not in the id, so callers pass it. This checks the two agree on county. */
@@ -482,16 +520,36 @@ async function readTract(geoid: string, place: string, base: string, f: Fetcher,
 
 /** Every lot record of one census tract, from the cache when it is there. */
 export async function loadTractLots(geoid: string, opts: LoadOptions = {}): Promise<TractLots> {
-  const place = placeOfGeoid(geoid);
-  if (!place) throw new LotLoadError('not_found', `no lot data for tract ${geoid}`);
+  const places = placesOfGeoid(geoid);
+  if (!places.length) throw new LotLoadError('not_found', `no lot data for tract ${geoid}`);
   if (opts.signal?.aborted) throw new LotLoadError('aborted', 'aborted before start');
   const { base, f, cache } = settings(opts);
   const key = `${base}${geoid}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const tract = await cache.share(key, (signal) => readTract(geoid, place, base, f, cache, !!opts.strictVersion, signal), opts.signal);
+  const read = (place: string, signal: AbortSignal) => readTract(geoid, place, base, f, cache, !!opts.strictVersion, signal);
+  const tract = await cache.share(key, (signal) => (places.length === 1 ? read(places[0], signal) : readShared(places, read, signal)), opts.signal);
   cache.put(key, tract);
   return tract;
+}
+
+/** A tract both places of a split county hold: the two tract files as one. A place with no file for the tract
+ *  (not_found) adds nothing; any other error stops the load. */
+async function readShared(places: string[], read: (place: string, signal: AbortSignal) => Promise<TractLots>, signal: AbortSignal): Promise<TractLots> {
+  const got = await Promise.all(places.map((p) => read(p, signal).catch((e: unknown) => {
+    if (isLotLoadError(e) && e.kind === 'not_found') return null;
+    throw e;
+  })));
+  const parts = got.filter((t): t is TractLots => t !== null);
+  if (!parts.length) throw new LotLoadError('not_found', `no lot file for tract ${places.join(' or ')}`);
+  if (parts.length === 1) return parts[0];
+  const lots = parts.flatMap((t) => t.lots);
+  return {
+    ...parts[0],
+    stale: parts.some((t) => t.stale),
+    lots,
+    byId: new Map(lots.map((l) => [l.lot.id, l])),
+  };
 }
 
 /** One lot record. The tract GEOID is needed because the lot id does not carry it. */
@@ -517,8 +575,15 @@ const tractIndex = new Map<string, Promise<Record<string, string> | null>>();
 /** Tract GEOID of a lot id from the build's lot_tract.json (lot id -> tract), fetched once per place. null when the
  *  place has no index or the id is not in it. */
 export async function lotTractOf(lotId: string, opts: LoadOptions = {}): Promise<string | null> {
-  const place = PLACE_BY_COUNTY[lotId.slice(0, 5)];
-  if (!place) return null;
+  // A split county (42003) has a lot_tract index per place: the first that names the lot wins.
+  for (const place of placesOfCounty(lotId.slice(0, 5))) {
+    const hit = await lotTractIn(place, lotId, opts);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+async function lotTractIn(place: string, lotId: string, opts: LoadOptions): Promise<string | null> {
   const { base, f } = settings(opts);
   const key = `${base}${place}/lot_tract`;
   let p = tractIndex.get(key);

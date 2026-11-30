@@ -4,7 +4,7 @@
     "instrument": "East Hempfield Township Zoning Ordinance of 2014, Chapter 270 Zoning (Ord. No. 2014-06), as published on eCode360",
     "kind": "place",
     "status": "in_force",
-    "status_detail": "Chapter 270 adopted 8-6-2014 by Ord. No. 2014-06. ADUs became a permitted accessory use (no longer a special exception) in each zone that lists them by Ord. No. 2022-02 (2-2-2022). 270-5.2 carries amendments to Ord. No. 2024-04 (9-18-2024). New Laws on 2026-11-14 list Ord. No. 2026-02 'Zoning Amendment', adopted 2026-11-04, not yet folded in. It is only a PDF and was not read. Its subject is unknown.",
+    "status_detail": "Chapter 270 adopted 8-6-2014 by Ord. No. 2014-06. ADUs became a permitted accessory use (no longer a special exception) in each zone that lists them by Ord. No. 2022-02 (2-2-2022). 270-5.2 carries amendments to Ord. No. 2024-04 (9-18-2024). New Laws on 2026-11-14 list Ord. No. 2026-02 'Zoning Amendment', adopted 2026-11-04, not yet folded in. Read on 2026-11-29 (eCode360 PDF): it permits short-term rentals as a business use in A, RB, VC and CBC with new 270-5.2QQQ standards, raises RM cluster density from six to nine units per acre, sets cluster heights (accessory uses 20 ft), adds bed-and-breakfast rules, deletes 270-8.1C (Village parking reductions) and bars long-term storage of non-passenger vehicles in parking lots. It does not change 270-2.2 'accessory dwelling' or 270-5.2A.",
     "effective_date": "2022-02-02",
     "source_urls": [
       "https://ecode360.com/14043769",
@@ -27,16 +27,17 @@
       "https://ecode360.com/print/EA2319?guid=11089109",
       "https://ecode360.com/print/EA2319?guid=11087957",
       "https://ecode360.com/print/EA2319?guid=11089910",
-      "https://ecode360.com/EA2319/laws"
+      "https://ecode360.com/EA2319/laws",
+      "https://ecode360.com/EA2319/laws/LF2894089.pdf"
     ],
-    "verified_on": "2026-11-26",
+    "verified_on": "2026-11-29",
     "county": "Lancaster",
     "municipality_type": "township",
     "geoid": "4207121232",
     "code_host": "ecode360",
     "code_url": "https://ecode360.com/14043769",
     "code_current_through": "2025-03-19",
-    "code_current_through_note": "eCode360 breadcrumb shows 'Code 2025-03-19'. Newest codified zoning ordinance seen: Ord. No. 2024-04 (9-18-2024) in 270-5.2. New Laws: Ord. No. 2026-02 (2026-11-04, Zoning Amendment), not codified.",
+    "code_current_through_note": "eCode360 breadcrumb shows 'Code 2025-03-19'. Newest codified zoning ordinance seen: Ord. No. 2024-04 (9-18-2024) in 270-5.2. New Laws: Ord. No. 2026-02 (2026-11-04, Zoning Amendment), not codified, read 2026-11-29: no ADU change.",
     "code_caution": "A zoning amendment, Ord. No. 2026-02, was adopted on 2026-11-04 and is not yet in the online code. It was not read, so it may change these rules. Ask the Township.",
     "checks": [
       "An ADU is a permitted accessory use (zoning permit) in the A, RB, RL, RM, VR, VC, CBC, AH, RCC and E zones, with a single-family detached house or a twin half (270-2.2, zone use lists B(5))",
@@ -49,9 +50,10 @@
       "The ADU meets the zone's setbacks, height, coverage and lot width (270-5.2A(1)) and every other single-family detached dimensional rule (A(5)). 270-5.2A does not say whether zone densities (RL three, RM four, AH one, RCC eight units per acre) or the VR and VC lot area per unit count the ADU as a dwelling unit. Ask the zoning officer",
       "In the E zone a house is allowed only with a horticultural operation (270-3.12B(1)(c)), so an ADU there needs that house",
       "Historic conversions (270-5.2FF) are a separate use, special exception in A and by right in AH, for historic structures. Whether they can add a dwelling was not settled",
-      "A two-family conversion of an existing single-family detached house is a separate use: by right in A, RB, VR, VC and CBC, special exception in RM. No change to the outside of the building except for safety (270-2.2, 270-5.2III)"
+      "A two-family conversion of an existing single-family detached house is a separate use: by right in A, RB, VR, VC and CBC, special exception in RM. No change to the outside of the building except for safety (270-2.2, 270-5.2III)",
+      "Short-term rentals (Ord. No. 2026-02, 270-5.2QQQ): a business use in A, RB, VC and CBC only, and 'A short-term rental unit may not be located in a structure which contains a dwelling unit'. An ADU is family only in any case (270-5.2A(11))"
     ],
-    "notes": "Zoning office: East Hempfield Township (easthempfield.org). Read on eCode360 in a browser, one section print view at a time. The term is 'accessory dwelling' in 270-2.2 and 'accessory dwelling units' in the zone lists and 270-5.2A. Use lists read for every zone except TR. The C, ME and ROS lists do not name ADUs. Second reading on 2026-11-26 in a browser on eCode360: 270-5.2A (A(1) names setbacks, height, coverage and lot width, not density; the check was reworded), 270-5.2FF and the 270-2.2 'historic conversion' definition ('The adaptation of a historic structure into a new appropriate use'). Ord. No. 2026-02 (PDF) still not read."
+    "notes": "Zoning office: East Hempfield Township (easthempfield.org). Read on eCode360 in a browser, one section print view at a time. The term is 'accessory dwelling' in 270-2.2 and 'accessory dwelling units' in the zone lists and 270-5.2A. Use lists read for every zone except TR. The C, ME and ROS lists do not name ADUs. Second reading on 2026-11-26 in a browser on eCode360: 270-5.2A (A(1) names setbacks, height, coverage and lot width, not density; the check was reworded), 270-5.2FF and the 270-2.2 'historic conversion' definition ('The adaptation of a historic structure into a new appropriate use'). Ord. No. 2026-02 read 2026-11-29 (no ADU change). County layer (Zoning_Authoritative, MUNI_ID 290) codes: A, AH, C, CBC, E, ME, RB, RCC, RL, RM, ROS, TR, VC, VR. Every code with houses has a districts row. C, ME, ROS and TR do not list ADUs."
   },
   "adu": {
     "term": {
@@ -408,12 +410,12 @@
       "note": "'Limit one accessory dwelling unit per lot.'"
     },
     "short_term_rental_banned": {
-      "value": null,
-      "section": "270-5.2A(11)",
-      "url": "https://ecode360.com/print/EA2319?guid=11089757",
-      "verified_on": "2026-11-14",
+      "value": true,
+      "section": "270-5.2A(11), 270-5.2QQQ(1)",
+      "url": "https://ecode360.com/EA2319/laws/LF2894089.pdf",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "No short-term rental rule was searched. Renting to non-family members is barred in any case."
+      "note": "The ADU may not be a dwelling for non-family members (270-5.2A(11)). Ord. No. 2026-02 allows short-term rentals only in A, RB, VC and CBC, never in a structure that contains a dwelling unit (270-5.2QQQ(1))."
     }
   },
   "parking": {

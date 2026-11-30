@@ -15,7 +15,7 @@ import { useEffect } from 'react';
 import type { Map as MLMap } from 'maplibre-gl';
 import { PMTiles, TileType } from 'pmtiles';
 import type { Pt } from '../lib/fitBox';
-import { PLACE_BY_COUNTY, lotDataUrl, placeDataUrl } from '../lib/lot/load';
+import { LOT_PLACE_IDS, lotDataUrl, placeDataUrl, placeOfLotId } from '../lib/lot/load';
 import { mapRef, useTool } from './store';
 
 /** 1.0: the ground as measured. Steep lots read clearly at this height in the site view, so no exaggeration. */
@@ -24,7 +24,7 @@ export const TERRAIN_EXAGGERATION = 1;
 export const HILLSHADE_STRENGTH = 0.3;
 export const TERRAIN_CREDIT = 'Ground USGS 3DEP';
 export const HILLSHADE_LAYER = 'terrain-hillshade';
-export const TERRAIN_PLACES: readonly string[] = [...new Set(Object.values(PLACE_BY_COUNTY))];
+export const TERRAIN_PLACES: readonly string[] = LOT_PLACE_IDS;
 
 export interface TerrainInfo {
   place: string;
@@ -39,8 +39,9 @@ export function terrainUrl(place: string, base: string = lotDataUrl(), href: str
   return new URL(`${placeDataUrl(place, base)}tiles/terrain.pmtiles`, href).href;
 }
 
-/** Place folder of a lot id ("42003-..." -> pittsburgh), or null. */
-export const placeOfLot = (lotId: string | null | undefined): string | null => (lotId ? (PLACE_BY_COUNTY[lotId.slice(0, 5)] ?? null) : null);
+/** Place folder of a lot id ("42003-..." -> pittsburgh), or null. In a county of two places the county's first place:
+ *  useMainTerrain reads the record's own lot.place first (allegheny_county). */
+export const placeOfLot = (lotId: string | null | undefined): string | null => placeOfLotId(lotId);
 
 /** Header fields read from a terrain file. */
 export interface TerrainHeader {
@@ -295,6 +296,7 @@ export function useMainTerrain() {
   const status = useTool((s) => s.status);
   const view3d = useTool((s) => s.view3d);
   const lotId = useTool((s) => s.spot?.record?.lot.id ?? null);
+  const lotPlace = useTool((s) => s.spot?.record?.lot.place ?? null);
   useEffect(() => {
     const map = mapRef.current;
     if (status !== 'ready' || !map) return;
@@ -304,7 +306,7 @@ export function useMainTerrain() {
       const infos = await Promise.all(TERRAIN_PLACES.map((p) => terrainInfo(p)));
       if (!alive || mapRef.current !== map || !useTool.getState().view3d) return;
       const c = map.getCenter();
-      const place = placeOfLot(lotId) ?? placeAt([c.lng, c.lat], infos);
+      const place = lotPlace ?? placeOfLot(lotId) ?? placeAt([c.lng, c.lat], infos);
       applyTerrain(map, infos.find((i) => i?.place === place) ?? null, layerAfter(map, 'aerial'));
     };
     void choose();
@@ -314,5 +316,5 @@ export function useMainTerrain() {
       alive = false;
       map.off('moveend', onMove);
     };
-  }, [status, view3d, lotId]);
+  }, [status, view3d, lotId, lotPlace]);
 }

@@ -21,9 +21,13 @@
       "https://ecode360.com/NE3758/laws",
       "https://ecode360.com/NE3758/search?query=%22accessory%20dwelling%22%20OR%20%22accessory%20apartment%22%20OR%20%22in-law%22%20OR%20ECHO%20OR%20granny%20OR%20%22family%20dwelling%22%20OR%20relative%20OR%20caretaker%20OR%20%22housekeeping%20unit%22%20OR%20%22guest%20house%22%20OR%20%22accessory%20unit%22%20OR%20%22living%20quarters%22%20OR%20conversion&scope=all&sortOrder=relevance",
       "https://ecode360.com/NE3758/search?query=%22accessory%20apartment%22%20OR%20%22accessory%20building%22%20OR%20%22accessory%20structure%22&scope=code&sortOrder=relevance",
-      "https://ecode360.com/NE3758/search?query=%22Residential%20Conversion%22%20OR%20%22two-family%22%20OR%20%22Two%20Family%22%20OR%20duplex&scope=code&sortOrder=relevance"
+      "https://ecode360.com/NE3758/search?query=%22Residential%20Conversion%22%20OR%20%22two-family%22%20OR%20%22Two%20Family%22%20OR%20duplex&scope=code&sortOrder=relevance",
+      "https://ecode360.com/NE3758/laws/LF2796340.pdf",
+      "https://ecode360.com/NE3758/laws/LF2796338.pdf",
+      "https://ecode360.com/print/NE3758?guid=31186639",
+      "https://ecode360.com/print/NE3758?guid=31186952"
     ],
-    "verified_on": "2026-11-14",
+    "verified_on": "2026-11-29",
     "county": "Bucks",
     "municipality_type": "township",
     "geoid": "4201754192",
@@ -31,7 +35,7 @@
     "code_url": "https://ecode360.com/37786375",
     "code_current_through": null,
     "code_current_through_note": "eCode360 shows no currency date for the Newtown Area Zoning Jointure code. The latest codified amendment seen is JMZO Ord. No. 2022-02 (adopted 7/21/2025).",
-    "code_caution": "Four New Laws are not yet in the code text: Ord. No. 2026-01 (B-17 Elderly House Usage, Article VIII, adopted 2026-05-19), Ord. No. 2026-03 (Article VIII, 2026-08-19), Ord. No. 2022-03 and Ord. No. 2022-01 (2026-05-19). They were not read and may change Article VIII. The ordinance is shared with Upper Makefield and Wrightstown, so check which districts are mapped in Newtown Township.",
+    "code_caution": "New Laws on 2026-11-29: JMZO Ord. No. 2026-01 (B-17 Elderly Housing, 803B.B-17.3: air conditioners and generators in setbacks), Ord. No. 2026-03 (new G-17 Data Center, conditional use in QA-A) and Ord. No. 2022-03 (signs, Article XI). All three read: none touches H-3.4 or the residential districts. The JMZO is shared with Upper Makefield and Wrightstown. The Bucks County zoning layer maps these districts in Newtown Township: CM, CC, EIR, LI, MS, O-LI, OR, PC, POS, PS-2, R-1, R-2, TC and TC-2. JM, CR-1, CR-2, VR-1, VR-4, VC-1, VC-2, QA, QA-A, RI and RI-A rows are kept for the jointure but have no Newtown lots.",
     "checks": [
       "A residential accessory structure (use H-3) may include 'No greater than one residential accessory apartment for domestic servants, caretakers employed on the premises, occasional gratuitous guests, or for permanent residence of family members related by blood, marriage, or adoption' (Article VIII, 803 H-3.4)",
       "Use H-3 is a use by right in JM, CM, CR-1, CR-2, R-1, R-2, VR-1, VR-4, OR, VC-1, VC-2 and QA. In TC-2 and CC it is allowed only as accessory to an existing residential use (in CC an existing nonconforming one). In RI and RI-A it is a conditional use. PC lists a 'Residential Accessory Building, use H-3' but permits no dwelling, so ask. PS, PS-2, TC, LI (H-3 repealed by JMZO Ord. 2014-01), O-LI, QA-A, MS, MSA, EIR and POS do not list it (400 to 409, 500 to 502, 600 to 604, 701 to 705, 700-A.1 to 700-A.5)",
@@ -45,7 +49,7 @@
       "VC-2 permits a twin house (B-5) and a duplex (B-6) by right. With a sewer facility the lot minimum (3,000 sq ft) applies to each dwelling unit (600.1A.1, 600.1B note 1)",
       "CR-2: the performance table gives a 30,000 sq ft single-family lot, the dimensional table 20,000 sq ft (403B, 403C). Conflicting text, ask"
     ],
-    "notes": "Zoning office: Newtown Township (Bucks County) Zoning Officer. Joint Zoning Hearing Boards under Article XV. Read on eCode360 (NE3758, Newtown Area Zoning Jointure) in a browser, one page at a time, on 2026-11-14. eCode360 NE1450 'Township of Newtown' is Newtown Township in Delaware County and was not used. The first code search (all content) for 'accessory dwelling', 'accessory apartment', 'in-law', ECHO, granny, 'family dwelling', relative, caretaker, 'housekeeping unit', 'guest house', 'accessory unit', 'living quarters' and conversion showed the family definition and Residential Conversion (B-16) listings. The residential accessory apartment (H-3.4) was found by reading use H-3 and confirmed by a search for 'accessory apartment', 'accessory building' and 'accessory structure'. Article IV read in full for JM, CM, CR-1, CR-2, R-1, R-2 and VR-1. Fix round 2026-11-14: Articles V, VI, VII and VII-A read in full (print pages), the VR-4 tables (409B, C) and the R-1 table (404C) read again. The R-2 table (405C) was read in the same page."
+    "notes": "Zoning office: Newtown Township (Bucks County) Zoning Officer. Joint Zoning Hearing Boards under Article XV. Read on eCode360 (NE3758, Newtown Area Zoning Jointure) in a browser, one page at a time, on 2026-11-14. eCode360 NE1450 'Township of Newtown' is Newtown Township in Delaware County and was not used. The first code search (all content) for 'accessory dwelling', 'accessory apartment', 'in-law', ECHO, granny, 'family dwelling', relative, caretaker, 'housekeeping unit', 'guest house', 'accessory unit', 'living quarters' and conversion showed the family definition and Residential Conversion (B-16) listings. The residential accessory apartment (H-3.4) was found by reading use H-3 and confirmed by a search for 'accessory apartment', 'accessory building' and 'accessory structure'. Article IV read in full for JM, CM, CR-1, CR-2, R-1, R-2 and VR-1. Fix round 2026-11-14: Articles V, VI, VII and VII-A read in full (print pages), the VR-4 tables (409B, C) and the R-1 table (404C) read again. The R-2 table (405C) was read in the same page. Second reading 2026-11-29 of the whole JMZO print view (NE3758): 300 district list, 502 (PS-2), 602 (PC), 603 (TC), 803 H-3.4, 1000.E.4 (accessory buildings in yards: H-3.4c turns it off, so the district single-family yards bind) and the three New Laws PDFs. No rule on distance between buildings for a detached apartment."
   },
   "adu": {
     "term": {
@@ -280,9 +284,9 @@
       ],
       "section": "602A.1.b",
       "url": "https://ecode360.com/print/NE3758?guid=31186748",
-      "verified_on": "2026-11-14",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "PC lists 'Residential Accessory Building, use H-3' by right but permits no dwelling. It may reach only an existing nonconforming house. Ask the Zoning Officer."
+      "note": "PC lists 'Residential Accessory Building, use H-3' by right (602A.1.b) but permits no dwelling. An apartment could only sit on an existing nonconforming house lot. Read as not available on a PC lot. Ask the Zoning Officer."
     },
     "building_types": {
       "value": [
@@ -1260,6 +1264,92 @@
         "url": "https://ecode360.com/print/NE3758?guid=31187070",
         "verified_on": "2026-11-14",
         "confidence": "verified"
+      }
+    },
+    "PS-2": {
+      "min_lot_sqft": {
+        "value": 43560,
+        "section": "502B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186639",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Single-family detached dwelling (B-1) by right (502A.1.a). Gross density at most 0.30 units per acre on a site of at least three acres. PS-2 does not list use H-3, so no residential accessory apartment (502A.1 to A.3)."
+      },
+      "setback_front_ft": {
+        "value": 100,
+        "section": "502B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186639",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_sides_total_ft": {
+        "value": 50,
+        "section": "502B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186639",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Both sides together."
+      },
+      "setback_rear_ft": {
+        "value": 60,
+        "section": "502B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186639",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 35,
+        "section": "502B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186639",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_stories": {
+        "value": 2,
+        "section": "502B note 1",
+        "url": "https://ecode360.com/print/NE3758?guid=31186639",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      }
+    },
+    "TC": {
+      "min_lot_sqft": {
+        "value": 12000,
+        "section": "603B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186952",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Single-family detached dwelling (B-1) only by conditional use (603A.2.a). TC does not list use H-3, so no residential accessory apartment (603A.1 to A.3)."
+      },
+      "setback_front_ft": {
+        "value": 5,
+        "section": "603B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186952",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Build-to line at most 15 ft. May drop to the average alignment within 300 ft."
+      },
+      "setback_side_ft": {
+        "value": 5,
+        "section": "603B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186952",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 20,
+        "section": "603B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186952",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 30,
+        "section": "603B",
+        "url": "https://ecode360.com/print/NE3758?guid=31186952",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "East side of Sycamore Street 2 stories or 30 ft. West side 3 stories or 40 ft, the third story by conditional use (note 1)."
       }
     }
   }

@@ -8,7 +8,7 @@ import { findFeature, prepare, type CountyProps, type FC, type LngLat, type Lot,
 import type { AddressEntry } from '../app/src/agent/areaTools';
 import type { DataProvider, SetMapInput, SiteRecord } from '../app/src/agent/executors';
 import type { LotAgentProvider } from '../app/src/lib/lot/agentTools';
-import { PLACE_BY_COUNTY, loadLot, loadTractLots, lotByIdAnywhere, type Fetcher } from '../app/src/lib/lot/load';
+import { LOT_PLACE_IDS, placesOfCounty, loadLot, loadTractLots, lotByIdAnywhere, type Fetcher } from '../app/src/lib/lot/load';
 import type { Citation, LotRecord, Scenario } from '../app/src/lib/lot/types';
 import { lotTownByFile, townsOfPlace } from '../app/src/lib/lot/towns';
 import { DEFAULT_MONEY, DEFAULT_UNIT, moneyOptions, tractRents, unitFromInput, type UnitDraft } from '../app/src/tool/testState';
@@ -91,15 +91,17 @@ export function lotDataVersion(place: string): string | null {
 const lotTracts = new Map<string, Record<string, string>>();
 /** Tract GEOID of a lot id, from the build's lot_tract.json. null when the place or the lot is not on disk. */
 export function tractOfLot(id: string): string | null {
-  const place = PLACE_BY_COUNTY[id.slice(0, 5)];
-  if (!place) return null;
-  let table = lotTracts.get(place);
-  if (!table) {
-    const f = resolve(lotRoot(place), 'lot_tract.json');
-    table = existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as Record<string, string>) : {};
-    lotTracts.set(place, table);
+  // A county of two places (42003: pittsburgh, allegheny_county) has an index per place: the first that names the lot.
+  for (const place of placesOfCounty(id.slice(0, 5))) {
+    let table = lotTracts.get(place);
+    if (!table) {
+      const f = resolve(lotRoot(place), 'lot_tract.json');
+      table = existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as Record<string, string>) : {};
+      lotTracts.set(place, table);
+    }
+    if (table[id]) return table[id];
   }
-  return table[id] ?? null;
+  return null;
 }
 
 /** A lot record by id: from memory, else from its tract file on disk. */
@@ -273,7 +275,7 @@ export function nodeProvider(
       return townBy(geoid);
     },
     async addressBook() {
-      const places = Object.values(PLACE_BY_COUNTY).filter((pl) => existsSync(resolve(lotRoot(pl), 'detail')));
+      const places = LOT_PLACE_IDS.filter((pl) => existsSync(resolve(lotRoot(pl), 'detail')));
       return { entries: places.flatMap(addressesOf), scope: `all lot records on disk (${places.join(', ')})` };
     },
     async areas() {

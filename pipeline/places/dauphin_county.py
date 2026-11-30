@@ -2,28 +2,29 @@
 
 One place (`dauphin_county`, county FIPS 42043) holds the lots of several towns. Each lot carries the rule
 file of its town in `rule_file`, and pipeline/build_lots.py resolves the rules per lot with it. Towns and
-files are in TOWNS. A town joins when its rule file is verified, the code gives the ADU a path and a public
-zoning layer uses its district names.
+files are in TOWNS. A town joins when its rule file is verified and a public zoning layer uses its district
+names. A town whose code gives no ADU path today (a use variance only) joins too: its lots read no today and
+by right under HB 2186.
 
     python -m pipeline.places.dauphin_county download   # fetch each layer once
     python -m pipeline.places.dauphin_county build      # lots, buildings, streets
     python -m pipeline.places.dauphin_county check      # join test on 1,000 random lots
 
-Towns: Harrisburg city, Lower Paxton township and Swatara township. Left out: Susquehanna township
-(pa_dauphin_susquehanna: the code does not address ADUs, a use variance only), as Montgomery County leaves
-out its towns without an ADU path. It joins with one line in TOWNS (parcel prefix 62) and a zoning layer:
-the county's generalized layer (2018) names its districts.
+Towns: Harrisburg city, Lower Paxton township, Swatara township and Susquehanna township
+(pa_dauphin_susquehanna: the code does not address ADUs, a use variance only, so its lots read no today).
 
 Sources:
 
 - Parcels (Dauphin County `DC_Parcels`, open data hub): parcel id (PID, the tax district is its first
-  two digits: 01 to 15 are Harrisburg's wards, 35 Lower Paxton, 63 Swatara), site address and the
+  two digits: 01 to 15 are Harrisburg's wards, 35 Lower Paxton, 62 Susquehanna, 63 Swatara), site address and the
   assessor's land use code. The layer also carries owner, mailing and value fields; they are never
   requested. No living area in any public county table, so share-of-house caps are not checked.
 - Zoning, one layer per town, each from its own government:
   Harrisburg `Zoning_2025` (City of Harrisburg GIS, MAP_ACRONY), Lower Paxton `Zoning_Districts_(View)`
   (township GIS, Label; lots in OSD and TND, which the rule file does not name, are left out), Swatara
-  `SW2044_Zoning_04222026_Swatara_Zoning` (General Code's map for the township's eCode360 code, ZONEABBREV).
+  `SW2044_Zoning_04222026_Swatara_Zoning` (General Code's map for the township's eCode360 code, ZONEABBREV),
+  Susquehanna `Zoning_Layer_Public` (township planning GIS, MAP_ACRONY, the Harrisburg layer's schema, last
+  edited 2021-11-01; lots in CN, COL, MU-2 and TND-1, which the rule file does not name, are left out).
 - Harrisburg historic districts (`Municipal_Historic_Districts`, City of Harrisburg GIS): the six
   municipal districts go into historic_district, ACOD (architectural conservation overlay) into overlays.
 - Building outlines: county `DC_Buildings` (no height), plus Microsoft outlines the county set misses.
@@ -80,6 +81,7 @@ COUNTY = "https://services2.arcgis.com/EEtiX55QzkHKYQKY/arcgis/rest/services"
 CITY = "https://services5.arcgis.com/9n3LUAMi3B692MBL/arcgis/rest/services"
 LPT = "https://services7.arcgis.com/whIrgO50Zo8ls2B1/arcgis/rest/services"
 GENCODE = "https://services8.arcgis.com/MkUfAWaYm2SQf4Qa/arcgis/rest/services"
+SQT = "https://services3.arcgis.com/QfkwgWfn0iqsO8mH/arcgis/rest/services"
 TIGERWEB = chester.TIGERWEB
 NFHL = pgh.NFHL
 MSFT_INDEX = pgh.MSFT_INDEX
@@ -98,6 +100,7 @@ LIC_GENCODE = (
     "General Code (eCode360 publisher) map of the Swatara Township zoning, public ArcGIS Online item. "
     "No license stated on the layer"
 )
+LIC_SQT = "Susquehanna Township planning GIS (ArcGIS Online, public item). No license stated on the layer"
 LIC_FEMA = "FEMA NFHL, US federal government data (public domain)"
 LIC_CENSUS = "US Census Bureau TIGERweb, US government work (public domain)"
 LIC_MSFT = "ODbL (Microsoft Global ML Building Footprints)"
@@ -113,7 +116,7 @@ class Town:
     rule_file: str
 
 
-# Verified rule files with an ADU path (checked 2026-11-26 against towns_index.json).
+# Verified rule files (checked 2026-11-29 against towns_index.json). Susquehanna has no ADU path today.
 TOWNS: tuple[Town, ...] = (
     Town(
         "harrisburg",
@@ -125,9 +128,17 @@ TOWNS: tuple[Town, ...] = (
     ),
     Town("lower_paxton", ("35",), "LOWER PAXTON TWP", "Lower Paxton township", "4204345056", "pa_dauphin_lower_paxton"),
     Town("swatara", ("63",), "SWATARA TWP", "Swatara township", "4204375672", "pa_dauphin_swatara"),
+    Town(
+        "susquehanna",
+        ("62",),
+        "SUSQUEHANNA TWP",
+        "Susquehanna township",
+        "4204375528",
+        "pa_dauphin_susquehanna",
+    ),
 )
 PID_SQL = " OR ".join(f"PID LIKE '{p}-%'" for t in TOWNS for p in t.prefixes)
-# Loose lon/lat box around the three towns (footprints, roads, flood, ZCTAs and Microsoft tiles).
+# Loose lon/lat box around the four towns (footprints, roads, flood, ZCTAs and Microsoft tiles).
 TOWNS_BBOX = (-76.93, 40.18, -76.70, 40.38)
 
 
@@ -150,12 +161,15 @@ ZONING_FIELDS = {
     "harrisburg": ("zoning_harrisburg", "MAP_ACRONY", "MUNICIPAL_"),
     "lower_paxton": ("zoning_lower_paxton", "Label", "Zoning_district"),
     "swatara": ("zoning_swatara", "ZONEABBREV", "ZONE"),
+    "susquehanna": ("zoning_susquehanna", "MAP_ACRONY", "MUNICIPAL_"),
 }
 # Layer codes the town's rule file never names (not in its districts, its eligibility list or its fallback
 # note), so the lot has no honest answer: left out. Lower Paxton: the township layer draws OSD (open space
 # development overlay) as its own polygons with no base district under them, and TND (traditional
-# neighborhood) is not among the districts of 203-303 the file reads.
-UNMAPPED_CODES = {"lower_paxton": ("OSD", "TND")}
+# neighborhood) is not among the districts of 203-303 the file reads. Susquehanna: CN, COL (commercial),
+# MU-2 (mixed use special purpose) and TND-1 are named nowhere in its file (BOR, CH, IG and MU-1 are, in
+# its use and alternatives notes, and keep the file's fallback).
+UNMAPPED_CODES = {"lower_paxton": ("OSD", "TND"), "susquehanna": ("CN", "COL", "MU-2", "TND-1")}
 
 LAYERS: tuple[Layer, ...] = (
     Layer(
@@ -164,7 +178,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_COUNTY,
         "NAME",
         where=f"NAME in ({','.join(repr(t.boundary) for t in TOWNS)})",
-        note="County municipal boundaries, the three towns only",
+        note="County municipal boundaries, the four towns only",
     ),
     Layer(
         "parcels",
@@ -172,7 +186,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_COUNTY,
         "PID,MUNICIPALI,UNIT,py_used_co,house_numb,house_nu_1,prefix_dir,street_nam,street_suf,post_direc,acres",
         where=PID_SQL,
-        note="County tax parcels of the three towns (PID tax district prefix). Only id, municipality, unit, land "
+        note="County tax parcels of the four towns (PID tax district prefix). Only id, municipality, unit, land "
         "use code, site address and acres are requested. Owner, mailing and value fields stay on the server",
     ),
     Layer(
@@ -196,6 +210,13 @@ LAYERS: tuple[Layer, ...] = (
         LIC_GENCODE,
         "ZONEABBREV,ZONE",
         note="Swatara Township zoning map as of 2026-04-22 (General Code, code SW2044)",
+    ),
+    Layer(
+        "zoning_susquehanna",
+        f"{SQT}/Zoning_Layer_Public/FeatureServer/0",
+        LIC_SQT,
+        "MAP_ACRONY,MUNICIPAL_",
+        note="Susquehanna Township zoning ('Zoning Layer_Public', owner SQTPlanning, the Harrisburg layer's schema)",
     ),
     Layer(
         "historic_harrisburg",
@@ -254,7 +275,7 @@ def fetch_layer(layer: Layer, out: Path) -> int:
 
 
 def fetch_msft(out: Path, boundary: Path) -> int:
-    """Microsoft outlines inside the three towns, from the zoom 9 tiles over the towns box."""
+    """Microsoft outlines inside the four towns, from the zoom 9 tiles over the towns box."""
     urls = pgh.msft_tile_urls(TOWNS_BBOX)
     rows: list[dict[str, Any]] = []
     for url in urls:
@@ -308,7 +329,7 @@ def download(only: list[str] | None = None) -> None:
                     LIC_MSFT,
                     n,
                     out,
-                    "Zoom 9 quadkey tiles clipped to the three towns. Used only for outlines the county set misses",
+                    "Zoom 9 quadkey tiles clipped to the four towns. Used only for outlines the county set misses",
                 ),
             )
     record_source("imagery", IMAGERY)
@@ -316,7 +337,7 @@ def download(only: list[str] | None = None) -> None:
         "towns",
         {
             "towns": [t.__dict__ | {"prefixes": list(t.prefixes)} for t in TOWNS],
-            "note": "Towns built and their rule files. Susquehanna township left out: no ADU path in its code",
+            "note": "Towns built and their rule files. Susquehanna township: no ADU path in its code (no today)",
         },
     )
 
@@ -380,7 +401,7 @@ def build_address(df: pd.DataFrame) -> pd.Series:
 
 
 def load_parcels() -> gpd.GeoDataFrame:
-    """Parcels of the three towns, one row per PID. A PID drawn in pieces is merged."""
+    """Parcels of the four towns, one row per PID. A PID drawn in pieces is merged."""
     p = read_layer("parcels")
     p["PID"] = p["PID"].astype("string").str.strip()
     p = p[p["PID"].notna() & (p["PID"] != "")].copy()

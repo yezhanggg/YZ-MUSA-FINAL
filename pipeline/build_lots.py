@@ -207,7 +207,8 @@ class Place:
     abc_fronts: bool = False
     # A place that holds lots of several towns: the town rule files its lots may name in their
     # `rule_file` column (rules.resolve takes the file name per lot), and a front rule per file where
-    # it differs from front_when_null. One place per county (the app's registry is by county FIPS).
+    # it differs from front_when_null. Mostly one place per county (the app's registry is by county FIPS); a
+    # county with two places (Allegheny: pittsburgh and allegheny_county) is split by tract in the app.
     rule_files: tuple[str, ...] = ()
     front_by_rule_file: tuple[tuple[str, str], ...] = ()
     # Town files whose share cap for some forms is a share of the house's footprint, not its floor
@@ -230,6 +231,28 @@ TOWN_NOT_CHECKED = (
 PLACES = {
     "pittsburgh": Place(
         "pittsburgh", "42003", 2272, ("WAY",), cost_key="pittsburgh", imagery_key="pema_2022_half_foot"
+    ),
+    # Allegheny County suburbs (pipeline/places/allegheny_county.py), beside the city place in the same county: the
+    # app routes a 42003 tract here when this build holds it, to both places for a tract across the city line, else
+    # to pittsburgh (COUNTY_SPLITS in app/src/lib/lot/countySplits.ts). Five towns, each on its own zoning layer. County outlines plus Microsoft, no
+    # heights. The county assessment gives living area, so share-of-house caps are checked on it. Pine waits
+    # (allegheny_county.LEFT_OUT: a top-level approval_path of in_conflict).
+    "allegheny_county": Place(
+        "allegheny_county",
+        "42003",
+        2272,
+        front_when_null="contextual",
+        imagery_key="pema_2022_half_foot",
+        not_checked=TOWN_NOT_CHECKED,
+        share_cap_from_footprint=False,
+        rule_files=(
+            "pa_allegheny_penn_hills",
+            "pa_allegheny_mount_lebanon",
+            "pa_allegheny_bethel_park",
+            "pa_allegheny_monroeville",
+            "pa_allegheny_moon",
+            "pa_allegheny_pine",
+        ),
     ),
     "philadelphia": Place(
         "philadelphia",
@@ -291,14 +314,15 @@ PLACES = {
             "pa_chester_tredyffrin",
             "pa_chester_east_fallowfield",
             "pa_chester_west_bradford",
+            "pa_chester_upper_uwchlan",  # verified 2026-11-29
         ),
         # Schuylkill R-1: an accessory building only in the rear yard (370-22, accessory_rear_yard_only), so
         # behind the house too. Read for the whole town: its FR lots get the stricter reading.
         front_by_rule_file=(("pa_chester_west_chester", "behind_house"), ("pa_chester_schuylkill", "behind_house")),
         footprint_share=(("pa_chester_phoenixville", ("detached_new", "garage_conversion", "over_garage")),),
     ),
-    # Centre County (pipeline/places/centre_county.py): College Township (pa_centre_college) and State
-    # College borough (pa_centre_state_college). The county parcels carry the assessor's living area, so
+    # Centre County (pipeline/places/centre_county.py): College Township (pa_centre_college), State College
+    # borough (pa_centre_state_college), Ferguson (pa_centre_ferguson) and Patton (pa_centre_patton). The county parcels carry the assessor's living area, so
     # share-of-house caps are checked.
     "centre_county": Place(
         "centre_county",
@@ -308,9 +332,9 @@ PLACES = {
         imagery_key="pema_2022_half_foot",
         not_checked=TOWN_NOT_CHECKED,
         share_cap_from_footprint=False,
-        rule_files=("pa_centre_college", "pa_centre_state_college"),
+        rule_files=("pa_centre_college", "pa_centre_state_college", "pa_centre_ferguson", "pa_centre_patton"),
     ),
-    # Montgomery County (pipeline/places/montgomery_county.py): the 24 towns with a verified rule file whose
+    # Montgomery County (pipeline/places/montgomery_county.py): the 29 towns with a verified rule file whose
     # districts the county zoning layer names. Microsoft outlines only. No living area in the open data.
     "montgomery_county": Place(
         "montgomery_county",
@@ -347,11 +371,17 @@ PLACES = {
             "pa_montgomery_west_norriton",
             "pa_montgomery_whitemarsh",
             "pa_montgomery_whitpain",
+            # Added 2026-11-29 (verified in the round 2C review).
+            "pa_montgomery_abington",
+            "pa_montgomery_lower_salford",
+            "pa_montgomery_new_hanover",
+            "pa_montgomery_towamencin",
+            "pa_montgomery_worcester",
         ),
     ),
-    # Dauphin County (pipeline/places/dauphin_county.py): Harrisburg, Lower Paxton and Swatara, the
-    # verified towns with an ADU path, each on its own government's zoning layer. County outlines plus
-    # Microsoft. No living area and no building height in the open data.
+    # Dauphin County (pipeline/places/dauphin_county.py): Harrisburg, Lower Paxton, Swatara and Susquehanna
+    # (no ADU path today), each on its own government's zoning layer. County outlines plus Microsoft. No
+    # living area and no building height in the open data.
     "dauphin_county": Place(
         "dauphin_county",
         "42043",
@@ -360,9 +390,27 @@ PLACES = {
         imagery_key="pema_2022_half_foot",
         not_checked=TOWN_NOT_CHECKED,
         share_cap_from_footprint=False,
-        rule_files=("pa_dauphin_harrisburg", "pa_dauphin_lower_paxton", "pa_dauphin_swatara"),
+        rule_files=(
+            "pa_dauphin_harrisburg",
+            "pa_dauphin_lower_paxton",
+            "pa_dauphin_swatara",
+            "pa_dauphin_susquehanna",
+        ),
     ),
-    # Lancaster County (pipeline/places/lancaster_county.py): the twelve towns with a verified rule file
+    # Blair County (pipeline/places/blair_county.py): Altoona city (ADU by right in RN-A and RN-B) on the
+    # city's Chapter 800 zoning layer. Microsoft outlines, no heights. Living area from the county assessor
+    # layer, so share-of-house caps are checked. Logan township (no public zoning layer) is left out.
+    "blair_county": Place(
+        "blair_county",
+        "42013",
+        2272,
+        front_when_null="contextual",
+        imagery_key="pema_2022_half_foot",
+        not_checked=TOWN_NOT_CHECKED,
+        share_cap_from_footprint=False,
+        rule_files=("pa_blair_altoona",),
+    ),
+    # Lancaster County (pipeline/places/lancaster_county.py): the thirteen towns with a verified rule file
     # whose districts the county zoning layer names. County outlines plus Microsoft. No living area and
     # no building height in the open data. East Donegal's conditional use lots are left out.
     "lancaster_county": Place(
@@ -386,6 +434,7 @@ PLACES = {
             "pa_lancaster_mount_joy",
             "pa_lancaster_east_donegal",
             "pa_lancaster_west_earl",
+            "pa_lancaster_east_hempfield",
         ),
     ),
     # Erie County (pipeline/places/erie_county.py): Erie city (ADU by right). EPSG:2271, Pennsylvania North:
@@ -401,9 +450,9 @@ PLACES = {
         share_cap_from_footprint=False,
         rule_files=("pa_erie_erie",),
     ),
-    # Cumberland County (pipeline/places/cumberland_county.py): Upper Allen, Lower Allen and Camp Hill, on
-    # the county's compiled zoning layers. Microsoft outlines, no heights. Living area from the county
-    # assessor layer, so share-of-house caps are checked.
+    # Cumberland County (pipeline/places/cumberland_county.py): Upper Allen, Lower Allen, Camp Hill, Carlisle
+    # and Hampden (no ADU path today), on the county's compiled zoning layers. Microsoft outlines, no heights.
+    # Living area from the county assessor layer, so share-of-house caps are checked.
     "cumberland_county": Place(
         "cumberland_county",
         "42041",
@@ -412,11 +461,18 @@ PLACES = {
         imagery_key="pema_2022_half_foot",
         not_checked=TOWN_NOT_CHECKED,
         share_cap_from_footprint=False,
-        rule_files=("pa_cumberland_upper_allen", "pa_cumberland_lower_allen", "pa_cumberland_camp_hill"),
+        rule_files=(
+            "pa_cumberland_upper_allen",
+            "pa_cumberland_lower_allen",
+            "pa_cumberland_camp_hill",
+            "pa_cumberland_carlisle",
+            "pa_cumberland_hampden",
+        ),
     ),
     # Northampton County (pipeline/places/northampton_county.py): Bethlehem city (Northampton part), Easton,
-    # Bethlehem township, Lower Saucon and Wilson. Microsoft outlines, no heights. Living area from the county
-    # assessor table, so share-of-house caps are checked. Forks (conditional use) and Hanover (no path) out.
+    # Bethlehem township, Lower Saucon, Wilson and Hanover (no path today). Microsoft outlines, no heights.
+    # Living area from the county assessor table, so share-of-house caps are checked. Forks (conditional use)
+    # is left out.
     "northampton_county": Place(
         "northampton_county",
         "42095",
@@ -431,9 +487,10 @@ PLACES = {
             "pa_northampton_bethlehem_township",
             "pa_northampton_lower_saucon",
             "pa_northampton_wilson",
+            "pa_northampton_hanover",
         ),
     ),
-    # Delaware County (pipeline/places/delaware_county.py): the 19 verified towns, on the county's compiled
+    # Delaware County (pipeline/places/delaware_county.py): the 20 verified towns, on the county's compiled
     # zoning layer. Microsoft outlines with DVRPC 2015 lidar heights. No living area, no address in the open
     # data. Bethel, Clifton Heights and Media keep accessory buildings behind the house.
     "delaware_county": Place(
@@ -464,6 +521,7 @@ PLACES = {
             "pa_delaware_clifton_heights",
             "pa_delaware_media",
             "pa_delaware_swarthmore",
+            "pa_delaware_lansdowne",  # verified 2026-11-29, no ADU text
         ),
         front_by_rule_file=(
             ("pa_delaware_bethel", "behind_house"),
@@ -471,9 +529,9 @@ PLACES = {
             ("pa_delaware_media", "behind_house"),
         ),
     ),
-    # York County (pipeline/places/york_county.py): the eleven verified towns whose districts the county zoning
-    # layer names (York city, York, Springettsbury, Penn, Hanover, Newberry, East Manchester, Lower Windsor, and
-    # West Manchester, Spring Garden and Carroll, whose codes do not address ADUs). County outlines plus
+    # York County (pipeline/places/york_county.py): the twelve verified towns whose districts the county zoning
+    # layer names (York city, York, Springettsbury, Penn, Hanover, Newberry, East Manchester, Lower Windsor, Dover,
+    # and West Manchester, Spring Garden and Carroll, whose codes do not address ADUs). County outlines plus
     # Microsoft, no building height. Living area from the county assessor layer.
     "york_county": Place(
         "york_county",
@@ -495,6 +553,7 @@ PLACES = {
             "pa_york_west_manchester",
             "pa_york_spring_garden",
             "pa_york_carroll",
+            "pa_york_dover",
         ),
     ),
     # Berks County (pipeline/places/berks_county.py): Amity township (family member suite by right in RC, LDR,
@@ -510,9 +569,24 @@ PLACES = {
         share_cap_from_footprint=False,
         rule_files=("pa_berks_amity",),
     ),
-    # Bucks County (pipeline/places/bucks_county.py): the eight verified towns with an ADU path, on the county
+    # Westmoreland County (pipeline/places/westmoreland_county.py): Hempfield township (accessory apartment
+    # in the TND overlay only, family only) and Murrysville (no ADU text), each on its own government's
+    # public zoning and parcel layers. Microsoft outlines, no heights. No assessor field is used (the county's
+    # position on its data): no living area, unit count or address. Greensburg and Penn have no usable public
+    # parcel layer; North Huntingdon's file is drafted.
+    "westmoreland_county": Place(
+        "westmoreland_county",
+        "42129",
+        2272,
+        front_when_null="contextual",
+        imagery_key="pema_2022_half_foot",
+        not_checked=TOWN_NOT_CHECKED,
+        share_cap_from_footprint=False,
+        rule_files=("pa_westmoreland_hempfield", "pa_westmoreland_murrysville"),
+    ),
+    # Bucks County (pipeline/places/bucks_county.py): the eighteen verified towns, on the county
     # Planning Commission's compiled zoning layer. Microsoft outlines with DVRPC 2015 lidar heights. No
-    # living area in the open data. The seven towns with no ADU text are left out.
+    # living area in the open data. The towns with no ADU text are in since 2026-11-29 (a use variance today).
     "bucks_county": Place(
         "bucks_county",
         "42017",
@@ -538,6 +612,26 @@ PLACES = {
             "pa_bucks_lower_makefield",
             "pa_bucks_bristol_borough",
             "pa_bucks_quakertown",
+            # Verified 2026-11-29 (round 2C): Warrington (H1), Newtown (JMZO H-3.4), Perkasie (no ADU text).
+            "pa_bucks_warrington",
+            "pa_bucks_newtown",
+            "pa_bucks_perkasie",
+        ),
+    ),
+    "butler_county": Place(
+        "butler_county",
+        "42019",
+        2272,
+        front_when_null="contextual",
+        imagery_key="pema_2022_half_foot",
+        not_checked=TOWN_NOT_CHECKED,
+        share_cap_from_footprint=False,
+        rule_files=(
+            "pa_butler_cranberry",
+            "pa_butler_adams",
+            "pa_butler_middlesex",
+            # No ADU text in the code, use variance barred (260-132C(4)); joins under the town policy.
+            "pa_butler_butler_city",
         ),
     ),
 }
@@ -1245,6 +1339,14 @@ def town_extras_to_reasons(rules: dict[str, Any], keep: bool = True) -> dict[str
                 )
                 if key == "approval_by_type" and line not in reasons:
                     reasons.append(line)
+    # The lot's own path can carry the same status (Pine: every form open to the lot is one the code conflicts
+    # on), and the record holds paths only, so it is read the same way.
+    top = out.get("approval_path")
+    if top in STATUS_AS_PATH:
+        out["approval_path"] = STATUS_AS_PATH[top]
+        line = f"The code {STATUS_WORDS[top]} the forms open to this lot, so it is shown as {STATUS_AS_PATH[top].replace('_', ' ')}"
+        if line not in reasons:
+            reasons.append(line)
     out["reasons"] = reasons
     return out
 
@@ -2863,42 +2965,61 @@ STATS_LABELS = {
 }
 # Approval caveats by place that the rule files do not carry yet.
 STATS_CAVEATS = {
+    "allegheny_county": [
+        "Five suburban towns of Allegheny County (Pittsburgh is its own place), each on its own rule file and its own "
+        "town zoning layer (Moon's dated 2021-12). Four have no ADU text in their code (Penn Hills, Bethel Park, Mount "
+        "Lebanon, Moon): their lots read a use variance today. Monroeville's dependent dwelling (family only) is a "
+        "special exception in R-1, S, C-3 and BLVD; its R-2 to R-4 and C-1 lots (a conditional use) are left out, as "
+        "are lots in a district the town's rule file does not name.",
+        "Left out: McCandless (no confirmed public layer of the 2023 districts), Pine (its forms in conflict give a "
+        "path the lot record cannot hold yet), Harrison (layer needs a token) and the verified towns with no public "
+        "zoning layer. County roof outlines plus Microsoft, no heights. Living area from the county assessment.",
+    ],
     "chester_county": [
-        "21 towns, each on its own rule file (by_town). Zoning from the county's compiled 'working' layer: "
+        "22 towns, each on its own rule file (by_town). Zoning from the county's compiled 'working' layer: "
         "map dates by town 2002 (East Fallowfield), 2005 (East Goshen), 2007 (North Coventry; West Caln, whose code "
         "was replaced in 2026), 2008 (East Nottingham), 2009 (Uwchlan), 2013 (Phoenixville, whose code was "
         "replaced in 2025; Tredyffrin), 2014 (West Vincent), 2017 (Westtown, Downingtown), 2018 (Malvern, Honey "
         "Brook), 2019 (East Coventry, Schuylkill, West Goshen), 2021 (West Chester, West Bradford), 2023 (West "
-        "Brandywine), 2024 (East Brandywine, West Whiteland). Lots in a district where the ADU is a conditional use "
+        "Brandywine, Upper Uwchlan), 2024 (East Brandywine, West Whiteland). Lots in a district where the ADU is a conditional use "
         "(West Vincent BV; West Caln SRR, RR, RC and MP; East Fallowfield MU; West Bradford R-1 and R-1C single "
         "family; West Brandywine lots of 10 acres or more in R-1 to R-4, RM, L-2 and LI) are left out. Seven towns "
         "(Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield, West Brandywine, West Bradford) have "
-        "no ADU rule a lot record holds: a use variance. New Garden is left out: the county layer still draws its "
-        "2016 map.",
+        "no ADU rule a lot record holds: a use variance. Upper Uwchlan's quarters for guests or employees "
+        "(200-62B) read not eligible in R-4 (200-62B(6)(2) names R-2 and R-3 only). New Garden is left out: the "
+        "county layer still draws its 2016 map.",
         "No living area in the open data: share-of-house caps are not checked, except Phoenixville's two thirds of "
         "the house footprint for an accessory building. House heights are DVRPC 2015 lidar estimates.",
     ],
     "centre_county": [
-        "College Township and State College borough, each on its own rule file (by_town). Zoning from the county's "
-        "unofficial combined layer. Residential parcels are read as one unit houses (the open data has no unit "
+        "College Township, State College borough, Ferguson and Patton townships, each on its own rule file "
+        "(by_town). Zoning from the county's unofficial combined layer. Ferguson allows an ADU today only in the "
+        "TTD: its other lots read a use variance. Patton's ADU (Ord. No. 2026-658, October 2026, owner occupied) "
+        "is by right in R-1, R-2, R-3, R-M, R-MHP and A-1; its other districts bar the variance and read not "
+        "allowed today. Residential parcels are read as one unit houses (the open data has no unit "
         "count), so a duplex reads as a house.",
     ],
     "montgomery_county": [
-        "24 towns, each on its own rule file (by_town). Lower Providence is left out: it adopted a new zoning "
+        "29 towns, each on its own rule file (by_town); Abington, Lower Salford, New Hanover, Towamencin and "
+        "Worcester joined on 2026-11-29. Lower Providence is left out: it adopted a new zoning "
         "ordinance and map on 2026-11-05 and its rule file reads the old one. Zoning from the county's aggregated municipal zoning layer, "
         "map dates by town from 2014 (Norristown, West Norriton) to 2025 (Douglass). Lots whose path is a conditional "
-        "use (Skippack VC, GC and LI; Conshohocken R-O; Upper Gwynedd IN) are left out. Seven towns (Cheltenham, "
-        "Norristown, Upper Merion, Horsham, Springfield, Skippack, Conshohocken) have no ADU rule: a use variance.",
+        "use (Skippack VC, GC and LI; Conshohocken R-O; Upper Gwynedd IN) are left out. Nine towns (Cheltenham, "
+        "Norristown, Upper Merion, Horsham, Springfield, Skippack, Conshohocken, Lower Salford, New Hanover) have "
+        "no ADU rule: a use variance. Worcester's ADU is only in Option 3 conservation subdivisions in AGR "
+        "(150-110.3C): a large AGR lot reads by right with that condition left open (the open data does not say "
+        "which lots are Option 3), its other lots a use variance. Abington's ADU (A-1, R1 to R4) and Towamencin's family "
+        "apartment inside the house (153-502H(1), R-200 to R-125) are special exceptions.",
         "Building outlines are Microsoft's only; their model heights "
         "are not used. House heights are DVRPC 2015 lidar estimates of the matching outline; a house with no match "
         "(new since 2015, or outlines that disagree) has no height, so tests against it read not checked. No living "
         "area: share-of-house caps are not checked.",
     ],
     "lancaster_county": [
-        "Eleven towns, each on its own rule file (by_town), zoning from the county's compiled layer "
+        "Twelve towns, each on its own rule file (by_town), zoning from the county's compiled layer "
         "(Zoning_Authoritative, map dates 2018 to 2026 by town). East Donegal is left out: its ADU path is a "
-        "conditional use, or a reading its rule file marks secondary. East Hempfield's rule file is drafted, so it "
-        "is left out. Lots in a district a town's rule file does not name (West Hempfield RA, West Lampeter TV, "
+        "conditional use, or a reading its rule file marks secondary. East Hempfield's accessory dwelling is for "
+        "immediate family only (270-5.2A). Lots in a district a town's rule file does not name (West Hempfield RA, West Lampeter TV, "
         "Warwick R-1, R-2 and RE) take the file's fallback, often a variance. Lancaster city and West Earl have no ADU "
         "text in their codes: their lots read the code's unlisted-use path (Lancaster city 300-17), not an ADU rule.",
         "Units from the assessor's land use code; Lancaster city rows are cut from outlines drawn across a whole row. "
@@ -2913,9 +3034,12 @@ STATS_CAVEATS = {
         "least 12 ft wide, so small units count; Microsoft outlines miss many small garages.",
     ],
     "cumberland_county": [
-        "Three towns on the county's zoning layers (one per town; the county says they may not be the adopted map): "
-        "Upper Allen, Lower Allen and Camp Hill. Lots in a district the town's rule file has no row for are left out "
-        "(Upper Allen PRD, VIL, PO; Lower Allen R3; Camp Hill DT, CN). Carlisle (no ADU path in its code) is left out.",
+        "Five towns on the county's zoning layers (one per town; the county says they may not be the adopted map): "
+        "Upper Allen, Lower Allen, Camp Hill, Carlisle and Hampden. Lots in a district the town's rule file has no row "
+        "for are left out (Upper Allen PRD, VIL, PO; Lower Allen R3; Camp Hill DT, CN; Carlisle commercial, "
+        "industrial and institutional districts; Hampden PRD, whose figures come from each approved plan, and its "
+        "commercial and industrial districts). Carlisle and Hampden have no ADU text in their codes: their lots read "
+        "a use variance today.",
         "Microsoft outlines; about 12% of Upper and Lower Allen parcels have none and are left out. Living area from "
         "the assessor. No building heights: height tests read not checked.",
     ],
@@ -2927,33 +3051,61 @@ STATS_CAVEATS = {
         "area from the county assessment file.",
     ],
     "northampton_county": [
-        "Five towns on their own rule files. Zoning: Bethlehem city layer, Easton General Code 2022 map, LVPC regional "
-        "layer for Bethlehem township, Lower Saucon and Wilson. Bethlehem's Lehigh County part (about 5,400 houses) "
-        "and its RR-F, RR-T and RT-SH overlay lots are not included. Forks (conditional use) and Hanover (no path) "
-        "are left out. Easton has no ADU text in its code. Bethlehem's path is a family-only 'Unit for Care of "
+        "Six towns on their own rule files. Zoning: Bethlehem city layer, Easton General Code 2022 map, LVPC regional "
+        "layer for Bethlehem township, Lower Saucon, Wilson and Hanover. Bethlehem's Lehigh County part (about 5,400 "
+        "houses) and its RR-F, RR-T and RT-SH overlay lots are not included. Forks (conditional use) is left out. "
+        "Easton has no ADU text in its code. Hanover has none either and bars a use variance (185-52D(2)), so its "
+        "lots read no path today. Bethlehem's path is a family-only 'Unit for Care of "
         "Relative' (detached only as a removable modular cottage, deed restriction, permit renewed each year).",
         "Microsoft outlines, no heights; living area from the county assessor.",
     ],
     "bucks_county": [
-        "Fifteen towns on the county Planning Commission's compiled zoning layer, each on its own rule file. Lots in a "
-        "district the town's rule file does not name are left out. Seven have no ADU text in their code (Bensalem, "
-        "Middletown, Northampton, Falls, Lower Makefield, Bristol borough and Quakertown): their lots read a use "
-        "variance today (Quakertown bars one, so no path).",
+        "Eighteen towns on the county Planning Commission's compiled zoning layer, each on its own rule file. Lots in "
+        "a district the town's rule file does not name are left out (among them Warrington RA-2 and R-1C, which are "
+        "not districts of its code, and Newtown's nonresidential and PC districts). Eight have no ADU text in their "
+        "code (Bensalem, Middletown, Northampton, Falls, Lower Makefield, Bristol borough, Quakertown and Perkasie): "
+        "their lots read a use variance today (Quakertown bars one, so no path).",
         "Microsoft outlines with DVRPC 2015 lidar heights. Units from the assessor's land use code; no living area, so "
         "share-of-house caps are not checked. County data: not for commercial use or resale.",
     ],
+    "butler_county": [
+        "Four towns on the county's compiled zoning item (Butler_County_Zoning_Sept_2025), each on its own rule file, "
+        "with old map years for some: Middlesex 2012, Adams 2018, Butler city 2021, Cranberry 2025. Lots in a district "
+        "the town's rule file does not name are left out (Cranberry's planned districts PN, PRD, CCD and MU among "
+        "them). Adams' temporary second dwelling (family hardship, Board finding) is a conditional use: its RC, RAL "
+        "and RAM single family lots of an acre or more are left out, its other districts read not allowed today. "
+        "Butler city has no ADU text and bars a use variance: its lots read no today.",
+        "Parcels, address points and roads are the county's April 2023 layers on PASDA. Units from the assessor's "
+        "land use code (houses, modular homes, duplexes, triplexes; mobile homes and farms left out). No living "
+        "area, year built or ZIP in the county data (ZIP from the 2020 ZCTA), so share-of-house caps are not checked. "
+        "Microsoft outlines, no heights.",
+    ],
     "delaware_county": [
-        "Nineteen towns on the county's compiled zoning layer (map dates by town, some old: Upper Darby 2010, Glenolden "
-        "2004, Yeadon 2002). Thirteen have no ADU text in their code: their lots read a use variance today. Newtown and "
-        "Lansdowne (drafted rule files) are left out.",
+        "Twenty towns on the county's compiled zoning layer (map dates by town, some old: Upper Darby 2010, Glenolden "
+        "2004, Yeadon 2002, Lansdowne 2008). Fourteen have no ADU text in their code: their lots read a use variance "
+        "today. Newtown (drafted rule file) is left out.",
         "No assessor data (the county's service needs a token): no address, unit count or living area. House type from "
         "DVRPC Land Use 2023 and the outlines; a twin or row in a multifamily area is assumed to be one unit, and "
         "free-standing houses there are left out. Microsoft outlines with DVRPC 2015 lidar heights.",
     ],
+    "westmoreland_county": [
+        "Two towns, each on its own government's public layers: Hempfield township ('2025 Zoning Layer', district "
+        "names mapped to the code's A, RR, SR, VR and CR) and Murrysville (municipal zoning layer, 2025). Hempfield's "
+        "accessory apartment (family only, special exception) applies only in the TND overlay (TC-R), which the layer "
+        "does not draw: every Hempfield lot reads the code outside the TND (no ADU text). Corridor Residential (CR) has "
+        "no row in the rule file. Murrysville has no ADU text: a use variance today. Greensburg and Penn are left out "
+        "(no usable public parcel layer: the county's parcel data needs a token or limits copying to county staff, and "
+        "Penn's only public layer predates its 2025 zoning amendment); North Huntingdon's rule file is drafted.",
+        "No assessor field is used, though the town layers carry copies of them (the county calls its GIS data an "
+        "enhanced data set outside the Right-to-Know Law): no address, unit count, living area or year built. House "
+        "type from the outlines only: a lot in a residential district whose largest Microsoft outline is 400 to 5,000 "
+        "sq ft is read as one unit house (detached, twin or row by shared walls); duplexes read as one unit. Lots in "
+        "business, industrial and public districts are left out. No building heights.",
+    ],
     "york_county": [
-        "Ten towns on the county Planning Commission's zoning layer, each on its own rule file: York city, York "
-        "township, Springettsbury, Hanover, Newberry, East Manchester, Lower Windsor, West Manchester, Spring Garden "
-        "and Carroll. West Manchester, Spring Garden and Carroll have no ADU text in their code: their lots read a use "
+        "Eleven towns on the county Planning Commission's zoning layer, each on its own rule file: York city, York "
+        "township, Springettsbury, Hanover, Newberry, East Manchester, Lower Windsor, Dover, West Manchester, Spring "
+        "Garden and Carroll. West Manchester, Spring Garden and Carroll have no ADU text in their code: their lots read a use "
         "variance today (Spring Garden a special exception, its unlisted use path). Penn township is left out: it "
         "replaced its zoning map in 2025 and the county layer still draws the old one. West Manheim (conditional use) "
         "is left out.",
@@ -2961,13 +3113,23 @@ STATS_CAVEATS = {
         "assessor. Few York city alleys are in the street data, so many lots that back onto an alley read no alley.",
     ],
     "dauphin_county": [
-        "Three towns, each on its own rule file (by_town) and its own government's zoning layer: Harrisburg (city "
-        "'Zoning 2025'), Lower Paxton (township layer, edited 2025), Swatara (General Code map of 2026-04-22). "
-        "Lower Paxton lots in OSD and TND, which the rule file does not name, are left out. Susquehanna township "
-        "(no ADU path in its code) is left out.",
+        "Four towns, each on its own rule file (by_town) and its own government's zoning layer: Harrisburg (city "
+        "'Zoning 2025'), Lower Paxton (township layer, edited 2025), Swatara (General Code map of 2026-04-22), "
+        "Susquehanna (township layer, edited 2021). Lots in districts the rule file does not name (Lower Paxton OSD "
+        "and TND; Susquehanna CN, COL, MU-2 and TND-1) are left out. Susquehanna has no ADU text in its code: its "
+        "lots read a use variance today.",
         "Units from the assessor's land use code: one unit houses only, split into detached, twin and row by the "
         "outlines. No living area and no building height in the open data: share-of-house caps and height tests "
         "read not checked.",
+    ],
+    "blair_county": [
+        "Altoona city only, on the city's zoning layer of Chapter 800 (adopted 2025-09-08; the service is still named "
+        "'Proposed_Zoning'). ADUs are by right in RN-A and RN-B only, attached to or inside the house or inside an "
+        "existing accessory building: no new detached unit today. Lots in other districts read the file's fallback, a "
+        "variance. Logan township (no ADU text in its code) is left out: no public layer of its zoning.",
+        "Units from the county's property type (R, residential): one unit houses only, split into detached, twin and "
+        "row by the outlines; RA (apartments) and the other types are left out. Living area from the county assessor "
+        "layer. Microsoft outlines, no heights: height tests read not checked.",
     ],
     "pittsburgh": [
         "A detached ADU in a side or rear yard needs an Administrator's Exception (925.06.G), "

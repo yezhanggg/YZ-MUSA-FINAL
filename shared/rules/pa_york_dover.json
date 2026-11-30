@@ -4,7 +4,7 @@
     "instrument": "Dover Township (York County) Code of Ordinances Chapter 27 Zoning (Ord. No. 2024-01, 5-13-2024), as published by American Legal Publishing",
     "kind": "place",
     "status": "in_force",
-    "status_detail": "American Legal shows the code as '2026 S-10 (current)'. Every Chapter 27 section read carries Ord. 2024-01, 5/13/2024. No later zoning amendment was seen in the sections read.",
+    "status_detail": "American Legal shows the code as '2026 S-10 (current)'. Every Chapter 27 section read carries Ord. 2024-01, 5/13/2024. No later zoning amendment was seen in the sections read. Second reading 2026-11-29 in a browser (American Legal, '2026 S-10 (current)'): the 27-401 use table read cell by cell, 27-202, 27-601 to 27-604 headings, 27-503, 27-504 and the 27-703 parking schedule.",
     "effective_date": "2024-05-13",
     "source_urls": [
       "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-25441",
@@ -16,9 +16,11 @@
       "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-24784",
       "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-24859",
       "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-25180",
-      "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-25223"
+      "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-25223",
+      "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-25341",
+      "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-26563"
     ],
-    "verified_on": "2026-11-14",
+    "verified_on": "2026-11-29",
     "county": "York",
     "municipality_type": "township",
     "geoid": "4213319704",
@@ -38,9 +40,12 @@
       "R-1 lot minimum and density depend on the Growth Boundary Area: half an acre and one unit per half acre inside it, one and a half acres and one unit per 1.5 acres outside it (27-405.3.A, G). The lot data does not say which side a lot is on",
       "27-502.1.D lists 'Accessory family dwelling units or accessory apartment' among accessory structures, while 27-602.2 says the apartment 'shall be part of the principle structure' and 27-502.1.G bars living quarters in accessory buildings except under Part 6. The file follows 27-602.2",
       "The family unit (27-603.6) is for the owner's lineal family only: great-grandparents, grandparents, parents, children or lineal descendants, with a family member's spouse and children. Siblings are not included",
-      "An existing building that meets the adaptive reuse criteria may be reused as a single-family or multifamily dwelling by special exception (27-604). The four districts where adaptive reuse is listed were not matched to their columns"
+      "An existing building that meets the adaptive reuse criteria may be reused as a single-family or multifamily dwelling by special exception in CRV, V, C and BP (27-401, 27-604)",
+      "Minimum habitable floor area: 400 sq ft for an apartment, 700 sq ft for other dwelling units, 850 sq ft in R-1 (27-504). The tool reads the accessory apartment as an apartment. Ask the zoning officer",
+      "The 27-401 row 'Accessory Dwelling Units' (P in the same seven districts) is read as the accessory family dwelling unit of 27-603: it is the only other accessory dwelling standard in Part 6, and the table lists it right after the accessory apartment, as Part 6 lists 27-602 then 27-603. 27-202 has no separate 'accessory dwelling unit' definition",
+      "Lots of record below the district lot area or width may be built on for a permitted use if the setbacks are met (27-503.1)"
     ],
-    "notes": "Zoning office: Dover Township, York County (dovertownship.org). Read in a browser on American Legal (codelibrary.amlegal.com/codes/dovertwp), one page at a time. Use table 27-401 read from the screen to place each P in its column. District rules read for CV, A, V, R-1, R-3, R-4 and the Crossroads Village (CRV) overlay. Part 6 standards other than 27-602 and 27-603 and Part 7 parking were not read."
+    "notes": "Zoning office: Dover Township, York County (dovertownship.org). Read in a browser on American Legal (codelibrary.amlegal.com/codes/dovertwp), one page at a time. Use table 27-401 read from the screen to place each P in its column. District rules read for CV, A, V, R-1, R-3, R-4 and the Crossroads Village (CRV) overlay. Part 6 standards other than 27-602 and 27-603 and Part 7 parking were not read. 2026-11-29: 27-401 cells read from the HTML table: Adaptive Reuse SE in CRV, V, C, BP. Accessory Apartment and Accessory Dwelling Units P in R-1, R-3, R-4, CV, CRV, A, V. Residential Conversion SE in R-3. Two-Family P in R-3, R-4. County layer (YCPC Zoning, DISTRICT 24) codes: A, BP, C, CV, I, R-1, R-3, R-4, V. CRV is an overlay."
   },
   "adu": {
     "term": {
@@ -278,6 +283,14 @@
       "url": "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-25441",
       "verified_on": "2026-11-14",
       "confidence": "verified"
+    },
+    "min_sqft": {
+      "value": 400,
+      "section": "27-504.C",
+      "url": "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-25341",
+      "verified_on": "2026-11-29",
+      "confidence": "secondary",
+      "note": "'Apartment: 400 square feet.' Other dwelling units 700 sq ft, 850 in R-1. Read as the figure for an accessory apartment."
     }
   },
   "envelope": {
@@ -340,11 +353,11 @@
     },
     "total_on_site": {
       "value": 4,
-      "section": "27-602.1",
-      "url": "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-25441",
-      "verified_on": "2026-11-14",
-      "confidence": "secondary",
-      "note": "Two for the house and two for the apartment. Part 7 was not read."
+      "section": "27-602.1, 27-703",
+      "url": "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-26563",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "27-703 schedule: 'Dwelling Units 1:2 of a dwelling unit (i.e., 2 spaces for each dwelling unit)'. Two for the house and two for the apartment (27-602.1)."
     }
   },
   "districts": {

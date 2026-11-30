@@ -7,6 +7,8 @@ import type { LotTown } from '../lib/lot/towns';
 /** The places with lot records, with where the map flies for each. */
 export const LOT_PLACES = [
   { id: 'pittsburgh', name: 'Pittsburgh', center: [-79.9236, 40.4381] as [number, number] },
+  // The suburban towns of Allegheny County beside the city place (Pine township: ADUs by right).
+  { id: 'allegheny_county', name: 'Allegheny County', center: [-80.0317, 40.6456] as [number, number] },
   { id: 'philadelphia', name: 'Philadelphia', center: [-75.0126, 40.0618] as [number, number] },
   { id: 'allentown', name: 'Allentown', center: [-75.4880, 40.6010] as [number, number] },
   // County places hold several towns: the row is named for the county and flies to its largest town with lots by right

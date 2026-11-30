@@ -15,7 +15,7 @@ import { aerialSource, watchAerial } from './aerial';
 import { addSiteLayers, updateSite } from './siteLayers';
 import { attachBoxDrag, consumeBoxPress } from './boxDrag';
 import { siteData, unitInput } from './testState';
-import { PLACE_BY_COUNTY, placeDataUrl } from '../lib/lot/load';
+import { LOT_PLACE_IDS, placeDataUrl } from '../lib/lot/load';
 import { unitVerdict } from '../lib/lot/verdict';
 import { FLY_IN_ZOOM, LOT_ZOOM, answerColorExpr, answerOf, lotFillOpacity, lotTipHtml, overviewOpacity, squareTipHtml } from './testable';
 import { TestableLegend } from './test/TestableLots';
@@ -38,7 +38,7 @@ const tilesUrl = (place: string, file: string) => new URL(`${placeDataUrl(place)
 /** Short source ids of the first places (the browser tests read them); later places use their folder name. */
 const SOURCE_SHORT: Readonly<Record<string, string>> = { pittsburgh: 'pgh', philadelphia: 'phl', allentown: 'abe', chester_county: 'chc', centre_county: 'cen', montgomery_county: 'mont' };
 /** One parcel source per lot place in the loader's registry (PLACE_BY_COUNTY), so a new place needs no change here. */
-const PARCEL_SOURCES = [...new Set(Object.values(PLACE_BY_COUNTY))].map((place) => ({
+const PARCEL_SOURCES = LOT_PLACE_IDS.map((place) => ({
   id: `parcels-${SOURCE_SHORT[place] ?? place}`,
   url: () => tilesUrl(place, 'parcels.pmtiles'),
   lots: () => tilesUrl(place, 'lots.pmtiles'),

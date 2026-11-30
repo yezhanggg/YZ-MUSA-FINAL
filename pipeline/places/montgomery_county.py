@@ -4,7 +4,8 @@ One place (`montgomery_county`, county FIPS 42091). Each lot names its town's ru
 and pipeline/build_lots.py resolves the rules per lot with it. A town joins when its rule file is verified
 in towns_index.json and the county zoning layer names its residential districts (TOWNS, checked
 2026-11-26). The first three towns (Narberth, Lower Merion, Upper Dublin) were lot data 12; 22 more joined
-on 2026-11-26 and 27 (Whitpain). Towns whose code does not address ADUs (Cheltenham, Norristown, Upper Merion, Horsham,
+on 2026-11-26 and 27 (Whitpain), five on 2026-11-29 (Abington, Lower Salford, New Hanover, Towamencin,
+Worcester). Towns whose code does not address ADUs (Cheltenham, Norristown, Upper Merion, Horsham,
 Springfield, Skippack, Conshohocken) are in: the resolver gives the form a use variance with the reason.
 Lots whose path is a conditional use (Skippack VC, GC and LI; Conshohocken R-O; Upper Gwynedd IN) are
 left out (conditional_use_keys), as West Vincent BV in chester_county.py. Lots in a district the town's
@@ -121,14 +122,21 @@ TOWNS: tuple[Town, ...] = (
     Town("63", "West Norriton township", "West Norriton Township", "4209183696", "pa_montgomery_west_norriton"),
     Town("65", "Whitemarsh township", "Whitemarsh Township", "4209184624", "pa_montgomery_whitemarsh"),
     Town("66", "Whitpain township", "Whitpain Township", "4209184888", "pa_montgomery_whitpain"),
+    # Verified 2026-11-29 (town rules review round 2C); the county zoning layer names their districts.
+    Town("30", "Abington township", "Abington Township", "4209100156", "pa_montgomery_abington"),
+    Town("50", "Lower Salford township", "Lower Salford Township", "4209145096", "pa_montgomery_lower_salford"),
+    Town("47", "New Hanover township", "New Hanover Township", "4209153664", "pa_montgomery_new_hanover"),
+    Town("53", "Towamencin township", "Towamencin Township", "4209177152", "pa_montgomery_towamencin"),
+    Town("67", "Worcester township", "Worcester Township", "4209186496", "pa_montgomery_worcester"),
 )
 # Towns read on download but left out of the lots whole (coordinator, 2026-11-27). Lower Providence adopted a new
 # zoning ordinance and map on 2026-11-05 (R-1 to R-5 replaced by LDR, MDR, SLR, ...); its rule file reads the old one.
 LEFT_OUT_TOWNS: dict[str, str] = {
     "pa_montgomery_lower_providence": "new zoning ordinance and map adopted 2026-11-05; the rule file reads the old chapter",
 }
-# Lon/lat box around the towns (Douglass to Cheltenham, Lower Merion to Franconia).
-TOWNS_BBOX = (-75.70, 39.97, -75.08, 40.41)
+# Lon/lat box around the towns (Douglass to Abington, Lower Merion to Franconia). Abington (2026-11-29) reaches
+# -75.058, east of the old -75.08 edge.
+TOWNS_BBOX = (-75.70, 39.97, -75.05, 40.41)
 PIN_SQL = " or ".join(f"TAXPIN like '{t.muni}%'" for t in TOWNS)
 MUNI_SQL = ",".join(f"'{t.muni}   '" for t in TOWNS)  # MUNI_CODE is padded to five characters
 ZONING_SQL = ",".join(f"'{t.zoning_name}'" for t in TOWNS)

@@ -58,7 +58,7 @@ pipeline's own unit agreed with the pipeline on every lot.
 <base>philadelphia/...
 ```
 
-The place folder comes from the county in the GEOID (`42003` Pittsburgh, `42101` Philadelphia, see `PLACE_BY_COUNTY`). A county place (`42029` chester_county, `42027` centre_county, `42091` montgomery_county) holds several towns: a lot's town is its rule file (`towns.ts`).
+The place folder comes from the county in the GEOID (`42003` Pittsburgh, `42101` Philadelphia, see `PLACE_BY_COUNTY`). A county place (`42029` chester_county, `42027` centre_county, `42091` montgomery_county) holds several towns: a lot's town is its rule file (`towns.ts`). Allegheny County has two places: `pittsburgh` (the city) and `allegheny_county` (its suburban towns). `countySplits.ts` lists the tracts the allegheny_county build holds, and those both builds hold (a tract across the city line); `placesOfGeoid` sends a tract to its place, or to both, and `loadTractLots` then joins the two tract files. A lot id names only the county, so `lotTractOf` asks each place's `lot_tract` index in turn. Use `LOT_PLACE_IDS` and `placesOfCounty`, not `Object.values(PLACE_BY_COUNTY)`, for the list of places.
 The files are decoded in the browser with `DecompressionStream` when the body is still gzip, so a host that serves
 `.json.gz` as plain bytes works, and so does one that sets `Content-Encoding: gzip`.
 

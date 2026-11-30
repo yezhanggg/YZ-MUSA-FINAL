@@ -880,3 +880,15 @@ def test_no_detached_unit_keeps_clear_of_house(monkeypatch: pytest.MonkeyPatch) 
     assert spot_gap(old) < 1.0
     # Where a detached form is allowed the record's own figure is used, unchanged.
     assert bl.fit_separation({"separation_ft": 10.0, "citations": {}}) is None
+
+
+def test_a_status_as_the_lots_own_path_is_read_as_a_path() -> None:
+    """Pine (Nov 29, 2026): every form open to the lot is one the code conflicts on, so the resolver's own
+    approval_path is in_conflict. The record holds paths only: it reads as a use variance, with the reason."""
+    from pipeline import build_lots as bl
+    from pipeline import rules as rulesmod
+
+    key = next(iter(rulesmod.TOWN_KEYS))
+    out = bl.town_extras_to_reasons({key: None, "approval_path": "in_conflict", "reasons": []})
+    assert out["approval_path"] == "variance"
+    assert any("conflicts on" in r for r in out["reasons"])

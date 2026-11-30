@@ -27,7 +27,8 @@ def test_towns_by_tax_district() -> None:
     assert lanc.town_of("340").rule_file == "pa_lancaster_lancaster_township"
     assert lanc.town_of("461").rule_file == "pa_lancaster_mount_joy"
     assert lanc.town_of("450") is None  # Mount Joy borough has no rule file here
-    assert lanc.town_of("290") is None  # East Hempfield: drafted
+    assert lanc.town_of("290").rule_file == "pa_lancaster_east_hempfield"  # verified 2026-11-29
+    assert lanc.town_of("280") is None  # Fulton township has no rule file here
     assert lanc.town_of(None) is None
 
 

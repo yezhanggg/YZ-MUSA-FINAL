@@ -399,8 +399,8 @@
       "pop_rank": 10,
       "file": "pa_montgomery_abington",
       "batch": 3,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/9010529",
       "plain_fetch": null,
@@ -409,7 +409,7 @@
       "why": [
         "top 60 by 2020 population"
       ],
-      "status_note": "Open: detached ADU height (35 ft district against 17 ft for accessory structures) and district dwelling separation. The 2017 Zoning Ordinance is a PDF not read on 2026-11-26: https://ecode360.com/AB0569/laws/LF2031151.pdf"
+      "status_note": "Verified 2026-11-29 against the 2017 ordinance PDF and all 15 amending ordinances. For a later check: a detached ADU takes the district 35 ft height (A-1 sets none; A-22's 17 ft one-story cap is for storage or parking structures), and the district dwelling separation (R1 40, R2 30, R3 24, R4 20 ft) is kept as a secondary condition."
     },
     {
       "geoid": "4201708768",
@@ -951,8 +951,8 @@
       "pop_rank": 38,
       "file": "pa_cumberland_hampden",
       "batch": 6,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "municode",
       "code_url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO",
       "plain_fetch": false,
@@ -961,7 +961,7 @@
       "why": [
         "top 60 by 2020 population"
       ],
-      "status_note": "No ADU rule. Open: whether 1726 (uses not permitted anywhere, conditional use) reaches a second unit, since two-family is listed in R-T. Parts 9 to 16-A not read in full. Code host blocks automated reading (403) on 2026-11-26."
+      "status_note": "Verified 2026-11-29. No ADU rule. All district parts read on Municode (Sep 8, 2026). 1726 does not reach a second unit, since two-family (R-T, PRD) and apartments (A-O, A-O-L) are permitted elsewhere. Path: use variance."
     },
     {
       "geoid": "4204513208",
@@ -1792,7 +1792,7 @@
       "file": "pa_centre_ferguson",
       "batch": 12,
       "status": "verified",
-      "checked_on": "2026-11-26",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/30847049",
       "plain_fetch": false,
@@ -1801,7 +1801,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code Chapter 27 Part 11 definition and 27-1503 Accessory Dwelling)"
       ],
-      "status_note": "Verified 2026-11-26. For a later check: RA and RR \"Dwelling Unit(s)\" (image tables), code current to 03-04-2025, and TTD lot designation."
+      "status_note": "Verified 2026-11-29. Districts table added (District Quicks and 27-303.3), 27-207 read. For a later check: RA and RR 'Dwelling Unit(s)', and TTD lot designation."
     },
     {
       "geoid": "4204575648",
@@ -1840,7 +1840,7 @@
       "file": "pa_chester_kennett_square",
       "batch": 13,
       "status": "drafted",
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-11-29",
       "code_host": "municode",
       "code_url": "https://library.municode.com/pa/kennett_square/codes/code_of_ordinances?nodeId=PAI_CH23ZO",
       "plain_fetch": true,
@@ -1849,7 +1849,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 23-30 accessory apartment and accessory dwelling unit)"
       ],
-      "status_note": "Drafted, reviewed 2026-11-13 (review13) and fixed: C-2 is a confirmed ADU district with the R-3 figures (23-19(b)(10), (e)(3), Table 12), detached unit in the rear yard only, accessory apartment may be in a garage or carriage house. Open: a short-term rental zoning ordinance passed about 2026-08-17 (not read; reported cap of 20, future short-term rentals only in accessory units, owner occupied) likely amends Table 17 and possibly 23-30; the alley standards in 23-30(c)(2)(B)(vii) are announced but not listed; whether the ADU counts toward lot area per dwelling unit; C-1 and OI-1 listed in Table 17 but doubtful; conversions SE (district lists, Table 16) versus CU (23-29(c)(11)); a proposed 2026 R-3 stacked-dwelling amendment not seen; chapter 8 article VII not read. Online code is Municode through Ord. 985 (8-4-2025)."
+      "status_note": "Drafted, reviewed 2026-11-13 (review13) and fixed: C-2 is a confirmed ADU district with the R-3 figures (23-19(b)(10), (e)(3), Table 12), detached unit in the rear yard only, accessory apartment may be in a garage or carriage house. Open: a short-term rental zoning ordinance passed about 2026-08-17 (not read; reported cap of 20, future short-term rentals only in accessory units, owner occupied) likely amends Table 17 and possibly 23-30; the alley standards in 23-30(c)(2)(B)(vii) are announced but not listed; whether the ADU counts toward lot area per dwelling unit; C-1 and OI-1 listed in Table 17 but doubtful; conversions SE (district lists, Table 16) versus CU (23-29(c)(11)); a proposed 2026 R-3 stacked-dwelling amendment not seen; chapter 8 article VII not read. Online code is Municode through Ord. 985 (8-4-2025). Rechecked 2026-11-29: Municode still at Ord. No. 985. The short-term rental ordinance passed 2026-08-17 (news), but its text is still not online."
     },
     {
       "geoid": "4209102264",
@@ -1959,8 +1959,8 @@
       "pop_rank": 62,
       "file": "pa_lancaster_east_hempfield",
       "batch": 14,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/14043769",
       "plain_fetch": false,
@@ -1969,7 +1969,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 270-5.2A accessory dwelling units by right, family only)"
       ],
-      "status_note": "Second reading 2026-11-26 found no open code point, but Ord. 2026-02 (adopted 2026-11-04) is not yet read: https://ecode360.com/EA2319/laws/LF2894089.pdf. Density counting under 270-5.2A(1) is a point to ask."
+      "status_note": "Verified 2026-11-29. Ord. No. 2026-02 read (short-term rentals in A, RB, VC, CBC, cluster density and heights, B&B, parking), no ADU change. For a later check: density counting under 270-5.2A(1)."
     },
     {
       "geoid": "4209506096",
@@ -2007,8 +2007,8 @@
       "pop_rank": 66,
       "file": "pa_bucks_warrington",
       "batch": 14,
-      "status": "drafted",
-      "checked_on": "2026-11-14",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/32025905",
       "plain_fetch": false,
@@ -2017,7 +2017,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 370-305H(1) multigenerational apartment by special exception)"
       ],
-      "status_note": "Drafted 2026-11-14, review14 fixes applied: the public sewer rule is now a condition because 370-305H(1)(a)[8] mentions an adequate on-lot septic system; rows for RA, R2, R2-I, R3 and the MR lot area added. Open: whether 370-820 (secondary kitchens, 2026) reaches the apartment's kitchen; the septic conflict between [1] and [8]; Ord. No. 2026-O-05 (2026-09-08) not read (PDF only); EV not read; R2-I and R3 side and rear yards not read."
+      "status_note": "Verified 2026-11-29 (round 2C). Ord. No. 2026-O-05 is a map amendment only (3679 Pickertown Road, RA to a single-family district). Later check: 370-820 secondary kitchens read as not reaching the apartment, which is its own dwelling unit (370-202). The septic mention in 370-305H(1)(a)[8] read as permit language. Off-street parking 370-602 not opened."
     },
     {
       "geoid": "4209145080",
@@ -2175,8 +2175,8 @@
       "pop_rank": 77,
       "file": "pa_york_dover",
       "batch": 15,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "amlegal",
       "code_url": "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-24543",
       "plain_fetch": false,
@@ -2185,7 +2185,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 27-602 accessory apartment and 27-603 accessory family dwelling unit)"
       ],
-      "status_note": "Drafted 2026-11-14, review15 fixes applied: family unit limited to lineal relatives (27-603.6), residential conversion from 27-667, R-1 Growth Boundary condition, 27-502.1.D versus 27-602.2 note, adaptive reuse note. Open: the use table row 'Accessory Dwelling Units' read as the 27-603 family unit; whether density limits count the apartment; whether a lot is inside the Growth Boundary Area; 27-504 floor area and Part 7 parking not read; adaptive reuse districts not matched to columns. Code host blocks automated reading (403) on 2026-11-26."
+      "status_note": "Verified 2026-11-29. 27-401 read cell by cell. The 'Accessory Dwelling Units' row read as the 27-603 family unit. Adaptive reuse SE in CRV, V, C, BP. For a later check: whether density counts the apartment, and the Growth Boundary side of an R-1 lot."
     },
     {
       "geoid": "4202983080",
@@ -2511,8 +2511,8 @@
       "pop_rank": 98,
       "file": "pa_bucks_newtown",
       "batch": 18,
-      "status": "drafted",
-      "checked_on": "2026-11-14",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/37786375",
       "plain_fetch": false,
@@ -2521,7 +2521,7 @@
       "why": [
         "named as a town with an ADU ordinance (JMZO 803 H-3.4 residential accessory apartment)"
       ],
-      "status_note": "Open: four 2026 New Laws (Article VIII) not read; JMZO shared with Upper Makefield and Wrightstown, which districts are mapped in Newtown not checked; B-16 district lists conflict with B-16.8 (CM, VC-1, VC-2, QA-A, TC-2); CR-2 lot 30,000 vs 20,000 sq ft conflicting text; PC lists H-3 with no dwelling use; whether the between-buildings distance binds a detached apartment is not said."
+      "status_note": "Verified 2026-11-29 (round 2C). The three New Laws (2026-01 B-17, 2026-03 data center, 2022-03 signs) do not touch H-3.4. Newtown's mapped districts are CM, CC, EIR, LI, MS, O-LI, OR, PC, POS, PS-2, R-1, R-2, TC, TC-2, so the CR-2 conflict does not reach Newtown lots. Later check: B-16 conversion district lists against B-16.8. PC has no dwelling use and stays in doubt."
     },
     {
       "geoid": "4202979480",
@@ -2823,8 +2823,8 @@
       "pop_rank": 122,
       "file": "pa_montgomery_towamencin",
       "batch": 21,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/14342706",
       "plain_fetch": false,
@@ -2833,7 +2833,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 153-502H(1) accessory apartments for family members)"
       ],
-      "status_note": "Open: Ord. 25-08, Ord. 26-04 and the Table of Permitted Land Uses are PDFs not read on 2026-11-26 (ecode360 LF2804705, LF2804703, attachment 319104); the RBP overlay dispute."
+      "status_note": "Verified 2026-11-29 (use table, Ords. 25-08 and 26-04 read). For a later check: whether a lot in the RBP overlay keeps its base district's A-1 special exception (153-418 silent). RBP is not on the county layer."
     },
     {
       "geoid": "4202138288",
@@ -3063,8 +3063,8 @@
       "pop_rank": 148,
       "file": "pa_montgomery_lower_salford",
       "batch": 24,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/9509651",
       "plain_fetch": false,
@@ -3073,7 +3073,7 @@
       "why": [
         "added as batch 24 by population. Code Chapter 164 has no ADU text"
       ],
-      "status_note": "Open: R-4 lot figures (Attachment 3, ecode360 attachment 335547) and Ords. 2026-06 and 2026-07 (LF2776868, LF2776869) are PDFs not read on 2026-11-26."
+      "status_note": "Verified 2026-11-29. For a later check: whether R-2 and C carry R-1's conditional-use conversion to two-family (164-38A, 164-64A), and OLC house figures (R-3 per 164-62.9A against the 164-62.12 table)."
     },
     {
       "geoid": "4213353224",
@@ -3472,7 +3472,7 @@
       "file": "pa_montgomery_east_norriton",
       "batch": 30,
       "status": "drafted",
-      "checked_on": "2026-11-15",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/8114101",
       "plain_fetch": false,
@@ -3481,7 +3481,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 205-16B(4) relative quarters, family only)"
       ],
-      "status_note": "Open points: whether 205-46I allows a house in RP one more dwelling unit at or above the second story by right, with no family rule, against the family-only relative quarters of 205-16B(4) (the same reaches RR by special exception, 205-152C(2)). Whether relative quarters reach C-1, RR, GA, HR, HR-1 and IN, and duplexes or multiplexes in CR. CR lot dimensions are in a PDF attachment (205a), not checked. Ords. 599, 603 and 609 appear in neither New Laws nor the township list. Parking for the quarters may be 2 or 4 in all. 'Immediate family' is not defined. Historic chapter (Ch. 11) not read."
+      "status_note": "Open: whether 205-46I lets an RP house (and an RR house by special exception, 205-152C(2)) hold one more unit at or above the second story with no family rule, against the family-only relative quarters of 205-16B(4). Whether relative quarters reach C-1, RR, GA, HR, HR-1 and IN. Parking 2 or 4 spaces in all. 'Immediate family' is not defined. Ords. 599, 603 and 609 are on neither eCode360 nor the township lists. The layer's AR-C and EC2 are not named in the file."
     },
     {
       "geoid": "4200372400",
@@ -3663,8 +3663,8 @@
       "pop_rank": 196,
       "file": "pa_montgomery_new_hanover",
       "batch": 32,
-      "status": "drafted",
-      "checked_on": "2026-11-15",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/31479517",
       "plain_fetch": false,
@@ -3673,7 +3673,7 @@
       "why": [
         "added as batch 32 by population. Code Chapter 27 has no ADU text for a house lot (27-305.2H residential conversion by special exception)"
       ],
-      "status_note": "Open points: (1) TN and CB-2 are named districts (27-104, Ord. 21-12) with no use text, as Part 12 is reserved and Part 16 was repealed, and the PDF zoning map was not checked. (2) R-2 building coverage is 10% in 27-403.2 but 15% in the 27-305.2A(2) table. The lower figure is stored. (3) Which lot area the VMU residential conversion needs is not said. 20,000 sq ft is read from the detached dwelling figure of 27-1704. (4) The Table of Use Regulations (a PDF) was not checked."
+      "status_note": "Verified 2026-11-29. For a later check: the lot area for the VMU residential conversion (20,000 sq ft read from 27-1704), and R-2 building coverage 10% (27-403.2) against 15% (27-305.2A(2))."
     },
     {
       "geoid": "4204767344",
@@ -3783,8 +3783,8 @@
       "pop_rank": 203,
       "file": "pa_chester_upper_uwchlan",
       "batch": 34,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/8342086",
       "plain_fetch": false,
@@ -3793,7 +3793,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 200-62B(1) quarters for guests and for servants or tenants employed on the premises)"
       ],
-      "status_note": "Rewritten 2026-11-26 for Ord. No. 2026-04 (ADU by right in R-1 to R-3); needs an independent second reading. Open: R-4 through 200-27C; enactment date."
+      "status_note": "Verified 2026-11-29 (round 2C). Ord. No. 2026-04 enacted and effective 2026-11-16 (signature page read). R-4 is read as not eligible: 200-62B(6)(2) names R-2 and R-3, which take R-1 accessory uses the same way as R-4 (200-17C, 21C, 27C), and leaves R-4 out. Online code still predates Ord. 2026-04."
     },
     {
       "geoid": "4202164544",
@@ -3856,7 +3856,7 @@
       "file": "pa_montgomery_lower_gwynedd",
       "batch": 35,
       "status": "drafted",
-      "checked_on": "2026-11-16",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/13469743",
       "plain_fetch": false,
@@ -3865,7 +3865,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 1250.04(a)(27)B family definition, two housekeeping units for a relative 60 or older or handicapped)"
       ],
-      "status_note": "Open: E-1 and E-2 permit the A uses 'as regulated therein', but their own chapters set other yards, cover and height for every lot (1269.04 to 1269.06, 1269A.04 to 1269A.07). The file keeps the stricter figure of each. Which chapter governs is not settled. A-2 and CD-1 rows confirmed against their chapters. Also open: whether the family rule reaches a separate building, whether the second unit counts as a dwelling unit for parking, and whether caretaker's quarters may use part of the house (1298.03(b)(5)B). MF-1, MF-3s, D-1 to D-4, F, F-1, PO, PO-2, overlays and Ch 1294 not read."
+      "status_note": "Open: E-1 and E-2 permit A uses 'as regulated therein' while their own chapters set other yards, cover and height (figures_in_dispute keeps the stricter). Whether the family rule reaches a separate building, parking for the second unit, and caretaker's quarters in part of the house (1298.03(b)(5)B). Not read: Lower Pike Overlay (Ch 1271), Ch 1294 and the other overlays. No MF-1 row (A figures apply)."
     },
     {
       "geoid": "4204586968",
@@ -4023,8 +4023,8 @@
       "pop_rank": 232,
       "file": "pa_delaware_lansdowne",
       "batch": 37,
-      "status": "drafted",
-      "checked_on": "2026-11-16",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/8416464",
       "plain_fetch": null,
@@ -4033,7 +4033,7 @@
       "why": [
         "added as batch 37 by population. Code Chapter 330 has no ADU text (330-27G and 330-22N(2) bar residential conversions)"
       ],
-      "status_note": "Open: the PDF appendices A1, A3 and A4 (Districts), A6 (General Regulations) and the district sheets were not read. Article VI points to them ('For complete details, see Appendix A6'), and 330-93 governs conflicts with the text. Also open: whether the GB special exception for uses not provided for elsewhere (330-17C(1)(c)[4]) can reach a second unit while 330-27G bars residential conversions and 330-23B a second principal building. Chapter 203 (historic districts) was not read."
+      "status_note": "Verified 2026-11-29 (round 2C). All PDF attachments read: sign tables and appendices A1, A3, A4, A6 hold no use rule. The GB special exception for unlisted uses cannot reach a conversion (330-27G) or a second principal building (330-23B). Later check: a unit in an existing accessory building in GB."
     },
     {
       "geoid": "4209545104",
@@ -4143,8 +4143,8 @@
       "pop_rank": 254,
       "file": "pa_montgomery_worcester",
       "batch": 29,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/11721946",
       "plain_fetch": null,
@@ -4153,7 +4153,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 150-110.3C accessory dwelling units in Option 3 country properties (AGR conservation subdivisions))"
       ],
-      "status_note": "Option 3 is now a condition of the status itself (150-110.2A(1)(c)): every status line says by right only on an Option 3 lot. Open: LPD, C, SC, LI, IR, MHD, R-50 and the overlays were not read. For a later check, kept in the file: 150-110.3C(1) allows outbuildings, but 150-177A(10) bars dwelling units in accessory structures (forms in conflict, 150-217A(2) interpretation). The 150-110.4C(2)(a) ten-acre tract route cites the reserved 150-110.20C. Parking for the ADU (150-16A(1) per dwelling, 150-153A per family) is open. Also whether R-AG-200 (150-19B(1)) reaches the AGR route, and the 150-183 900 sq ft minimum."
+      "status_note": "Option 3 is a condition of the status (150-110.2A(1)(c)). Verified 2026-11-29: every district's use list read. For a later check: 150-110.3C(1) allows outbuildings but 150-177A(10) bars dwelling units in accessory structures. The 150-110.4C(2)(a) route cites the reserved 150-110.20C. ADU parking, whether R-AG-200 reaches the AGR route, and the 150-183 900 sq ft minimum."
     },
     {
       "geoid": "4200332832",
@@ -4455,8 +4455,8 @@
       "pop_rank": 294,
       "file": "pa_bucks_perkasie",
       "batch": 43,
-      "status": "drafted",
-      "checked_on": "2026-11-16",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/10782252",
       "plain_fetch": null,
@@ -4465,7 +4465,7 @@
       "why": [
         "added as batch 43 by population. Code Chapter 186 has no ADU text (186-18B(6) residential conversion of a house or accessory building by special exception)"
       ],
-      "status_note": "Batch 43 fix. Open points the code text does not settle. Whether a residential conversion (special exception, 186-18B(6)) needs the district's lot area per dwelling unit for each unit (186-21 and 186-24 against 186-20J(3)(b)). Which two-family lot table governs, 186-20 or the bedroom table of 186-18B(2)(c). Whether an addition to a house begun before March 16, 2015 on floodplain land is barred by 186-57A or only when it is a substantial improvement (94-33, 94-37). The R-3 single-family table reads an accessory height of 1.5 ft (shown as 15 ft under 186-41). 186-18E to G, 186-85, the rest of 186-20L and M and the Table of Uses by District (PDF) not read."
+      "status_note": "Verified 2026-11-29 (round 2C). Later check, on the residential conversion alternatives only: per-unit lot area for a conversion (186-21, 186-24); floodplain work on older houses (94-33, 94-37). The R-3 '1.5 feet' accessory height is a typo; 186-41 sets 15 ft."
     },
     {
       "geoid": "4200722264",
@@ -5080,7 +5080,7 @@
       "file": "pa_chester_east_vincent",
       "batch": 35,
       "status": "drafted",
-      "checked_on": "2026-11-18",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/37017570",
       "plain_fetch": null,
@@ -5089,7 +5089,7 @@
       "why": [
         "added as batch 52 by population. Code Chapter 27 has no ADU text beyond a farm caretaker unit (27-1609.1A(5)), 27-1608 residential conversion by special exception in RC, LR, MR, HR"
       ],
-      "status_note": "Not addressed. Open points: the online code is current only through 2-1-2023, while the township began a full zoning rewrite in 2022 and a September 2025 IMU amendment went to county review. Neither text was seen, so which zoning text is in force is the first question for the township. Also not settled: the Chapter 8 floodplain bar on all structures with no variance against 8-502.1 and 8-801.1E, and its cross-reference to an 8-501E and F that do not exist, whether the HR and NC two-family listing covers altering the existing house, the house size a conversion needs (1,200 or 1,600 sq ft under 27-1714), and the farm caretaker unit (27-1609.1A(5)), which has no form, size or path of its own. The zoning map was not read."
+      "status_note": "Not addressed. Open points: the online code is current only through 2-1-2023, while the township began a full zoning rewrite in 2022 and a September 2025 IMU amendment went to county review. Neither text was seen, so which zoning text is in force is the first question for the township. Also not settled: the Chapter 8 floodplain bar on all structures with no variance against 8-502.1 and 8-801.1E, and its cross-reference to an 8-501E and F that do not exist, whether the HR and NC two-family listing covers altering the existing house, the house size a conversion needs (1,200 or 1,600 sq ft under 27-1714), and the farm caretaker unit (27-1609.1A(5)), which has no form, size or path of its own. The zoning map was not read. 2026-11-29: the 2025 IMU data center amendment was shelved. A county July 2026 review lists an East Vincent zoning update (natural features). Whether that update or the Nov 2025 amendment was adopted was not found. Online code still through 2-1-2023."
     },
     {
       "geoid": "4202982576",
@@ -5176,7 +5176,7 @@
       "file": "pa_dauphin_south_hanover",
       "batch": 53,
       "status": "drafted",
-      "checked_on": "2026-11-26",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/34457097",
       "plain_fetch": null,
@@ -5185,7 +5185,7 @@
       "why": [
         "named as a town with an ADU ordinance (Code 27-1502.15 accessory apartment by conditional use, family only (R-A, ESC, R-S, R-U, R-C))"
       ],
-      "status_note": "Online code stops at 10-10-2023 and no list of later zoning ordinances was found (2026-11-26); final vote on Ord. 1-2026 (data center overlay) not found. Parking, density, cluster lot, minimum size, FP conditional use and guesthouse points remain."
+      "status_note": "Online code stops at 10-10-2023 ('no known new laws', rechecked 2026-11-29). No later zoning ordinance found and the data center ordinance's status is unknown. Not read: Articles XIVA, XIVB, XVII, XIX, XX and Ord. No. 7-2018 (short-term rentals). Parking, density, cluster lot, minimum size, FP conditional use and guesthouse points remain."
     },
     {
       "geoid": "4207939792",
@@ -5441,8 +5441,8 @@
       "pop_rank": 153,
       "file": "pa_centre_patton",
       "batch": 57,
-      "status": "drafted",
-      "checked_on": "2026-11-26",
+      "status": "verified",
+      "checked_on": "2026-11-29",
       "code_host": "ecode360",
       "code_url": "https://ecode360.com/42483863",
       "plain_fetch": false,
@@ -5451,7 +5451,7 @@
       "why": [
         "added as batch 57 by population. Code Chapter 425 has no ADU text (Ord. No. 2026-658 rental rules, not read, speak of accessory dwelling units)"
       ],
-      "status_note": "Drafted 2026-11-26. Zoning Chapter 425 (Zoneomics copy, through Ord. No. 2025-648) has no general ADU text, so not addressed with a use variance. Open points: (1) Ord. No. 2026-658, adopted 10-28-2026 ('Adding Residential Rental Housing Regulations'), per the minutes permits one accessory dwelling unit per owner-occupied dwelling unit with the owner in the main unit. Its text is only in the 9-23-2026 and 10-28-2026 agenda packets (over 10 MB, not fetchable), so whether it amends Chapter 425 is not known. (2) A-1 Table 425-31B(1) lists '1 additional single-family dwelling, or 1 additional dwelling unit within or attached to principal structure'. The copy flattens the table, so whether it is by right (accessory) or conditional, and whether it needs a farm or 10 acre estate lot, is not settled. eCode360 not readable (403)."
+      "status_note": "Verified 2026-11-29. ADU by right (accessory use, 425-66, Ord. No. 2026-658 of 10-28-2026, not yet codified) in R-1, R-2, R-3, R-MHP, R-M, A-1. Owner-occupied, no variance (425-66I). For a later check: codification, and ADU parking (Chapter 350 not read)."
     }
   ]
 }

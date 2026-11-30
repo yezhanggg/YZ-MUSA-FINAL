@@ -1,11 +1,11 @@
 // The places with lot records, for the assistant's wording. Read from the lot loader's registry (lib/lot/load.ts
-// PLACE_BY_COUNTY, the same list the map and app/src/tool/test/placeData.ts use), so a new city needs no text change here.
+// LOT_PLACE_IDS, from PLACE_BY_COUNTY and COUNTY_SPLITS, the same list the map and app/src/tool/test/placeData.ts use), so a new city needs no text change here.
 // A county place holds several towns (lib/lot/towns.ts): its name is followed by its towns.
-import { PLACE_BY_COUNTY } from '../lib/lot/load.js';
+import { LOT_PLACE_IDS } from '../lib/lot/load.js';
 import { lotTownByGeoid, townShortName, townsOfPlace } from '../lib/lot/towns.js';
 
 /** Place keys with lot records, in registry order ("pittsburgh", "philadelphia", "allentown", "chester_county", ...). */
-export const LOT_PLACES: readonly string[] = [...new Set(Object.values(PLACE_BY_COUNTY))];
+export const LOT_PLACES: readonly string[] = LOT_PLACE_IDS;
 
 /** "allentown" -> "Allentown", "chester_county" -> "Chester County". */
 export const lotPlaceTitle = (place: string) => place.replace(/(^|[\s_-])([a-z])/g, (_, a: string, b: string) => `${a === '_' ? ' ' : a}${b.toUpperCase()}`);

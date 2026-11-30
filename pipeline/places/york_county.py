@@ -11,10 +11,11 @@ and the county zoning layer names its districts.
     python -m pipeline.places.york_county check      # join test on 1,000 random lots
 
 Towns: York city, York township, Springettsbury, Penn, Hanover borough, Newberry, East Manchester, Lower
-Windsor, West Manchester, Spring Garden and Carroll. West Manchester, Spring Garden and Carroll have no ADU
+Windsor, West Manchester, Spring Garden, Carroll and Dover township (accessory apartment by right in R-1,
+R-3, R-4, CV, A and V, verified 2026-11-29). West Manchester, Spring Garden and Carroll have no ADU
 text: their lots read a use variance today (Spring Garden a special exception, its unlisted use path) and
 by right under HB 2186. Left out (LEFT_OUT): West Manheim (ECHO housing by conditional use in every
-district, a path the lot record cannot hold, so no lot would stay) and Dover township (drafted).
+district, a path the lot record cannot hold, so no lot would stay).
 
 Sources (York County Planning Commission GIS, arcweb1.ycpc.org OPEN_DATA, the Census, FEMA, OSM, Microsoft):
 
@@ -109,7 +110,8 @@ class Town:
 
 
 # Verified rule files with an ADU path (checked 2026-11-27 against towns_index.json; West Manchester, Spring
-# Garden and Carroll, whose codes do not address ADUs, joined 2026-11-29).
+# Garden and Carroll, whose codes do not address ADUs, joined 2026-11-29, and Dover township, verified
+# 2026-11-29, the same day).
 TOWNS: tuple[Town, ...] = (
     Town(
         "york",
@@ -170,12 +172,12 @@ TOWNS: tuple[Town, ...] = (
         "pa_york_spring_garden",
     ),
     Town("carroll", ("20",), "20", "CARROLL TWP", "Carroll township", "4213311432", "pa_york_carroll"),
+    Town("dover", ("24",), "24", "DOVER TWP", "Dover township", "4213319704", "pa_york_dover"),
 )
 # York County rule files left out, and why.
 LEFT_OUT: dict[str, str] = {
     "pa_york_west_manheim": "verified, ECHO housing by conditional use in every district (no conditional use path "
     "in the lot record, so no lot would stay)",
-    "pa_york_dover": "drafted, not verified",
 }
 # Towns whose parcels are read but whose lots are left out whole (coordinator, 2026-11-27). Penn replaced its zoning
 # chapter (Ord. 880, 2025-11-17); the county layer still draws the old map, so even the district names both share

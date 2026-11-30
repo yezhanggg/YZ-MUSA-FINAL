@@ -23,9 +23,14 @@
       "https://ecode360.com/print/LA1627?guid=15033816",
       "https://ecode360.com/15033816",
       "https://ecode360.com/15032625",
-      "https://ecode360.com/print/LA1627?guid=15033026"
+      "https://ecode360.com/print/LA1627?guid=15033026",
+      "https://ecode360.com/attachment/339073/LA1627-330h%20Appendix%20A4.pdf",
+      "https://ecode360.com/attachment/339073/LA1627-330i%20Appendix%20A6.pdf",
+      "https://ecode360.com/attachment/339073/LA1627-330f%20Appendix%20A1.pdf",
+      "https://ecode360.com/attachment/339073/LA1627-330g%20Appendix%20A3.pdf",
+      "https://ecode360.com/print/LA1627?guid=15032821"
     ],
-    "verified_on": "2026-11-16",
+    "verified_on": "2026-11-29",
     "county": "Delaware",
     "municipality_type": "borough",
     "geoid": "4204541440",
@@ -58,7 +63,7 @@
       "In NR or TN a new building or addition may be up to 100% larger than others on the block by special exception (330-22J)",
       "Each parking space needs its own access, with no tandem spaces (330-48C). 330-48 has no row for a two-family dwelling"
     ],
-    "notes": "Zoning office: Borough of Lansdowne, Zoning Officer. Read in a browser on eCode360, one page at a time, on 2026-11-16, mostly in print view. Read: 330-4 in full, 330-9, 330-15 in full (with the NR, TN and NB use lists), 330-19 (floodway rules), 330-22 J to O, 330-23, 330-24A, B, 330-25C, 330-26A to D, 330-27, 330-48A, B, 330-81 and the New Laws page. Not read: 330-1 to 330-3, 330-5 to 330-8, 330-10 to 330-14, 330-16 (Downtown District, so the CBD and BAM use lists), 330-17 (GB), 330-18 (TOD), 330-20, 330-20.1, 330-21, the rest of 330-22, 330-26E onward, 330-28 to 330-31.1, Article VII, the rest of Article VIII, Articles IX and X (330-73 nonconforming lots included), 330-79, 330-80, 330-82 to 330-93, Chapters 187 and 203, and the PDF attachments. The code search was run for accessory dwelling, in-law, accessory apartment, family member, living quarters, ECHO, guest house, tenant house, caretaker, conversion, second dwelling, carriage house, granny, servant, quarters, watchman, housekeeping unit, cottage and two-family. Its zoning hits were the duplex, dwelling unit, family and conversion definitions and 330-27G. Read later: 330-4 'Variance', 330-16, 330-17 (GB, read on 2026-11-16 in print view), 330-18B, C, 330-22J, 330-23A, 330-24, 330-48C, 330-73A, 330-80 and Chapter 187 (187-25, 187-27, 187-29). Still not read: the PDF appendices and district sheets, 330-93 in full and Chapter 203."
+    "notes": "Zoning office: Borough of Lansdowne, Zoning Officer. Read in a browser on eCode360, one page at a time, on 2026-11-16, mostly in print view. Read: 330-4 in full, 330-9, 330-15 in full (with the NR, TN and NB use lists), 330-19 (floodway rules), 330-22 J to O, 330-23, 330-24A, B, 330-25C, 330-26A to D, 330-27, 330-48A, B, 330-81 and the New Laws page. Not read: 330-1 to 330-3, 330-5 to 330-8, 330-10 to 330-14, 330-16 (Downtown District, so the CBD and BAM use lists), 330-17 (GB), 330-18 (TOD), 330-20, 330-20.1, 330-21, the rest of 330-22, 330-26E onward, 330-28 to 330-31.1, Article VII, the rest of Article VIII, Articles IX and X (330-73 nonconforming lots included), 330-79, 330-80, 330-82 to 330-93, Chapters 187 and 203, and the PDF attachments. The code search was run for accessory dwelling, in-law, accessory apartment, family member, living quarters, ECHO, guest house, tenant house, caretaker, conversion, second dwelling, carriage house, granny, servant, quarters, watchman, housekeeping unit, cottage and two-family. Its zoning hits were the duplex, dwelling unit, family and conversion definitions and 330-27G. Read later: 330-4 'Variance', 330-16, 330-17 (GB, read on 2026-11-16 in print view), 330-18B, C, 330-22J, 330-23A, 330-24, 330-48C, 330-73A, 330-80 and Chapter 187 (187-25, 187-27, 187-29). Still not read: the PDF appendices and district sheets, 330-93 in full and Chapter 203. Second reading 2026-11-29 (round 2C): all ten PDF attachments opened. Attachments 1 to 5 are sign tables (All Zoning Districts, NR, TN, Downtown, GB). Appendix A1 (purpose, interpretation), A3 (permits and site plans), A4 (A400 district list: NR, TN, NB, CBD, BAM, GB, TOD overlay, FP and SS overlays; A401 map) and A6 (A607 performance standards) hold no use rule and no ADU text. 330-16 (CBD, BAM) read and both added. 330-23B and 330-27G read again: the GB special exception for uses not provided for cannot reach a conversion of a house (prohibited, 330-27G) or a second principal building (330-23B). The Delaware County zoning layer (map last revised 05/2008) has BAM, CBD, GB, NB, NR and TN, all now named."
   },
   "adu": {
     "term": {
@@ -138,9 +143,9 @@
       "value": "special_exception",
       "section": "330-17C(1)(c)[4]",
       "url": "https://ecode360.com/print/LA1627?guid=15033026",
-      "verified_on": "2026-11-16",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "GB lists as a special exception 'Any other legally permitted use not expressly provided for in any other zoning district'. No district lists an ADU. Residential conversions are still barred in every district (330-27G), and so is a second principal building on a lot (330-23B). Those bars still reach a unit in or attached to the house and a unit in a second building. A two-family detached dwelling is provided for in TN (330-15D(2)). If a second unit is read as a two-family dwelling, it is not a use 'not expressly provided for in any other zoning district', and this path does not reach it"
+      "note": "GB lists as a special exception 'Any other legally permitted use not expressly provided for in any other zoning district'. No district lists an ADU. Residential conversions are still barred in every district (330-27G), and so is a second principal building on a lot (330-23B). Those bars still reach a unit in or attached to the house and a unit in a second building. A two-family detached dwelling is provided for in TN (330-15D(2)). If a second unit is read as a two-family dwelling, it is not a use 'not expressly provided for in any other zoning district', and this path does not reach it. Read 2026-11-29: it cannot reach a conversion of a house into more units, which 330-27G prohibits, nor a second principal building (330-23B). A unit in an existing accessory building is the case left. Ask the Zoning Officer."
     },
     "unlisted_use_districts": {
       "value": [
@@ -365,6 +370,26 @@
         "verified_on": "2026-11-16",
         "confidence": "verified",
         "note": "'Height: 35 feet maximum.'"
+      }
+    },
+    "CBD": {
+      "min_lot_sqft": {
+        "value": 6000,
+        "section": "330-16D(1)(f)[1]",
+        "url": "https://ecode360.com/print/LA1627?guid=15032821",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'Single-family detached dwellings: 6,000 square feet minimum per dwelling unit.' In CBD a single-family detached or semidetached dwelling is by right only 'when proposed as a replacement for a previously existing dwelling of similar type' (330-16D(1)(b)[12]). Apartments only above the first floor (330-16D(1)(b)[13]). No ADU use."
+      }
+    },
+    "BAM": {
+      "min_lot_sqft": {
+        "value": 6000,
+        "section": "330-16D(2)(b)[1], 330-16D(1)(f)[1]",
+        "url": "https://ecode360.com/print/LA1627?guid=15032821",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "BAM permits by right 'All uses permitted by right in the Central Business District (CBD)' (330-16D(2)(b)[1]), so a house only as a replacement. No BAM lot area of its own was found, so the CBD figure is shown. No ADU use."
       }
     }
   }

@@ -82,9 +82,9 @@ class Town:
 
 
 # Towns with a verified rule file whose districts the county zoning layer names. First five checked
-# 2026-11-13, the next nine 2026-11-26, the last seven 2026-11-29 (rules.resolve on each layer district,
-# several lot sizes and house types). Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield,
-# West Brandywine and West Bradford have no ADU path a lot record holds today outside a few districts:
+# 2026-11-13, the next nine 2026-11-26, seven more 2026-11-29 (rules.resolve on each layer district,
+# several lot sizes and house types), and Upper Uwchlan the same day once its file was verified (round
+# 2C). Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield, West Brandywine and West Bradford have no ADU path a lot record holds today outside a few districts:
 # the resolver gives a use variance with the reason, and HB 2186 gives by right, as Montgomery's
 # Springfield and Conshohocken. Their conditional use lots are left out (conditional_use_keys): East
 # Fallowfield MU, West Bradford R-1 and R-1C single family (the in-law unit, 450-11B(3)(e) and
@@ -92,7 +92,11 @@ class Town:
 # property, 200-15B(3)), read at the lot's own area.
 # Left out (verified file): New Garden (the layer still has the old R-1 to R-4 map, 2016; the file has the
 # new RL, RM, RF, VC, VG and MUL districts).
-# Drafted files (Kennett Square, Upper Uwchlan, East Vincent) wait for their check.
+# Upper Uwchlan (verified 2026-11-29): quarters for guests, servants or tenants employed on the premises
+# (200-62B(1)), not rented; the layer's R1 to R4 match the file's R-1 to R-4, and R-4 reads not eligible
+# (200-62B(6)(2) names R-2 and R-3 only). Its C1, C3, LI and PI lots keep the layer code and the file's
+# fallback, as in the other towns. Map LAST_UPDATED 2023-04-17.
+# Drafted files (Kennett Square, East Vincent) wait for their check.
 TOWNS: tuple[Town, ...] = (
     Town(1, "West Chester borough", "pa_chester_west_chester"),
     Town(2, "Malvern borough", "pa_chester_malvern"),
@@ -115,6 +119,7 @@ TOWNS: tuple[Town, ...] = (
     Town(43, "Tredyffrin township", "pa_chester_tredyffrin"),
     Town(47, "East Fallowfield township", "pa_chester_east_fallowfield"),
     Town(50, "West Bradford township", "pa_chester_west_bradford"),
+    Town(32, "Upper Uwchlan township", "pa_chester_upper_uwchlan"),
 )
 MUNIS = tuple(t.muni for t in TOWNS)
 MUNI_SQL = ",".join(str(m) for m in MUNIS)

@@ -15,10 +15,11 @@ def test_towns_from_the_muni_code() -> None:
     assert cumb.town_of(13).key == "lower_allen"
     assert cumb.town_of(48).key == "lower_allen"  # Lower Allen's Shiremanstown tax district
     assert cumb.town_of("1").key == "camp_hill"
-    assert cumb.town_of(3) is None  # Carlisle: left out
-    assert cumb.town_of(10) is None  # Hampden: drafted
+    assert cumb.town_of(3).key == "carlisle"  # Carlisle ward 2: no ADU path today, joins
+    assert cumb.town_of(10).key == "hampden"  # Hampden: no ADU path today, joins
     assert cumb.town_of(None) is None
-    assert set(cumb.MUNI_SQL.split(",")) == {"42", "13", "48", "1"}
+    carlisle = {"2", "3", "4", "5", "6", "49", "50", "51"}
+    assert set(cumb.MUNI_SQL.split(",")) == {"42", "13", "48", "1", "10"} | carlisle
 
 
 def test_units_and_stories() -> None:
@@ -70,8 +71,10 @@ def test_towns_name_their_rule_files_and_place_lists_them() -> None:
     for t in cumb.TOWNS:
         assert chester.district_names(t.rule_file), t.rule_file
         assert t.rule_file in place.rule_files
-    assert "pa_cumberland_carlisle" not in place.rule_files
-    assert "pa_cumberland_carlisle" in cumb.LEFT_OUT
+    assert "pa_cumberland_carlisle" in place.rule_files  # no ADU path today: joins, reads no
+    assert "pa_cumberland_carlisle" not in cumb.LEFT_OUT
+    assert "pa_cumberland_hampden" in place.rule_files and not cumb.LEFT_OUT
+    assert cumb.town_of(2).key == cumb.town_of(51).key == "carlisle"
 
 
 def test_districts_without_a_rule_row_are_left_out() -> None:

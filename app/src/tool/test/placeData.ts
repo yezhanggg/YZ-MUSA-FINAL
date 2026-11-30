@@ -1,7 +1,7 @@
 // Per-place files next to the lot records: manifest.json (build date, data version) and stats.json (city-wide
 // shares per scenario). Fetched once per place and kept. Missing files resolve to null.
 import { useEffect, useState } from 'react';
-import { PLACE_BY_COUNTY, placeDataUrl } from '../../lib/lot/load';
+import { LOT_PLACE_IDS, placeDataUrl } from '../../lib/lot/load';
 
 export interface PlaceManifest {
   place: string;
@@ -39,7 +39,7 @@ function getJson<T>(url: string): Promise<T | null> {
 }
 
 /** Every lot place in the loader's registry, Philadelphia first as before. */
-export const PLACES: readonly string[] = ['philadelphia', ...[...new Set(Object.values(PLACE_BY_COUNTY))].filter((p) => p !== 'philadelphia')];
+export const PLACES: readonly string[] = ['philadelphia', ...LOT_PLACE_IDS.filter((p) => p !== 'philadelphia')];
 /** "chester_county" -> "Chester County", for every place in PLACES (same words as agent/lotPlaces.ts lotPlaceTitle). */
 export const PLACE_TITLE: Record<string, string> = Object.fromEntries(
   PLACES.map((p) => [p, p.replace(/(^|[\s_-])([a-z])/g, (_, a: string, c: string) => `${a === '_' ? ' ' : a}${c.toUpperCase()}`)]),

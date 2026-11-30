@@ -24,15 +24,16 @@ def test_towns_from_the_assessment_district() -> None:
     assert york.town_of("20").key == "carroll"
     assert york.town_of("52") is None  # West Manheim: conditional use only
     assert york.town_of("10").key == "york"  # ward 10 (also York city's code in the zoning layer)
-    assert york.town_of("24") is None  # Dover township: drafted
+    assert york.town_of("24").key == "dover"  # Dover township, verified 2026-11-29
+    assert york.town_of("59") is None  # Dover borough has no rule file here
     assert york.town_of(None) is None
 
 
 def test_parcel_filter_names_every_district() -> None:
     where = york.LAYERS[1].where
-    for d in ("'01'", "'15'", "'54'", "'67'", "'35'", "'51'", "'48'", "'20'"):
+    for d in ("'01'", "'15'", "'54'", "'67'", "'35'", "'51'", "'48'", "'20'", "'24'"):
         assert d in where
-    assert "'52'" not in where and "'24'" not in where  # West Manheim, Dover
+    assert "'52'" not in where and "'59'" not in where  # West Manheim, Dover borough
 
 
 def test_units_from_class_and_land_use_code() -> None:
@@ -82,7 +83,7 @@ def test_towns_name_their_rule_files_and_place_lists_them() -> None:
         assert chester.district_names(t.rule_file), t.rule_file
         assert t.rule_file in place.rule_files
     assert not set(york.LEFT_OUT) & {t.rule_file for t in york.TOWNS}
-    assert set(york.LEFT_OUT) == {"pa_york_west_manheim", "pa_york_dover"}
+    assert set(york.LEFT_OUT) == {"pa_york_west_manheim"}
 
 
 def test_penn_keeps_only_districts_its_file_names() -> None:

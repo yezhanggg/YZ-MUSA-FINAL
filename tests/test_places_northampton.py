@@ -35,8 +35,9 @@ def test_towns_and_left_out_files_are_verified() -> None:
     assert len({t.muni for t in nc.TOWNS}) == len(nc.TOWNS)
 
 
-def test_left_out_towns_have_no_path_the_record_holds() -> None:
-    """Forks resolves to a conditional use, Hanover to not allowed, in every district they name."""
+def test_forks_and_hanover_paths() -> None:
+    """Forks (left out) resolves to a conditional use, Hanover (joined, no path today) to not allowed, in every
+    district they name."""
     from pipeline import rules as rulesmod
 
     for rf, want in (("pa_northampton_forks", "conditional_use"), ("pa_northampton_hanover", "not_allowed")):
@@ -57,7 +58,7 @@ def test_town_of_muni() -> None:
     assert nc.town_of("04").name == "Bethlehem city"
     assert nc.town_of("10").rule_file == "pa_northampton_easton"
     assert nc.town_of("11") is None  # Forks: left out
-    assert nc.town_of("14") is None  # Hanover: left out
+    assert nc.town_of("14").rule_file == "pa_northampton_hanover"  # no path today, joins
 
 
 def test_street_kinds() -> None:

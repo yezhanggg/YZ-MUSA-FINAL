@@ -5,7 +5,7 @@
     "kind": "place",
     "status": "in_force",
     "status_detail": "eCode360 UP2148, Township of Upper Uwchlan, Chester County. Chapter 200 Zoning was adopted 6-7-1989 by Ord. No. 89-06 and amended many times, most recently by Ord. No. 2026-03 (8-17-2026), which is folded into the definitions and the parking section. 200-62 was last amended by Ord. No. 2025-05 (10-20-2025). The former conversion of dwellings section (200-63) was repealed by Ord. No. 2024-01 (7-15-2024). New Laws: none. Each district article sets its uses and figures in text. The chapter page lists no attachments Ord. No. 2026-04 (New Laws, listed as 'Upper Uwchlan Ord 2026-04 111626', enacted in 2026 and effective on enactment; the signature page gives the day as the 16th) adds an accessory dwelling unit: a definition in 200-7, 'Accessory dwelling unit' in the R-1 accessory uses (200-13E(4)) and standards in a new 200-62B(6). Read in full on 2026-11-26. Not yet in the online code.",
-    "effective_date": null,
+    "effective_date": "2026-11-16",
     "source_urls": [
       "https://ecode360.com/UP2148",
       "https://ecode360.com/8342086",
@@ -26,7 +26,7 @@
       "https://ecode360.com/UP2148/laws/LF2914417.pdf",
       "https://ecode360.com/UP2148/laws"
     ],
-    "verified_on": "2026-11-26",
+    "verified_on": "2026-11-29",
     "county": "Chester",
     "municipality_type": "township",
     "geoid": "4202979352",
@@ -41,15 +41,15 @@
       "One parking space more than the house needs, and a common driveway (200-62B(6)(5), (6)). Septic or sewer, water and electric approvals (200-62B(6)(7)). Stormwater under Chapter 152 (200-62B(6)(8))",
       "An ADU in an accessory structure stays on the same lot as the house. Architectural plan with the building permit, and a use and occupancy permit before occupancy (200-62B(6)(9) to (11))",
       "In a historic structure on a tract in the Historic Resources Inventory the ADU is exempt from the impervious and floor area caps if the conversion adds no more than 1,000 sq ft of impervious cover (200-62B(6)(3)(a))",
-      "R-4 permits any accessory use permitted in R-1 (200-27C), so it may reach the ADU, but 200-62B(6)(2) names only R-1, R-2 and R-3. Ask the zoning officer",
+      "R-4 takes any accessory use permitted in R-1 (200-27C), but 200-62B(6)(2) names only R-1, R-2 and R-3, although R-2 and R-3 take the R-1 accessory uses the same way. R-4 is read as not eligible. Ask the zoning officer",
       "The older accessory use 'quarters for guests and for servants or tenants, employed on the premises', not for rent, stays in 200-62B(1), with the lot area multiplied by the housekeeping units when the quarters are detached",
       "A two-family detached dwelling (duplex, one unit over the other) is by right in R-3 and R-4, at 20,000 sq ft per unit in R-3 and 15,000 sq ft per unit in R-4, with centralized sewer and public water (200-22A(2), 200-28A(2)). 'Without public or centralized sewer and public water, the density shall be one unit per one gross acre' (200-23A)",
       "On a lot under two acres, lot area does not count land in the Flood Hazard District, rights-of-way and easements, or slopes over 25% (200-7 'Lot area')",
       "A building may be constructed on a nonconforming lot of record. Yards that cannot be met need a special exception, and contiguous nonconforming lots in common ownership count as one lot (200-104A)",
       "200-72.1 allows adaptive reuse of 'Any identified historic structure located on a tract listed in the Historic Resources Inventory'. In any district a structure may be reused as an additional principal use otherwise permitted by the base district, on the same lot as another permitted principal use, by conditional use after Historical Commission review (200-72.1B(2)). Multifamily reuse is a conditional use in R-1 to R-4, with units of at least 600 sq ft (400 sq ft by conditional use) (200-72.1B(1)(b)). Lot area and yards may be reduced by up to 50% (200-72.1C(1))"
     ],
-    "notes": "Zoning office: Upper Uwchlan Township, Zoning Officer. Read in a browser on eCode360, one page at a time, on 2026-11-16, mostly in print view. Read: 200-7 (definitions from the start through 'Municipal use'), Articles IV to VIII (R-1, R-2, R-3, R-4, C-1), 200-62, 200-63, 200-73, 200-104, 200-126, the quoted parts of 200-72.1 and the New Laws page. Not read: Articles X to XII (C-3, LI, PI), the definitions after 'Municipal use', 200-64 to 200-72.4 (including 200-71 planned residential development and 200-72.1 adaptive reuse for historic preservation), the rest of Article XV, Articles XVI to XVIII (including the Steep Slope Conservation District), Article XIX, the rest of Article XX, Article XXI and Chapter 82 (floodplain). The code search was run for accessory dwelling, in-law, accessory apartment, family member, living quarters, ECHO, guest house, tenant house, caretaker, conversion, second dwelling, carriage house, granny, accessory suite and relative. Building coverage counts accessory buildings and lot coverage is impervious cover (200-7). A lot holds one principal building except for multifamily and multiuse commercial and industrial developments (200-7 'Lot'). Second review, 2026-11-26: Ord. No. 2026-04 (ADUs) found under New Laws and read in full; the file was rewritten for it (status, term, districts, size, height, yards, owner, parking). The guest quarters of 200-62B(1) stay as an alternative. Left for a later check: R-4 (listed through 200-27C, not named in 200-62B(6)(2)); the parking table row 'Accessory apartments for family members' (200-73G(2)) next to the new 1 space rule; and the parts not read before (Articles X to XII, 200-64 to 200-72.4, Articles XVI to XXI, Chapter 82), which the ADU section does not cite.",
-    "code_caution": "Ord. No. 2026-04 (ADUs) is not yet in the online code and was read from the New Laws PDF. The enactment date reads as 11-16-2026 from the New Laws label; the month on the signature page is handwritten and not legible in the text layer."
+    "notes": "Zoning office: Upper Uwchlan Township, Zoning Officer. Read in a browser on eCode360, one page at a time, on 2026-11-16, mostly in print view. Read: 200-7 (definitions from the start through 'Municipal use'), Articles IV to VIII (R-1, R-2, R-3, R-4, C-1), 200-62, 200-63, 200-73, 200-104, 200-126, the quoted parts of 200-72.1 and the New Laws page. Not read: Articles X to XII (C-3, LI, PI), the definitions after 'Municipal use', 200-64 to 200-72.4 (including 200-71 planned residential development and 200-72.1 adaptive reuse for historic preservation), the rest of Article XV, Articles XVI to XVIII (including the Steep Slope Conservation District), Article XIX, the rest of Article XX, Article XXI and Chapter 82 (floodplain). The code search was run for accessory dwelling, in-law, accessory apartment, family member, living quarters, ECHO, guest house, tenant house, caretaker, conversion, second dwelling, carriage house, granny, accessory suite and relative. Building coverage counts accessory buildings and lot coverage is impervious cover (200-7). A lot holds one principal building except for multifamily and multiuse commercial and industrial developments (200-7 'Lot'). Second review, 2026-11-26: Ord. No. 2026-04 (ADUs) found under New Laws and read in full; the file was rewritten for it (status, term, districts, size, height, yards, owner, parking). The guest quarters of 200-62B(1) stay as an alternative. Left for a later check: R-4 (listed through 200-27C, not named in 200-62B(6)(2)); the parking table row 'Accessory apartments for family members' (200-73G(2)) next to the new 1 space rule; and the parts not read before (Articles X to XII, 200-64 to 200-72.4, Articles XVI to XXI, Chapter 82), which the ADU section does not cite. Third reading 2026-11-29 (independent): Ord. No. 2026-04 PDF read in full, its signature page read as an image (16 November 2026). Online code print view: 200-14, 200-17C, 200-21C, 200-27, 200-73G. R-2 (200-17C), R-3 (200-21C) and R-4 (200-27C) all take 'Any accessory use permitted in the R-1 District'. 200-62B(6)(2) still names R-2 and R-3 but leaves R-4 out, so R-4 is read as not eligible. The parking table row 'Accessory apartments for family members: 1.0 space for each accessory apartment use' (200-73G(2)) agrees with the 1 space of 200-62B(6)(5). The Chester County zoning layer (MUNI 32, 2023) has R1 to R4, C1, C3, LI and PI.",
+    "code_caution": "Ord. No. 2026-04 (ADUs) is not yet in the online code (eCode360 through 08-17-2026) and was read from the New Laws PDF. The signature page reads 'ENACTED AND ORDAINED this 16th day of November, 2026', effective on enactment (Section 6)."
   },
   "adu": {
     "term": {
@@ -81,11 +81,11 @@
     },
     "status_outside": {
       "value": "not_addressed",
-      "section": "200-62B(6)(2), 200-27C, 200-33",
+      "section": "200-62B(6)(2), 200-17C, 200-21C, 200-27C, 200-33",
       "url": "https://ecode360.com/UP2148/laws/LF2914417.pdf",
-      "verified_on": "2026-11-26",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "The ADU section names R-1, R-2 and R-3 only. R-4 permits 'any accessory use permitted in R-1' (200-27C), which now includes the ADU, so R-4 is listed but in doubt; ask the zoning officer. C-1 and the nonresidential districts list no ADU."
+      "note": "The ADU section names R-1, R-2 and R-3 only (200-62B(6)(2)). R-4 takes any R-1 accessory use (200-27C), but so do R-2 (200-17C) and R-3 (200-21C), and the ordinance still named those two and left R-4 out. The specific eligibility list governs, so R-4 is read as not eligible: a use variance. Ask the zoning officer. C-1 and the nonresidential districts list no ADU."
     }
   },
   "approval": {
@@ -259,16 +259,6 @@
       "verified_on": "2026-11-26",
       "confidence": "verified",
       "note": "Accessory to a single-family detached dwelling. 'No ADU shall be permitted when accessory to a multifamily dwelling or attached dwelling.'"
-    },
-    "districts_in_doubt": {
-      "value": [
-        "R-4"
-      ],
-      "section": "200-27C, 200-62B(6)(2)",
-      "url": "https://ecode360.com/print/UP2148?guid=8342420",
-      "verified_on": "2026-11-26",
-      "confidence": "secondary",
-      "note": "R-4 permits any accessory use permitted in R-1, and R-1 now lists the ADU (200-13E(4)), but 200-62B(6)(2) names only R-1, R-2 and R-3."
     }
   },
   "form": {

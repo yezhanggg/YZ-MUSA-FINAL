@@ -98,8 +98,8 @@ class Town:
         return self.parcel_districts or (self.district,)
 
 
-# Towns with a verified rule file whose districts the county zoning layer names (checked 2026-11-26).
-# Left out: East Hempfield (rule file drafted). East Donegal joins, but its elder cottage is a conditional
+# Towns with a verified rule file whose districts the county zoning layer names (checked 2026-11-26; East
+# Hempfield, verified 2026-11-29, joined that day). East Donegal joins, but its elder cottage is a conditional
 # use in every district that lists it (A, R-2, R-3, R-4): those lots are left out (CONDITIONAL_USE).
 TOWNS: tuple[Town, ...] = (
     Town("330", "Lancaster city", "pa_lancaster_lancaster", "4207141216", tuple(str(d) for d in range(331, 340))),
@@ -114,6 +114,7 @@ TOWNS: tuple[Town, ...] = (
     Town("460", "Mount Joy township", "pa_lancaster_mount_joy", "4207151664", ("460", "461")),
     Town("150", "East Donegal township", "pa_lancaster_east_donegal", "4207121032"),
     Town("210", "West Earl township", "pa_lancaster_west_earl", "4207182824"),
+    Town("290", "East Hempfield township", "pa_lancaster_east_hempfield", "4207121232"),
 )
 DISTRICTS = tuple(t.district for t in TOWNS)
 TAX_DISTRICTS = tuple(d for t in TOWNS for d in t.tax_districts)
@@ -126,7 +127,8 @@ CONDITIONAL_USE: dict[str, tuple[str, ...]] = {"pa_lancaster_east_donegal": ("A"
 # Towns left out whole (coordinator, 2026-11-27): East Donegal's other districts read special exception only on a
 # reading its rule file marks secondary, so its 923 remaining lots are left out too until that reading is settled.
 LEFT_OUT_TOWNS: tuple[str, ...] = ("pa_lancaster_east_donegal",)
-# Loose lon/lat box around the twelve towns (from the municipal boundaries' extent, with a margin).
+# Loose lon/lat box around the towns (from the municipal boundaries' extent, with a margin). East Hempfield
+# (-76.445, 40.036, -76.335, 40.129) is inside it.
 TOWNS_BBOX = (-76.66, 39.94, -76.12, 40.26)
 
 
@@ -139,7 +141,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_COUNTY,
         "MUNICIPALITY,ABBREVIATION,DISTRICT",
         where=f"DISTRICT in ({DISTRICT_SQL})",
-        note="County municipal boundaries, the twelve towns only",
+        note="County municipal boundaries, the thirteen towns only",
     ),
     Layer(
         "parcels",
@@ -147,7 +149,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_COUNTY,
         "PIN,ACCOUNT,DISTRICT,LANDUSECD,ADDRESS,HOUSE_NO,STREET_DIR,STREET_NAME,STREET_SFX,DEED_ACRES,MASTERCARD",
         where=f"DISTRICT in ({TAX_SQL})",
-        note="Parcels of the twelve towns. Only id, account, tax district, land use code, address and deed "
+        note="Parcels of the thirteen towns. Only id, account, tax district, land use code, address and deed "
         "acres are requested. Owner, mailing, sale and assessment fields stay on the server",
         page=2000,
     ),

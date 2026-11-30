@@ -2,8 +2,9 @@
 
 One place (`cumberland_county`, county FIPS 42041) holds the lots of several towns. Each lot carries the
 rule file of its town in `rule_file`, and pipeline/build_lots.py resolves the rules per lot with it. A town
-joins when its rule file is verified, the code gives the ADU a path and the county zoning layer names its
-districts.
+joins when its rule file is verified and the county zoning layer names its districts. A town whose code gives
+no ADU path today (no ADU text, a use variance only) joins too: its lots read no today and by right under
+HB 2186.
 
     python -m pipeline.places.cumberland_county download   # fetch each layer once
     python -m pipeline.places.cumberland_county build      # lots, buildings, streets
@@ -12,19 +13,22 @@ districts.
 Towns: Upper Allen township (pa_cumberland_upper_allen, accessory apartment by special exception in A,
 R-1, R-2, C-1 and INS, by right in R-3), Lower Allen township (pa_cumberland_lower_allen, accessory
 dwelling by right in R-1, R-2 and MUN) and Camp Hill borough (pa_cumberland_camp_hill, accessory dwelling
-unit for care of a relative, family only, in LDR, MDR, MDRO and MDRO1). Left out (LEFT_OUT): Carlisle
-borough (pa_cumberland_carlisle, verified: the code has no ADU text, `not_addressed`, a use variance
-only), as Montgomery County leaves out its towns without an ADU path, and Hampden township (rule file
-drafted). Lots in districts a town's rule file has no `districts` row for (Upper Allen C-2, PO, IND, PRD,
-VIL; Lower Allen R3, C1 to C4, I1 to I3; Camp Hill CG, CN, CS, DT, LIN, P) are left out: no setbacks to
-test them on.
+unit for care of a relative, family only, in LDR, MDR, MDRO and MDRO1), Carlisle borough
+(pa_cumberland_carlisle) and Hampden township (pa_cumberland_hampden). Carlisle and Hampden have no ADU
+text (`not_addressed`, a use variance only), so their lots read no today; the county layers write R1 to R5
+and RS, RC, RT, FSC, AO, AOL where the files have R-1 to R-5 and R-S, R-C, R-T, F-S-C, A-O, A-O-L. LEFT_OUT
+is empty. Lots in districts a town's rule file has no `districts` row for (Upper Allen C-2, PO, IND, PRD,
+VIL; Lower Allen R3, C1 to C4, I1 to I3; Camp Hill CG, CN, CS, DT, LIN, P; Carlisle C1 to C5, I1, I2, IC,
+INS, OS; Hampden PRD, whose figures come from each approved plan, CG, CL, CPL, IG, OP) are left out: no
+setbacks to test them on.
 
 Sources (Cumberland County GIS, ArcGIS Enterprise server gis.ccpa.net, the Census, FEMA, Microsoft):
 
 - Parcels with the assessor's attributes (`Property_Assessment/Parcels_Basemap` layer 42, Tax Parcels):
   PIN, municipality code, site address and ZIP, land use code (LUC), dwelling type, stories, year built
   and living area (SQFT). The layer also carries owner, deed, value, sale and tax fields; they are never
-  requested. Lower Allen township is two tax districts (13, and 48 by Shiremanstown).
+  requested. Lower Allen township is two tax districts (13, and 48 by Shiremanstown), Carlisle eight (wards
+  1 to 5 are 2 to 6, the ward annexes 49 to 51).
 - Zoning (`Planning/Zoning_Basemap`, one layer per municipality, compiled by the county; ZoneCode). The
   county notes its zoning maps "may not be the officially adopted zoning map for the municipality".
 - Municipal boundaries (`Property_Assessment/Municipal_Boundaries`).
@@ -45,7 +49,7 @@ information service", for informational purposes, with no warranty and no liabil
 resale of this information is prohibited". The county sells the countywide data set (DVD, Property
 Mapping department); this module reads the public map services only.
 
-CRS: NAD83 / Pennsylvania South (ftUS), EPSG:2272. The towns lie at 40.15 to 40.26 N, inside the South
+CRS: NAD83 / Pennsylvania South (ftUS), EPSG:2272. The towns lie at 40.15 to 40.31 N, inside the South
 zone's band, and the county serves its layers in this CRS.
 """
 
@@ -113,7 +117,8 @@ class Town:
     rule_file: str
 
 
-# Verified rule files with an ADU path (checked 2026-11-27 against towns_index.json).
+# Verified rule files (checked 2026-11-29 against towns_index.json). Carlisle and Hampden have no ADU path
+# today.
 TOWNS: tuple[Town, ...] = (
     Town(
         "upper_allen",
@@ -134,14 +139,22 @@ TOWNS: tuple[Town, ...] = (
         "pa_cumberland_lower_allen",
     ),
     Town("camp_hill", (1,), "Camp Hill Borough", 0, "Camp Hill borough", "4204111000", "pa_cumberland_camp_hill"),
+    Town(
+        "carlisle",
+        (2, 3, 4, 5, 6, 49, 50, 51),
+        "Carlisle Borough",
+        1,
+        "Carlisle borough",
+        "4204111272",
+        "pa_cumberland_carlisle",
+    ),
+    Town("hampden", (10,), "Hampden Township", 5, "Hampden township", "4204132296", "pa_cumberland_hampden"),
 )
-LEFT_OUT: dict[str, str] = {
-    "pa_cumberland_carlisle": "verified, but the code has no ADU text (not_addressed, a use variance only): no ADU path",
-    "pa_cumberland_hampden": "rule file drafted, not verified",
-}
+LEFT_OUT: dict[str, str] = {}
 MUNI_SQL = ",".join(str(c) for t in TOWNS for c in t.muni_codes)
-# Loose lon/lat box around the three towns (footprints, roads and flood).
-TOWNS_BBOX = (-77.03, 40.14, -76.86, 40.27)
+# Loose lon/lat box around the five towns (footprints, roads and flood). Carlisle reaches -77.25, Hampden
+# 40.31 N.
+TOWNS_BBOX = (-77.26, 40.14, -76.86, 40.32)
 
 
 @dataclass(frozen=True)
@@ -165,7 +178,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_COUNTY,
         "MUNI",
         where=f"MUNI in ({','.join(repr(t.boundary) for t in TOWNS)})",
-        note="County municipal boundaries, the three towns only",
+        note="County municipal boundaries, the five towns only",
     ),
     Layer(
         "parcels",
@@ -173,7 +186,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_COUNTY,
         PARCEL_FIELDS,
         where=f"MUNI_CODE in ({MUNI_SQL})",
-        note="County tax parcels with the assessor's attributes, the three towns' tax districts. Only PIN, "
+        note="County tax parcels with the assessor's attributes, the five towns' tax districts. Only PIN, "
         "municipality, site address and ZIP, property type, land use code, dwelling type, stories, year built, "
         "living area (SQFT) and acres are requested. Owner, deed, value, sale and tax fields stay on the server",
     ),
@@ -246,7 +259,7 @@ def fetch_layer(layer: Layer, out: Path) -> int:
 
 
 def fetch_msft(out: Path, boundary: Path) -> int:
-    """Microsoft outlines inside the three towns, from the zoom 9 tiles over the towns box."""
+    """Microsoft outlines inside the five towns, from the zoom 9 tiles over the towns box."""
     urls = pgh.msft_tile_urls(TOWNS_BBOX)
     rows: list[dict[str, Any]] = []
     for url in urls:
@@ -300,7 +313,7 @@ def download(only: list[str] | None = None) -> None:
                     LIC_MSFT,
                     n,
                     out,
-                    "Zoom 9 quadkey tiles clipped to the three towns. The county publishes no building outlines",
+                    "Zoom 9 quadkey tiles clipped to the five towns. The county publishes no building outlines",
                 ),
             )
     record_source("imagery", IMAGERY)
@@ -367,7 +380,7 @@ def stories_from(text: Any) -> float | None:
 
 
 def load_parcels() -> gpd.GeoDataFrame:
-    """Parcels of the three towns, one row per PIN. A PIN drawn in pieces is merged."""
+    """Parcels of the five towns, one row per PIN. A PIN drawn in pieces is merged."""
     p = read_layer("parcels")
     p["PIN"] = p["PIN"].astype("string").str.strip()
     p = p[p["PIN"].notna() & (p["PIN"] != "")].copy()
@@ -551,7 +564,7 @@ def drop_unmapped(lots: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 def drop_conditional_use(lots: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """Lots whose path is a conditional use are left out (no such path in the lot record). None expected:
-    the three towns' paths are by right, special exception or family only."""
+    the towns' paths are by right, special exception, family only or a use variance."""
     cu = chester.conditional_use_mask(lots)
     if cu.any():
         counts = lots[cu].groupby(["municipality", "zoning"]).size().to_dict()

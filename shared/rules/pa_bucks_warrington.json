@@ -4,7 +4,7 @@
     "instrument": "Warrington Township Zoning Ordinance, Chapter 370 Zoning (Ord. No. 2021-O-04, 8-24-2021), as published on eCode360",
     "kind": "place",
     "status": "in_force",
-    "status_detail": "eCode360 header on 2026-11-14: 'Includes legislation through 08-11-2026.' Table 300 carries amendments to Ord. No. 2026-O-01 (3-10-2026), which also added 370-820 on secondary kitchens. New Laws list Ord. No. 2026-O-05 'Zoning Amendment' (2026-09-08), not yet folded in. Only a PDF, not read. A local meeting summary (July 14, 2026) says a Pickertown Road rezoning was tabled to the September 8 meeting, so it may be that map change. Not confirmed. Rechecked 2026-11-26: eCode360 New Laws still list the 2026-09-08 Zoning Amendment (Ord. No. 2026-O-05) as not codified; it is a PDF only and no other copy or summary was found.",
+    "status_detail": "eCode360 header on 2026-11-14: 'Includes legislation through 08-11-2026.' Table 300 carries amendments to Ord. No. 2026-O-01 (3-10-2026), which also added 370-820 on secondary kitchens. New Laws list Ord. No. 2026-O-05 'Zoning Amendment' (2026-09-08), not yet folded in. Only a PDF, not read. A local meeting summary (July 14, 2026) says a Pickertown Road rezoning was tabled to the September 8 meeting, so it may be that map change. Not confirmed. Rechecked 2026-11-26: eCode360 New Laws still list the 2026-09-08 Zoning Amendment (Ord. No. 2026-O-05) as not codified; it is a PDF only and no other copy or summary was found. Read 2026-11-29 (second reading): Ord. No. 2026-O-05 is a map amendment only, rezoning tax parcel 50-004-022 (3679 Pickertown Road, about 8.23 acres) from RA to a residential single-family district. No text change.",
     "effective_date": null,
     "source_urls": [
       "https://ecode360.com/32025905",
@@ -19,9 +19,11 @@
       "https://ecode360.com/print/WA0807?guid=41365903",
       "https://ecode360.com/print/WA0807?guid=41365949",
       "https://ecode360.com/WA0807/laws",
-      "https://cpo.soar.com/articles/8538986/Warrington/Bucks-County/Pennsylvania/Votes-at-a-glance-Warrington-board-actions-July-14-2026"
+      "https://cpo.soar.com/articles/8538986/Warrington/Bucks-County/Pennsylvania/Votes-at-a-glance-Warrington-board-actions-July-14-2026",
+      "https://ecode360.com/WA0807/laws/LF2804181.pdf",
+      "https://ecode360.com/print/WA0807?guid=41366121"
     ],
-    "verified_on": "2026-11-14",
+    "verified_on": "2026-11-29",
     "county": "Bucks",
     "municipality_type": "township",
     "geoid": "4201781048",
@@ -32,15 +34,15 @@
     "checks": [
       "The code's ADU is the 'multigenerational apartment' (Use H1): a special exception (Zoning Hearing Board) in RA, R1, R2, R2-I, R3, MR and EV. Not allowed in any other district (Table 300, 370-304A)",
       "Only for people related to the owner by birth, marriage or law (adoption, fostering, guardianship). No rent or fee. The owner certifies who lives there by affidavit each year (370-305H(1))",
-      "The house must be owner-occupied and served by public water and public sewer (370-305H(1)(a)[1]). Item [8] also mentions an adequate on-lot septic system, so a septic lot is an open question",
+      "The house must be owner-occupied and served by public water and public sewer (370-305H(1)(a)[1]). Item [8] also mentions an on-lot septic system for the Health Department permit. Ask the zoning officer about a septic lot",
       "Inside the main house only, with internal access and the same entrance and exits as the house. The house keeps one front entrance (370-305H(1)(a)[4], [5])",
       "At most 25% of the house or 800 sq ft, whichever is less. One per lot (370-305H(1)(a)[2], [6])",
       "The lot must meet the district's minimum lot area for a single-family detached house (370-305H(1)(a)[7])",
       "One parking space beyond what the house needs. A Bucks County Department of Health permit first (370-305H(1)(a)[8], [9])",
-      "Open point: since 3-10-2026 a 'secondary kitchen' may not sit in a separate suite with its own living and bathroom space, nor open directly to the outside (370-820). Whether this reaches the kitchen of an approved multigenerational apartment is not settled. If it does, the apartment could not have a kitchen. Ask the zoning officer",
+      "Since 3-10-2026 a 'secondary kitchen' may not sit in a separate suite with its own living and bathroom space (370-820). The apartment is its own dwelling unit with a full kitchen (370-202), so this is read as not reaching it. Ask the zoning officer",
       "A two-family detached dwelling (duplex) is a separate use, by right only in MR and EV (Table 300)"
     ],
-    "notes": "Zoning office: Warrington Township (warringtontownship.org). Read on eCode360 in a browser, one page at a time. Table 300 read from screenshots of the print view. District dimensional rules read for RA, R1, R2, R2-I and R3 (side and rear yards for R2-I and R3 not read), and the MR single-family lot area. EV was not opened. Off-street parking (370-602) not opened."
+    "notes": "Zoning office: Warrington Township (warringtontownship.org). Read on eCode360 in a browser. Second reading 2026-11-29 of the whole Chapter 370 print view: Table 300 (H1 row S in RA, R1, R2, R2-I, R3, MR, EV), 370-202 definitions, 370-305H(1), 370-401, 370-407 to 370-415, 370-418 (EV), 370-820, and the Ord. No. 2026-O-05 PDF. Off-street parking (370-602) not opened. The code has no RA-2 or R-1C district (370-401). The Bucks County zoning layer still draws both."
   },
   "adu": {
     "term": {
@@ -208,7 +210,7 @@
           "disputed_by": {
             "section": "370-305H(1)(a)[8]",
             "url": "https://ecode360.com/print/WA0807?guid=41359671",
-            "note": "the Health Department permit 'shall indicate that the property with a multigenerational apartment can be adequately served by public sewer and water or by an adequate on-lot septic system', so the drafters contemplated a septic lot"
+            "note": "Reviewed 2026-11-29: [8] describes what the Health Department permit must show and names an on-lot septic system in general terms. [1] is the requirement the applicant carries, so the public sewer bar stands. Ask the zoning officer for a septic lot."
           }
         },
         {
@@ -252,7 +254,7 @@
         },
         {
           "kind": "other",
-          "condition": "Open point: 370-820 bars a 'secondary kitchen' in a separate suite with living and bathroom space or with direct outside access. Whether it reaches the apartment's kitchen is not settled.",
+          "condition": "370-820 (3-10-2026) bars a 'secondary kitchen' in a separate suite with living and bathroom space. The apartment is its own dwelling unit, which by definition has full cooking facilities (370-202 DWELLING UNIT), so 370-820 is read as not reaching it. Confirm with the zoning officer.",
           "effect": "condition",
           "applies_to": null,
           "districts": null,
@@ -377,9 +379,9 @@
       "value": null,
       "section": "370-305H(1)(a)[1], [8]",
       "url": "https://ecode360.com/print/WA0807?guid=41359671",
-      "verified_on": "2026-11-14",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "Public water and sewer required. No rule on a separate connection."
+      "note": "Public water and sewer required by 370-305H(1)(a)[1], which the applicant must prove. Item [8] is the Health Department permit and does not lift [1]. No rule on a separate connection."
     }
   },
   "districts": {
@@ -493,6 +495,13 @@
         "url": "https://ecode360.com/print/WA0807?guid=41365852",
         "verified_on": "2026-11-14",
         "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 35,
+        "section": "370-413E(1)(e)[3]",
+        "url": "https://ecode360.com/print/WA0807?guid=41365852",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
       }
     },
     "R3": {
@@ -506,7 +515,7 @@
       },
       "setback_front_ft": {
         "value": 35,
-        "section": "370-414E(1)(f)",
+        "section": "370-414E(1)(f)[1]",
         "url": "https://ecode360.com/print/WA0807?guid=41365903",
         "verified_on": "2026-11-14",
         "confidence": "verified",
@@ -517,6 +526,21 @@
         "section": "370-414E(1)(e)",
         "url": "https://ecode360.com/print/WA0807?guid=41365903",
         "verified_on": "2026-11-14",
+        "confidence": "verified"
+      },
+      "setback_side_ft": {
+        "value": 10,
+        "section": "370-414E(1)(f)[2]",
+        "url": "https://ecode360.com/print/WA0807?guid=41365903",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "10 ft either side, 25 ft total."
+      },
+      "setback_rear_ft": {
+        "value": 40,
+        "section": "370-414E(1)(f)[3]",
+        "url": "https://ecode360.com/print/WA0807?guid=41365903",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       }
     },
@@ -584,6 +608,39 @@
         "verified_on": "2026-11-14",
         "confidence": "secondary",
         "note": "'Use B1, Single-family detached dwelling (without public utilities): three acres.' Stored for the case with neither service."
+      }
+    },
+    "EV": {
+      "min_lot_sqft": {
+        "value": 6000,
+        "section": "370-418E(2)(a)[1]",
+        "url": "https://ecode360.com/print/WA0807?guid=41366121",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Minimum net lot area for Use B1 and B15. EV also has tract rules (370-418E(1)) and a density of six units per acre."
+      },
+      "setback_side_ft": {
+        "value": 15,
+        "section": "370-418E(2)(e)[2]",
+        "url": "https://ecode360.com/print/WA0807?guid=41366121",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 25,
+        "section": "370-418E(2)(e)[3][a]",
+        "url": "https://ecode360.com/print/WA0807?guid=41366121",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Use B1. 30 ft for other uses."
+      },
+      "principal_max_height_ft": {
+        "value": 35,
+        "section": "370-418E(2)(d)[1]",
+        "url": "https://ecode360.com/print/WA0807?guid=41366121",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Use B1. 40 ft district default."
       }
     }
   }

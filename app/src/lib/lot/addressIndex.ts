@@ -6,7 +6,7 @@
 //
 // A lookup reads the index file of each place (5 to 40 KB) and one shard per matching street (under 35 KB).
 // The normalisation is the same as pipeline/address_index.py (shared cases: tests/fixtures/address_norm_cases.json).
-import { PLACE_BY_COUNTY, fetchLotFile, type LoadOptions } from './load.js';
+import { LOT_PLACE_IDS, fetchLotFile, type LoadOptions } from './load.js';
 import { countyOfPlace, nameKeys, NICKNAMES, POST_OFFICES } from './placeNames.js';
 import { LOT_TOWNS, townShortName, townsOfPlace } from './towns.js';
 
@@ -96,7 +96,7 @@ export function parseAddress(text: string): ParsedAddress {
 // ------------------------------------------------------------------ place hints
 /** Address-only post office names: Haverford is a Delaware County lot town and a post office of Lower Merion too. */
 const ADDRESS_ONLY: Readonly<Record<string, readonly string[]>> = { haverford: ['delaware_county', 'montgomery_county'] };
-const PLACES = [...new Set(Object.values(PLACE_BY_COUNTY))];
+const PLACES = LOT_PLACE_IDS;
 
 /**
  * Names a user may add to an address, longest first, with the lot places each can mean: the lot towns' names (from

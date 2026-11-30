@@ -14,7 +14,7 @@ def test_towns_from_the_pid_tax_district() -> None:
     assert dauphin.town_of("15-010-001").key == "harrisburg"
     assert dauphin.town_of("35-056-031").key == "lower_paxton"
     assert dauphin.town_of("63-012-001").key == "swatara"
-    assert dauphin.town_of("62-001-001") is None  # Susquehanna: left out
+    assert dauphin.town_of("62-001-001").key == "susquehanna"
     assert dauphin.town_of("25-024-129") is None
     assert dauphin.town_of(None) is None
 
@@ -24,7 +24,7 @@ def test_pid_filter_names_every_prefix() -> None:
     assert "PID LIKE '15-%'" in dauphin.PID_SQL
     assert "PID LIKE '35-%'" in dauphin.PID_SQL
     assert "PID LIKE '63-%'" in dauphin.PID_SQL
-    assert "'62-%'" not in dauphin.PID_SQL
+    assert "PID LIKE '62-%'" in dauphin.PID_SQL
 
 
 def test_units_and_stories_from_land_use_codes() -> None:
@@ -76,11 +76,19 @@ def test_towns_name_their_rule_files_and_place_lists_them() -> None:
 def test_unmapped_district_codes_are_left_out() -> None:
     lots = pd.DataFrame(
         {
-            "town": ["lower_paxton", "lower_paxton", "lower_paxton", "swatara", "harrisburg"],
-            "zoning_layer_code": ["OSD", "TND", "R-1", "OSD", None],
+            "town": [
+                "lower_paxton",
+                "lower_paxton",
+                "lower_paxton",
+                "swatara",
+                "harrisburg",
+                "susquehanna",
+                "susquehanna",
+            ],
+            "zoning_layer_code": ["OSD", "TND", "R-1", "OSD", None, "TND-1", "R-2"],
         }
     )
-    assert dauphin.unmapped(lots).tolist() == [True, True, False, False, False]
+    assert dauphin.unmapped(lots).tolist() == [True, True, False, False, False, True, False]
 
 
 def test_row_chains_come_from_the_whole_outlines() -> None:

@@ -80,6 +80,8 @@ def test_town_of_municipality_number() -> None:
     assert dc.town_of(16).rule_file == "pa_delaware_upper_darby"  # type: ignore[union-attr]
     assert dc.town_of("49").rule_file == "pa_delaware_chester"  # type: ignore[union-attr]
     assert dc.town_of(25) is None  # Marple: no rule file
+    assert dc.town_of(23).rule_file == "pa_delaware_lansdowne"  # type: ignore[union-attr]  # verified 2026-11-29
+    assert "pa_delaware_lansdowne" not in dc.LEFT_OUT and "pa_delaware_newtown" in dc.LEFT_OUT
     assert dc.town_of(None) is None
 
 

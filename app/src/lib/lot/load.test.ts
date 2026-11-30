@@ -282,7 +282,9 @@ describe('lot by id through the lot_tract index', () => {
     expect((await lotByIdAnywhere(lot.lot.id, opts))?.lot.id).toBe(lot.lot.id);
     expect(loadedLots(cache).map((l) => l.lot.id)).toContain(lot.lot.id);
     expect(await lotByIdAnywhere('42003-NOT-A-LOT', opts)).toBeNull();
-    expect(calls.filter((c) => c.endsWith('lot_tract.json'))).toHaveLength(1);
+    // 42003 has two places (pittsburgh, allegheny_county): one index each, each asked once.
+    expect(calls.filter((c) => c.endsWith('pittsburgh/lot_tract.json'))).toHaveLength(1);
+    expect(calls.filter((c) => c.endsWith('allegheny_county/lot_tract.json'))).toHaveLength(1);
     expect(await lotByIdAnywhere('42999-1', opts)).toBeNull();
   });
 

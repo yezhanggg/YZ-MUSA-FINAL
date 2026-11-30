@@ -1,7 +1,7 @@
 // The names people use for the lot towns, shared by the map's "move the map to ..." (tool/placeMatch.ts) and the
 // address search's place hints (addressIndex.ts). Town names come from towns.ts, so a new lot town needs no edit here:
 // its Census name with and without "township", "borough" or "city". Only nicknames and post office names are by hand.
-import { PLACE_BY_COUNTY } from './load.js';
+import { countyFipsOfPlace, placesOfCounty } from './load.js';
 import { LOT_TOWNS, townShortName, type LotTown } from './towns.js';
 
 /** Lower case, no punctuation, no "PA", "township", "borough", "twp", "city of". "Narberth Borough, PA" -> "narberth". */
@@ -26,17 +26,24 @@ const COUNTY_NAME: Readonly<Record<string, string>> = {
   '42045': 'Delaware', '42071': 'Lancaster',
 };
 
-/** The county a lot place is in: "chester_county" -> "Chester", "pittsburgh" -> "Allegheny". */
+/** The county a lot place is in: "chester_county" -> "Chester", "pittsburgh" and "allegheny_county" -> "Allegheny". */
 export function countyOfPlace(place: string): string | null {
-  const fips = Object.keys(PLACE_BY_COUNTY).find((k) => PLACE_BY_COUNTY[k] === place);
+  const fips = countyFipsOfPlace(place);
   return fips ? (COUNTY_NAME[fips] ?? null) : null;
 }
 
-/** The lot place of a county name ("chester" or "Chester County"), else null. */
-export function placeOfCounty(county: string): string | null {
+/** Every lot place of a county name ("allegheny" or "Allegheny County" -> pittsburgh, allegheny_county), else []. */
+export function placesOfCountyName(county: string): string[] {
   const c = cleanPlace(county).replace(/ county$/, '');
   const fips = Object.keys(COUNTY_NAME).find((k) => COUNTY_NAME[k].toLowerCase() === c);
-  return fips ? (PLACE_BY_COUNTY[fips] ?? null) : null;
+  return fips ? placesOfCounty(fips) : [];
+}
+
+/** The lot place of a county name ("chester" or "Chester County"), else null. In a county of two places the one named
+ *  for the county ("Allegheny County" -> allegheny_county, not pittsburgh), else the county's first place. */
+export function placeOfCounty(county: string): string | null {
+  const places = placesOfCountyName(county);
+  return places.find((p) => p.endsWith('_county')) ?? places[0] ?? null;
 }
 
 /** Nicknames of the lot places. */

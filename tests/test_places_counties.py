@@ -106,7 +106,21 @@ def test_montgomery_towns_are_verified_and_distinct() -> None:
     ]
     assert mont.town_of("5800123") is not None and mont.town_of("5800123").name == "Upper Merion township"
     assert mont.town_of("6600123").name == "Whitpain township"
-    assert mont.town_of("3000123") is None  # Abington: drafted rule file
+    # Joined 2026-11-29. Lower Salford is 50 (44 is Salford township), the parcel number's first two digits.
+    assert mont.town_of("3000123").name == "Abington township"
+    assert mont.town_of("5000123").name == "Lower Salford township"
+    assert mont.town_of("4400123") is None  # Salford township: no verified rule file
+    assert {t.rule_file for t in mont.TOWNS[-5:]} == {
+        "pa_montgomery_abington",
+        "pa_montgomery_lower_salford",
+        "pa_montgomery_new_hanover",
+        "pa_montgomery_towamencin",
+        "pa_montgomery_worcester",
+    }
+    # Every town module rule file is in the place's rule_files (they feed the data version and manifest).
+    from pipeline import build_lots as bl
+
+    assert {t.rule_file for t in mont.TOWNS} <= set(bl.get_place("montgomery_county").rule_files)
 
 
 def test_montgomery_conditional_use_paths() -> None:
@@ -142,12 +156,25 @@ def test_montgomery_conditional_use_lots_found_from_the_rule_files() -> None:
 def test_centre_towns_keep_their_own_layer_files() -> None:
     # College Township reads the files pulled first (no suffix); a town added later reads its own, so
     # adding a town never refetches or reshuffles the towns already built.
-    college, state_college = centre.TOWNS[0], centre.TOWNS[1]
+    college, state_college, ferguson, patton = centre.TOWNS
     assert centre.file_key("parcels", college) == "parcels"
     assert centre.file_key("parcels", state_college) == "parcels-state_college"
-    assert centre.layer_keys("zoning", centre.TOWNS) == ["zoning", "zoning-state_college"]
-    # State College is inside the first box: its box layers are the shared files.
-    assert centre.layer_keys("buildings_county", centre.TOWNS) == ["buildings_county"]
+    assert centre.layer_keys("zoning", centre.TOWNS) == [
+        "zoning",
+        "zoning-state_college",
+        "zoning-ferguson",
+        "zoning-patton",
+    ]
+    # State College is inside the first box: its box layers are the shared files. Ferguson and Patton reach
+    # past it and have their own box files.
+    assert centre.layer_keys("buildings_county", centre.TOWNS[:2]) == ["buildings_county"]
+    assert centre.layer_keys("buildings_county", centre.TOWNS) == [
+        "buildings_county",
+        "buildings_county-ferguson",
+        "buildings_county-patton",
+    ]
+    assert centre.town_where("parcels", ferguson) == "Township = 'Ferguson Township'"
+    assert centre.town_where("zoning", patton) == "Municipality = 'Patton Township'"
     # The zoning layer says "State College" where the parcels say "State College Borough".
     assert centre.town_where("zoning", state_college) == "Municipality = 'State College'"
     assert centre.town_where("parcels", state_college) == "Township = 'State College Borough'"
@@ -211,6 +238,11 @@ def test_chester_towns_are_verified_and_distinct() -> None:
     assert chester.town_of("52") is not None and chester.town_of("52").name == "West Goshen township"
     assert chester.town_of(43) is not None and chester.town_of(43).rule_file == "pa_chester_tredyffrin"
     assert chester.town_of(60) is None  # New Garden: the layer still has its 2016 map
+    # Upper Uwchlan (verified 2026-11-29): the layer's R1 to R4 take the file's spelling.
+    uu = chester.town_of(32)
+    assert uu is not None and uu.rule_file == "pa_chester_upper_uwchlan" and len(chester.TOWNS) == 22
+    names = {uu.rule_file: chester.district_names(uu.rule_file)}
+    assert [chester.rule_district(c, uu.rule_file, names) for c in ("R1", "R4", "C3")] == ["R-1", "R-4", "C3"]
 
 
 def test_chester_honey_brook_layer_code_alias() -> None:

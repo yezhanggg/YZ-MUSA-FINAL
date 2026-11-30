@@ -4,7 +4,7 @@
     "instrument": "Lower Salford Township Zoning Ordinance (Chapter 164 Zoning, Ord. No. 8 of 1956, amended in its entirety by Ord. No. 62-6 of 1962, as amended), as published on eCode360",
     "kind": "place",
     "status": "in_force",
-    "status_detail": "eCode360 LO0727: 'Includes legislation through 05-06-2026'. New Laws not yet in the code: Ord. No. 2026-06 and Ord. No. 2026-07 (both 8-5-2026, zoning amendments).",
+    "status_detail": "eCode360 LO0727: 'Includes legislation through 05-06-2026'. New Laws not yet in the code, both read as PDFs on 2026-11-29: Ord. No. 2026-06 (8-5-2026) adds an Age-Qualified Residential (AQR) development by conditional use in the LPOD overlay (164-28.1 to 164-28.10) and maps two Cassell Road parcels into the LPOD. Ord. No. 2026-07 (8-5-2026) creates a Data Center Overlay over I District land. Neither touches a second unit on a house lot.",
     "effective_date": null,
     "source_urls": [
       "https://ecode360.com/LO0727",
@@ -35,9 +35,12 @@
       "https://ecode360.com/print/LO0727?guid=9511699",
       "https://ecode360.com/print/LO0727?guid=9511954",
       "https://ecode360.com/LO0727/search?query=%22dwelling%20units%20per%20gross%20acre%22%20OR%20%22area%20and%20width%20requirements%22%20OR%20%22all%20commercial%20uses%22&scope=code&sortOrder=relevance",
-      "https://ecode360.com/LO0727/laws"
+      "https://ecode360.com/LO0727/laws",
+      "https://ecode360.com/attachment/335547/LO0727-164c%20Dimensional%20Standards.pdf",
+      "https://ecode360.com/LO0727/laws/LF2776868.pdf",
+      "https://ecode360.com/LO0727/laws/LF2776869.pdf"
     ],
-    "verified_on": "2026-11-15",
+    "verified_on": "2026-11-29",
     "county": "Montgomery",
     "municipality_type": "township",
     "geoid": "4209145096",
@@ -45,7 +48,6 @@
     "code_url": "https://ecode360.com/9509651",
     "code_current_through": "2026-05-06",
     "code_current_through_note": "eCode360 table of contents: 'Includes legislation through 05-06-2026'. The chapter page lists New Laws Ord. No. 2026-06 and 2026-07 (Zoning Amendment, adopted 2026-08-05).",
-    "code_caution": "Two zoning ordinances adopted 8-5-2026 are not yet in the online code and were read only in the site's search excerpts (their PDFs were not opened). Ord. No. 2026-06 adds an Age-Qualified Residential (AQR) development for people 55 and older in the LPOD overlay by conditional use, on 35 acres, with single-family detached, two-family and triplex dwellings, and amends 164-28.1 to 164-28.4 and the zoning map. Ord. No. 2026-07 creates a Data Center Overlay District over I District land along Wambold Road. Neither excerpt touches a second unit on a house lot. The R-4 dimensional table (Attachment 3) and the neighborhood development option table (Attachment 4) are PDFs and were not opened, so R-4 lot figures are not on file.",
     "checks": [
       "The zoning code has no accessory dwelling unit, in-law suite or similar term. No district lists a second dwelling unit on a single-family lot and the code has no special exception for unlisted uses: R-1A, R-1, R-3, C and MU list their uses 'and no other', and the other districts list theirs as the uses a lot may have. So a second unit needs a use variance from the Zoning Hearing Board (164-133C) unless one of the two-family paths below fits. The Board may also interpret whether a questionable use is permitted (164-133A)",
       "A dwelling unit is for one family with 'one exclusive cooking facility', and every dwelling unit must be in a single-family detached building (one unit), a two-family building, a single-family attached building or an apartment building. A lot holds one principal building (164-5), though VC sets standards for two or more principal buildings on one lot (164-70.3B). So a house with a second unit is a two-family building",
@@ -57,7 +59,7 @@
       "In OLC a house follows the R-3 standards (164-62.9A), while the OLC table's by-right column gives other figures (front 30, side 20, rear 40, 60 ft from abutting residential lot lines, building coverage 10%, green space 60%, 164-62.12). The stricter of each is shown: ask which set applies",
       "In C a house lot takes only the R-2 area and width (32,500 sq ft, 125 ft, 164-66). The code states no yards, building coverage or height for an exclusive residential use there: ask"
     ],
-    "notes": "Zoning office: Lower Salford Township Zoning Officer. The eCode360 code LO0727 is Lower Salford Township, Montgomery County (164-5 'TOWNSHIP Lower Salford Township, Montgomery County, Pennsylvania'). Read in a browser on eCode360, one page at a time, on 2026-11-15. Search with scope all (code and New Laws) for accessory apartment, accessory dwelling, in-law, ECHO, elder cottage, granny, family dwelling, relative, housekeeping unit, caretaker, guest house, tenant house, living quarters, sleeping quarters, immediate family, watchman, separate living, cooking facilities, farm employee, domestic servants, into a two-family, conversion, converted, accessory use, second dwelling, age-restricted, mobile home, guest and tenant, and a New Laws search for dwelling, accessory, district, lot and residential. The ADU terms found only the family and institutional group living definitions and 164-30B(3) (R-1 alteration into a two-family dwelling). Read in full: 164-5 definitions (to YARD), 164-6, Article V up to 164-23 (with 164-12, 164-15, 164-16), 164-25, Articles VI (R-1A), VII (R-1), VIII (PCRD), VIIIA (R-1 Cluster), IX (R-2), X (R-3), XI (R-4), XII (R-5), XIIA (AO), XIIB (OLC), XIIC (RO), XIII (C), XIIIA (VC), XIIIB (MU), 164-133 and the 164-99 parking table head. Read in part: LPOD 164-28.1 to 164-28.4, I 164-71 and 164-72 (use list on screen, no dwelling). Search excerpts only: MHP 164-52.2 and 164-24. Not read: 164-24 in full, 164-25.1 to 164-25.8, Article XIVA (institutional), Article XV (floodplain), Articles XVII to XIX, 164-134 to 164-160, the PDF attachments and the two New Laws PDFs. Fix round on 2026-11-15 after the independent review: read 164-70.1 to 164-70.5 (VC), 164-63 to 164-70 (C), 164-62.8 to 164-62.13.1 (OLC), 164-62.15 to 164-62.17 (RO), the R-3 accessory height lines, 164-15B(1), the 164-5 DENSITY definition (search excerpt) and the New Laws page (2026-05 taxation, 2026-06 and 2026-07 zoning). Not re-read: MU twins in a mixed-use development (20-acre tract, 5,000 sq ft per unit, from the review only)."
+    "notes": "Zoning office: Lower Salford Township Zoning Officer. The eCode360 code LO0727 is Lower Salford Township, Montgomery County (164-5 'TOWNSHIP Lower Salford Township, Montgomery County, Pennsylvania'). Read in a browser on eCode360, one page at a time, on 2026-11-15. Search with scope all (code and New Laws) for accessory apartment, accessory dwelling, in-law, ECHO, elder cottage, granny, family dwelling, relative, housekeeping unit, caretaker, guest house, tenant house, living quarters, sleeping quarters, immediate family, watchman, separate living, cooking facilities, farm employee, domestic servants, into a two-family, conversion, converted, accessory use, second dwelling, age-restricted, mobile home, guest and tenant, and a New Laws search for dwelling, accessory, district, lot and residential. The ADU terms found only the family and institutional group living definitions and 164-30B(3) (R-1 alteration into a two-family dwelling). Read in full: 164-5 definitions (to YARD), 164-6, Article V up to 164-23 (with 164-12, 164-15, 164-16), 164-25, Articles VI (R-1A), VII (R-1), VIII (PCRD), VIIIA (R-1 Cluster), IX (R-2), X (R-3), XI (R-4), XII (R-5), XIIA (AO), XIIB (OLC), XIIC (RO), XIII (C), XIIIA (VC), XIIIB (MU), 164-133 and the 164-99 parking table head. Read in part: LPOD 164-28.1 to 164-28.4, I 164-71 and 164-72 (use list on screen, no dwelling). Search excerpts only: MHP 164-52.2 and 164-24. Not read: 164-24 in full, 164-25.1 to 164-25.8, Article XIVA (institutional), Article XV (floodplain), Articles XVII to XIX, 164-134 to 164-160, Attachments 1, 2 and 4. Fix round on 2026-11-15 after the independent review: read 164-70.1 to 164-70.5 (VC), 164-63 to 164-70 (C), 164-62.8 to 164-62.13.1 (OLC), 164-62.15 to 164-62.17 (RO), the R-3 accessory height lines, 164-15B(1), the 164-5 DENSITY definition (search excerpt) and the New Laws page (2026-05 taxation, 2026-06 and 2026-07 zoning). Not re-read: MU twins in a mixed-use development (20-acre tract, 5,000 sq ft per unit, from the review only). Second read 2026-11-29: 164 Attachment 3 (R-4 dimensional standards for developments with a fee simple lot for each dwelling unit or duplex, amended to Ord. No. 2015-01) read as text, and the R-4 row filled from its standard single-family detached column. Ords. 2026-06 and 2026-07 read as text."
   },
   "adu": {
     "term": {
@@ -151,7 +153,7 @@
           "districts": [
             "R-4"
           ],
-          "conditions": "On a lot within a tract proposed for development: one single-family detached dwelling or one two-family building, among other types. Base density three units per gross acre (four with bonuses, five in a fully mixed development), 15% of the tract as common open space when two-family units are built, public sewer and water, 2.5 off-street parking spaces per unit (garages not counted). Lot figures for fee-simple lots are in Attachment 3, which was not read.",
+          "conditions": "On a lot within a tract proposed for development: one single-family detached dwelling or one two-family building, among other types. Base density three units per gross acre (four with bonuses, five in a fully mixed development), 15% of the tract as common open space when two-family units are built, public sewer and water, 2.5 off-street parking spaces per unit (garages not counted). Fee-simple lots (Attachment 3): a two-family building 4,500 net sq ft per unit on a 5 acre tract, 35 ft wide per lot, 20 ft per unit, side 15 ft when applicable, rear 25 ft, building coverage 30%.",
           "min_lot_sqft": null,
           "land_development": true,
           "section": "164-46A(2), C, 164-47A, 164-48A, 164-50D, E",
@@ -659,12 +661,12 @@
     },
     "R-4": {
       "min_lot_sqft": {
-        "value": null,
-        "section": "164-47B",
-        "url": "https://ecode360.com/print/LO0727?guid=9510502",
-        "verified_on": null,
-        "confidence": "unverified",
-        "note": "The lot figures for fee-simple lots are in Attachment 3 (PDF, not opened)."
+        "value": 12000,
+        "section": "164-47B, Attachment 3",
+        "url": "https://ecode360.com/attachment/335547/LO0727-164c%20Dimensional%20Standards.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Standard single-family detached homes: 12,000 net sq ft per dwelling unit, width 80 ft at the building line, no minimum tract. Lot line homes 5,000, two-family buildings 4,500 per unit, triplex to townhouse 1,800 (5 acre tract)."
       },
       "lot_area_per_unit_sqft": {
         "value": 14520,
@@ -673,6 +675,43 @@
         "verified_on": "2026-11-15",
         "confidence": "secondary",
         "note": "Base density three dwelling units per gross acre (four with bonuses, five in a fully mixed development), so 14,520 sq ft of gross tract area per unit. A tract figure, not a per-lot rule."
+      },
+      "setback_front_ft": {
+        "value": 30,
+        "section": "164-47B, Attachment 3",
+        "url": "https://ecode360.com/attachment/335547/LO0727-164c%20Dimensional%20Standards.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "From the ultimate right-of-way of feeder and residential roads. 50 ft from collector or semi-controlled access roads. 35 ft from private street curblines or common driveways serving 3 or more units."
+      },
+      "setback_side_ft": {
+        "value": 15,
+        "section": "164-47B, Attachment 3",
+        "url": "https://ecode360.com/attachment/335547/LO0727-164c%20Dimensional%20Standards.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 45,
+        "section": "164-47B, Attachment 3",
+        "url": "https://ecode360.com/attachment/335547/LO0727-164c%20Dimensional%20Standards.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 35,
+        "section": "164-47B, Attachment 3",
+        "url": "https://ecode360.com/attachment/335547/LO0727-164c%20Dimensional%20Standards.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.18,
+        "section": "164-47B, Attachment 3",
+        "url": "https://ecode360.com/attachment/335547/LO0727-164c%20Dimensional%20Standards.pdf",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Percent of net lot area (Ord. No. 97-10)."
       }
     },
     "R-5": {

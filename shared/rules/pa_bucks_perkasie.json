@@ -21,7 +21,7 @@
       "https://ecode360.com/PE0952/search?query=%22in-law%22%20OR%20%22accessory%20apartment%22%20OR%20%22accessory%20dwelling%22%20OR%20%22second%20dwelling%22%20OR%20ECHO%20OR%20caretaker%20OR%20%22living%20quarters%22%20OR%20%22guest%20house%22%20OR%20%22garage%20apartment%22%20OR%20%22extended%20family%22%20OR%20%22household%20employee%22%20OR%20servant%20OR%20%22carriage%20house%22%20OR%20%22granny%22&scope=all&sortOrder=relevance",
       "https://ecode360.com/print/PE0952?guid=10783010"
     ],
-    "verified_on": "2026-11-16",
+    "verified_on": "2026-11-29",
     "county": "Bucks",
     "municipality_type": "borough",
     "geoid": "4201759384",
@@ -42,7 +42,7 @@
       "Overlays: the Town Center Overlay (TC) over parts of R-2, C-2 and I-2 keeps the underlying uses and sets its own figures for conversions into three or more units (186-20J). The Residential Infill Overlay (RIOD) covers rowhomes only (186-20M)",
       "Environmental standards (186-46, 186-57): at most 40% of slopes of 8% to 15%, 30% of slopes of 15% to 25% and 15% of slopes of 25% or more may be altered, cleared or built upon. Watercourses and wetlands stay permanent open space. A 100 ft buffer is kept from any wetland, with 80% of its natural cover undisturbed. At most 20% of woodland tied to another sensitive resource, and 50% of other woodland, may be cleared or built upon"
     ],
-    "notes": "Zoning office: Perkasie Borough Zoning Officer. Read in a browser on eCode360 (print view), one page at a time, on 2026-11-16. Read: Article II (186-5), Article IV (186-12 to 186-18E(2) and 186-18H(1) to H(3)), 186-20A to 186-20K and parts of L and M, Article VI, Article VIII, Article X, Article XI, Chapter 94 Articles I to V and VII and VIII (to 94-35A(6)), the New Laws page and code searches. Not read: 186-18E(2) to H(1) and H(4) on, 186-19, Article III, Article VII, Article IX, Article XII, Article XIII, the rest of 186-20L and M, Chapter 94 Article VI and IX, Chapter 164, the Table of Uses by District and the maps (PDFs). Later read: Article VII (186-46 to 186-58) and 94-37 'New construction'. Also cited from a later reading of the same code: 186-20L (I-3) and 186-21."
+    "notes": "Zoning office: Perkasie Borough Zoning Officer. Read in a browser on eCode360 (print view), one page at a time, on 2026-11-16. Read: Article II (186-5), Article IV (186-12 to 186-18E(2) and 186-18H(1) to H(3)), 186-20A to 186-20K and parts of L and M, Article VI, Article VIII, Article X, Article XI, Chapter 94 Articles I to V and VII and VIII (to 94-35A(6)), the New Laws page and code searches. Not read: 186-18E(2) to H(1) and H(4) on, 186-19, Article III, Article VII, Article IX, Article XII, Article XIII, the rest of 186-20L and M, Chapter 94 Article VI and IX, Chapter 164, the Table of Uses by District and the maps (PDFs). Later read: Article VII (186-46 to 186-58) and 94-37 'New construction'. Also cited from a later reading of the same code: 186-20L (I-3) and 186-21. Second reading 2026-11-29 of the whole Chapter 186 print view (PE0952, legislation through 12-15-2025): word search again found no ADU term. Read 186-18B(6), 186-20A to G (all use lists and tables, A and C-1 added), 186-21, 186-24, 186-41, 186-57A. The A district has no single-family use. The Bucks County layer's districts (R-1A, R-1B, R-2, R-3, A, C-1, C-2, I-1, I-2, I-3) are all in the code."
   },
   "adu": {
     "term": {
@@ -705,9 +705,9 @@
         "value": 15,
         "section": "186-20D(2), 186-41",
         "url": "https://ecode360.com/10782790",
-        "verified_on": "2026-11-16",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
-        "note": "The R-3 single-family table reads 'Maximum accessory building height 1.5 feet'. 186-41 sets 15 ft for every accessory building outside TC, and the other R-3 tables say 15 ft, so 15 ft is shown"
+        "note": "The R-3 single-family table prints '1.5 feet'. Every other table in 186-20 and 186-41 ('No accessory building, structure or use shall exceed 15 feet in height') read 15 ft, so 1.5 is a typo. 186-41 governs."
       },
       "min_lot_sqft_by_type": {
         "value": {
@@ -813,6 +813,110 @@
         "verified_on": "2026-11-16",
         "confidence": "verified",
         "note": "'Maximum lot coverage 35%' for a twin or duplex"
+      }
+    },
+    "A": {
+      "min_lot_sqft": {
+        "value": 5000,
+        "section": "186-20E(4)",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "Table for 'any other principal structure or use'. The A district lists no single-family or two-family dwelling (186-20E(1)), so a house there is a nonconforming use. A multifamily dwelling needs 87,120 sq ft and 3,630 sq ft per unit (186-20E(2)). A residential conversion is a special exception (186-20E(1)(c))."
+      },
+      "setback_front_ft": {
+        "value": 25,
+        "section": "186-20E(4)",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary"
+      },
+      "setback_side_ft": {
+        "value": 15,
+        "section": "186-20E(4)",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary"
+      },
+      "setback_rear_ft": {
+        "value": 40,
+        "section": "186-20E(4)",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary"
+      },
+      "max_building_coverage": {
+        "value": 0.2,
+        "section": "186-20E(4)",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary"
+      },
+      "principal_max_height_ft": {
+        "value": 35,
+        "section": "186-20E(4)",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 15,
+        "section": "186-20E(4), 186-41",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      }
+    },
+    "C-1": {
+      "min_lot_sqft": {
+        "value": 15000,
+        "section": "186-20F",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "Table for 'any other principal structure or use'. C-1 lists no single-family or two-family dwelling. Its one residential use is a residential conversion by special exception (186-20F(1)(c))."
+      },
+      "setback_front_ft": {
+        "value": 40,
+        "section": "186-20F",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary"
+      },
+      "setback_side_ft": {
+        "value": 25,
+        "section": "186-20F",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary"
+      },
+      "setback_rear_ft": {
+        "value": 25,
+        "section": "186-20F",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary"
+      },
+      "max_building_coverage": {
+        "value": 0.25,
+        "section": "186-20F",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary"
+      },
+      "principal_max_height_ft": {
+        "value": 35,
+        "section": "186-20F",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 15,
+        "section": "186-20F, 186-41",
+        "url": "https://ecode360.com/10782790",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
       }
     }
   }

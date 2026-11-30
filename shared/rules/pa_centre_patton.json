@@ -1,11 +1,11 @@
 {
   "provenance": {
     "jurisdiction": "Patton township",
-    "instrument": "Code of the Township of Patton, Chapter 425 Zoning (Zoning Ordinance of the Township of Patton, Centre County, Pennsylvania), as published on eCode360 and copied by Zoneomics",
+    "instrument": "Code of the Township of Patton, Chapter 425 Zoning, as published on eCode360, with Ord. No. 2026-658 (adopted 10-28-2026, not yet codified)",
     "kind": "place",
     "status": "in_force",
-    "status_detail": "Chapter 425 was read in the Zoneomics copy (latest amendment seen: 425-6 by Ord. No. 2025-648 of 6-18-2025). eCode360 answers 403 to the fetch tool. Ord. No. 2026-658, 'Adding Residential Rental Housing Regulations', was adopted 5-0 on 10-28-2026 after a public hearing (minutes). The minutes say it 'adds residential rental housing regulations to the Township Code' and that 'The Township will permit one accessory dwelling unit per owner-occupied dwelling unit'. Its text is only in the 9-23-2026 and 10-28-2026 agenda packets, which are over the fetch tool's 10 MB limit, so it was not read. Whether it amends Chapter 425 or only adds a rental chapter is not known.",
-    "effective_date": null,
+    "status_detail": "Chapter 425 confirmed on eCode360 (PA1476, 'Code 2026-07-08'), read in a browser on 2026-11-29. New Laws list Ord. No. 2026-656 (8-19-2026, data centers, conditional use in the industrial district, no residential change) and Ord. No. 2026-658 (10-28-2026, 'Residential Rental Housing Regulations; Zoning Amendment'). Ord. No. 2026-658 was read in full from the eCode360 PDF. It adds Chapter 275 (rental permits), an 'Accessory dwelling unit' definition in 425-6B, a new 425-66 Accessory Dwelling Units, and lists 'Accessory Dwelling Units per 425-66' as an accessory use in Tables 425-10B, 11B, 12B, 13B, 14B and 31B(1) (R-1, R-2, R-3, R-MHP, R-M, A-1). It is 'effective upon approval'. The district tables (Article II, Article V) were checked against eCode360 and match the Zoneomics copy.",
+    "effective_date": "2026-10-28",
     "source_urls": [
       "https://www.zoneomics.com/code/patton-township-PA/chapter_1",
       "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
@@ -18,63 +18,103 @@
       "https://www.twp.patton.pa.us/AgendaCenter/ViewFile/Agenda/_09232026-261",
       "https://www.twp.patton.pa.us/AgendaCenter/ViewFile/Agenda/_10282026-265",
       "https://www.twp.patton.pa.us/AgendaCenter",
-      "https://www.statecollege.com/articles/local-news/patton-township-adopts-new-short-term-rental-regulations/"
+      "https://www.statecollege.com/articles/local-news/patton-township-adopts-new-short-term-rental-regulations/",
+      "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "https://ecode360.com/PA1476/laws/LF2804688.pdf",
+      "https://ecode360.com/42483974",
+      "https://ecode360.com/42484747"
     ],
-    "verified_on": "2026-11-26",
+    "verified_on": "2026-11-29",
     "county": "Centre",
     "municipality_type": "township",
     "geoid": "4202758440",
     "code_host": "ecode360",
     "code_url": "https://ecode360.com/42483863",
-    "code_current_through": null,
-    "code_current_through_note": "eCode360 could not be read (403 to the fetch tool). Zoneomics shows amendments through Ord. No. 2025-648 (6-18-2025). Ord. No. 2026-658 (10-28-2026) is not in it.",
+    "code_current_through": "2026-07-08",
+    "code_current_through_note": "eCode360 breadcrumb 'Code 2026-07-08'. New Laws: Ord. No. 2026-656 (2026-08-19) and Ord. No. 2026-658 (2026-10-28), both not yet codified. Ord. No. 2026-658 holds the ADU rule.",
     "code_caution": "Ord. No. 2026-658 (adopted 10-28-2026, rental housing and short-term rental rules) was not read. Per the minutes it permits one accessory dwelling unit per owner-occupied dwelling unit, with the owner living in the main unit. If it amends the zoning chapter, Patton has an ADU rule that this file does not hold. Ask the Township.",
     "checks": [
-      "The zoning chapter as read has no accessory dwelling unit, accessory apartment, in-law or ECHO provision",
-      "A-1 Rural: Table 425-31B(1) lists '1 additional single-family dwelling, or 1 additional dwelling unit within or attached to principal structure'. The copy read does not show whether it is an accessory use (by right) or a conditional use, or whether it needs a farm or a 10 acre estate lot. Ask the Township",
-      "Ord. No. 2026-658 (10-28-2026) speaks of one accessory dwelling unit per owner-occupied dwelling unit, one per lot, the owner living in the main unit, and one rental permit per single-family lot. Its text was not read. Ask the Township whether it changes zoning",
-      "R-1, R-2 and R-3 are used 'by right only for' the uses in their tables (425-10B, 425-11B, 425-12B). A single-family dwelling is 'occupied exclusively by one family' (425-6)",
+      "An accessory dwelling unit is an accessory use (zoning permit, no hearing) in R-1, R-2, R-3, R-MHP, R-M and A-1, added by Ord. No. 2026-658 on 10-28-2026 (425-66, Tables 425-10B to 425-14B and 425-31B(1)). The online code does not show it yet",
+      "Only with a one-family detached dwelling. Inside the same structure or in a detached building on the same lot. A mobile home, manufactured home, camper or RV is not an ADU (425-6B)",
+      "The property owner must live in the main dwelling unit. One ADU per lot, one rental permit per single-family lot (425-66A)",
+      "The ADU may be rented long term or short term while the main dwelling is owner occupied. A residential rental permit from the Township and the Centre Region Code Administration is needed (425-66B, Chapter 275)",
+      "Never subdivided or sold apart from the house. Same water, sewer, gas and electric service as the house. Same driveway. A 9-1-1 address before anyone moves in (425-66C, D, F, H)",
+      "The ADU meets all the district's setbacks, height, lot coverage, impervious coverage and area rules (425-66E). R-1 lets accessory structures stand in the rear setback area 40 ft from the rear line (Table 425-10B note 2), but 425-66E says the ADU meets all required setbacks: the tool uses the district rear yard. Ask the zoning officer",
+      "'No variance shall be approved for an accessory dwelling unit' (425-66I). A unit that does not meet the rules has no variance route",
+      "No size cap and no parking count for the ADU in 425-66. Short-term rental parking follows 350-49B(1). R-M and R-MHP need two paved spaces per dwelling unit (425-13C, 425-14D)",
+      "The Planned Community (PC) districts, such as Toftrees and Gray's Woods, and PAD get only short-term rental rows, no ADU row (425-29, Table 1)",
+      "A-1: '1 additional single-family dwelling, or 1 additional dwelling unit within or attached to principal structure' is also an accessory use on parcels of 10 acres or more with agricultural uses (Table 425-31B(1))",
       "R-3 with off-site sewer and water lists two-family, semidetached, duplex and apartment uses by right (Table 425-12B)",
-      "A family may include up to two unrelated persons besides the related members (425-6 'Family')",
-      "R-1: accessory structures may stand in the rear yard setback area if at least 40 ft from the rear line (Table 425-10B note 2)",
       "Lot size with on-site sewage disposal is at least one acre in every district (425-56I)"
     ],
-    "notes": "Zoning office: Patton Township planning and zoning, https://twp.patton.pa.us/181/Engineering-Planning-Zoning. Searched the 425-6 definitions and Articles II, XIV and XVII (Zoneomics copy) for: accessory dwelling, accessory apartment, in-law, elder, ECHO, granny, guest house, carriage house, caretaker, servant, secondary, second dwelling, kitchen, housekeeping unit, conversion. None found, except a farm rule (one more dwelling per 10 acres of farm, 425-56E). Article V (A-1, NR-1, NR-2, floodplain) was read too: A-1 Table 425-31B(1) lists one additional dwelling or dwelling unit, column not readable in the flattened copy. Articles III, IV and VI to XIII, XV and XVI were not searched page by page. The 9-23-2026 minutes (Word file) give the draft's points: non-owner-occupied short-term rentals only in C-1, C-2, C-T, PC and PAD (non-residential), owner-occupied short-term rentals in R-1, R-2, R-3, R-MHP, R-M, A-1, PC and PAD (residential), owner in residence six months a year. Second pass on 2026-11-26: the definitions, the R-1 to R-3 figures and the minutes were read again."
+    "notes": "Zoning office: Patton Township planning and zoning, https://twp.patton.pa.us/181/Engineering-Planning-Zoning. Second reading 2026-11-29 in a browser: eCode360 New Laws, the Ord. No. 2026-658 and 2026-656 PDFs, Article II and Article V tables on eCode360. The ADU rule is in 425-66 as added by Ord. No. 2026-658. The ordinance's tables are flattened in the PDF text: in each, 'Owner-Occupied Short Term Rentals' sits under Permitted Uses, 'Accessory Dwelling Units per 425-66' under Accessory Uses and 'Non-Owner Occupied Short Term Rentals' under Prohibited Uses. 425-29 (PC) and the PAD table get short-term rental rows only, no ADU row. District codes in the county layer: A1, C1, C2, CT, I1, NR1, NR2, OBD, OBD2, OS, PAD, PC, R1, R2, R3, RM, RMHP, UPD."
   },
   "adu": {
     "term": {
-      "value": null,
-      "section": "425-6",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_1",
-      "verified_on": "2026-11-26",
+      "value": "accessory dwelling unit",
+      "section": "425-6B (Ord. No. 2026-658 Section 2)",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
       "confidence": "verified",
-      "note": "No ADU term in the zoning chapter as read. Searched for accessory dwelling, accessory apartment, in-law, elder, ECHO, granny, guest house, carriage house, caretaker, servant, secondary, kitchen, housekeeping unit."
+      "note": "'An ancillary or secondary living unit to a one-family detached dwelling that has a separate kitchen, bathroom, and sleeping area, existing on the same lot or parcel, either within the same structure as the single-family dwelling, or in a detached building on the same lot.'"
     },
     "status": {
+      "value": "allowed_by_right",
+      "section": "425-66, Tables 425-10B, 425-11B, 425-12B, 425-13B, 425-14B, 425-31B(1) (Ord. No. 2026-658)",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "'Accessory Dwelling Units per 425-66' in the Accessory Uses column. Accessory uses need a zoning permit, no hearing."
+    },
+    "scope_districts": {
+      "value": [
+        "R-1",
+        "R-2",
+        "R-3",
+        "R-MHP",
+        "R-M",
+        "A-1"
+      ],
+      "section": "Ord. No. 2026-658 Sections 4 to 9",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "Tables 425-10B (R-1), 425-11B (R-2), 425-12B (R-3), 425-13B (R-MHP), 425-14B (R-M), 425-31B(1) (A-1)."
+    },
+    "status_outside": {
       "value": "not_addressed",
-      "section": "425-10B, 425-11B, 425-12B, 425-6, Table 425-31B(1)",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-      "verified_on": "2026-11-26",
+      "section": "Ord. No. 2026-658 Sections 10 to 14, 425-29",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "The zoning chapter as read has no ADU text. A-1 lists '1 additional single-family dwelling, or 1 additional dwelling unit within or attached to principal structure' (Table 425-31B(1)), kept as another path because its column and conditions are not readable in the copy. Ord. No. 2026-658 (10-28-2026), not read, may add an ADU rule."
+      "note": "PC, PAD, C-1, C-2 and C-T get short-term rental rows only. No ADU row outside the six districts."
     }
   },
   "approval": {
     "path": {
-      "value": "variance",
-      "section": "425-10B(1), 425-11B(1), 425-12B(1), 425-82D",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-      "verified_on": "2026-11-26",
-      "confidence": "secondary",
-      "note": "'shall be used by right only for one of the uses shown in Table 425-10B'. A second dwelling unit on a single-family lot is not listed, so a use variance from the Zoning Hearing Board (425-82D)."
+      "value": "by_right",
+      "section": "425-66, Table 425-10B (Ord. No. 2026-658)",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "An accessory use with a zoning permit and a residential rental permit if rented."
     },
     "fallback_path": {
-      "value": "variance",
-      "section": "425-82D",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_17",
-      "verified_on": "2026-11-26",
-      "confidence": "secondary",
-      "note": "'Applications for variances from the terms of this chapter.'"
+      "value": "not_allowed",
+      "section": "425-66I",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "'No variance shall be approved for an accessory dwelling unit.'"
+    },
+    "use_variance_barred": {
+      "value": true,
+      "section": "425-66I",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "425-66I bars any variance for an ADU. This is a local limit on a power the Zoning Hearing Board has under MPC 910.2. Ask the zoning officer or a lawyer.",
+      "quote": "No variance shall be approved for an accessory dwelling unit."
     },
     "alternatives": {
       "value": [
@@ -97,11 +137,11 @@
           "districts": [
             "A-1"
           ],
-          "conditions": "One more house, or one more unit inside or attached to the house. The copy read does not show the column of Table 425-31B(1) the row sits in, nor any acreage or farm condition on it.",
-          "min_lot_sqft": null,
-          "section": "Table 425-31B(1), Table 425-31B(3) item 3",
-          "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_5",
-          "confidence": "secondary",
+          "conditions": "An accessory use on parcels of 10 acres or more, in the column for agricultural uses and farm buildings: one more house, or one more unit inside or attached to the house.",
+          "min_lot_sqft": 435600,
+          "section": "Table 425-31B(1)",
+          "url": "https://ecode360.com/42484747",
+          "confidence": "verified",
           "covers_forms": [
             "internal",
             "attached",
@@ -110,80 +150,172 @@
           "requires": [
             {
               "test": null,
-              "condition": "The row may be tied to a farm or to an estate lot of 10 acres or more ('An estate lot of 10 acres or more is entitled to accessory uses and additional uses by right as described in § 425-31B'). Not settled in the copy read",
-              "section": "Table 425-31B(3) item 3"
+              "condition": "A parcel of 10 acres or more with agricultural uses, farm buildings and structures",
+              "section": "Table 425-31B(1)"
             }
           ],
-          "disputed_path": {
-            "path": "conditional_use",
-            "section": "Table 425-31B(1)",
-            "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_5",
-            "note": "The Zoneomics copy flattens the table, so the row may sit in the Accessory Uses column (by right) or the Conditional Uses column. A 2017 Centre Regional Planning Agency inventory lists it as an accessory use in A-1. Check the eCode360 table"
-          },
-          "note": "The code does not call it an accessory dwelling unit. Amended 7-19-2017 by Ord. No. 2017-586 (table bracket)."
+          "note": "Read on eCode360 as an HTML table: the row is in the Accessory Uses column under 'On parcels of 10 acres or more', next to agricultural uses. Not called an ADU."
         }
       ],
       "section": "425-12B, Table 425-31B(1)",
       "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-      "verified_on": "2026-11-26",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
       "note": "A two-family dwelling is 'A building designed for and occupied exclusively by two families' (425-6)."
     }
   },
   "eligibility": {
     "zoning_districts": {
-      "value": [],
-      "section": "425-10B, 425-11B, 425-12B",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-      "verified_on": "2026-11-26",
-      "confidence": "secondary",
-      "note": "No district lists an ADU. Reading of a silent code."
+      "value": [
+        "R-1",
+        "R-2",
+        "R-3",
+        "R-MHP",
+        "R-M",
+        "A-1"
+      ],
+      "section": "Ord. No. 2026-658 Sections 4 to 9",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified"
+    },
+    "building_types": {
+      "value": [
+        "detached"
+      ],
+      "section": "425-6B (Ord. No. 2026-658)",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "'secondary living unit to a one-family detached dwelling'."
+    },
+    "existing_structure_only": {
+      "value": false,
+      "section": "425-6B (Ord. No. 2026-658)",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "Within the house or in a detached building. No rule that the building must exist."
     },
     "historic_bypass": {
       "value": false,
       "section": "Chapter 425",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-      "verified_on": "2026-11-26",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "No ADU text, so no historic path."
+      "note": "No historic path."
+    },
+    "gates": {
+      "value": [
+        {
+          "kind": "owner_occupancy",
+          "condition": "The property owner lives in the main dwelling unit.",
+          "effect": "condition",
+          "applies_to": null,
+          "districts": null,
+          "building_types": null,
+          "section": "425-66A",
+          "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf"
+        },
+        {
+          "kind": "other",
+          "condition": "Same driveway as the house. Same water, sewer, gas and electric service. A 9-1-1 address before occupancy.",
+          "effect": "condition",
+          "applies_to": null,
+          "districts": null,
+          "building_types": null,
+          "section": "425-66D, F, H",
+          "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf"
+        },
+        {
+          "kind": "other",
+          "condition": "A residential rental permit from Patton Township and the Centre Region Code Administration before the ADU is rented. One rental permit per single-family lot.",
+          "effect": "condition",
+          "applies_to": null,
+          "districts": null,
+          "building_types": null,
+          "section": "425-66A, B, 275-4",
+          "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf"
+        }
+      ],
+      "section": "425-66",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified"
     }
   },
   "form": {
     "types_allowed": {
-      "value": [],
-      "section": "425-10B, 425-11B, 425-12B",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-      "verified_on": "2026-11-26",
+      "value": [
+        "internal",
+        "attached",
+        "detached_new",
+        "garage_conversion",
+        "over_garage"
+      ],
+      "section": "425-6B (Ord. No. 2026-658)",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "No ADU form is listed."
+      "note": "'either within the same structure as the single-family dwelling, or in a detached building on the same lot'. An addition is read as part of the same structure, a garage unit as a detached building."
     }
   },
   "use": {
+    "owner_occupancy": {
+      "value": true,
+      "section": "425-66A",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "'The property owner shall be a resident of main dwelling unit.'"
+    },
     "family_only": {
-      "value": null,
-      "section": "425-6 'Family'",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_1",
-      "verified_on": null,
-      "confidence": "unverified",
-      "note": "No ADU rule. A family may include 'two or fewer unrelated persons' besides the related members."
+      "value": false,
+      "section": "425-66",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified"
     },
     "max_adus": {
-      "value": 0,
-      "section": "425-10B, 425-11B, 425-12B",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-      "verified_on": "2026-11-26",
-      "confidence": "secondary",
-      "note": "Reading: 0 means the zoning chapter as read allows no ADU."
+      "value": 1,
+      "section": "425-66A",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "'No more than one accessory dwelling unit may be located on one lot.'"
+    },
+    "sale_apart_allowed": {
+      "value": false,
+      "section": "425-66C",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "'shall not be sold apart from the single-family dwelling, unless otherwise permitted by statute.'"
+    },
+    "short_term_rental_banned": {
+      "value": false,
+      "section": "425-66B",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "'may be used as a long-term rental or a short-term rental when the main dwelling is owner occupied.'"
     }
   },
   "parking": {
     "spaces_required": {
       "value": null,
-      "section": "425-61",
-      "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_14",
-      "verified_on": null,
+      "section": "425-66, 350-49",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
       "confidence": "unverified",
-      "note": "No ADU row. Parking rules are in Chapter 350, Subdivision and Land Development (not read)."
+      "note": "425-66 sets no count. Chapter 350 (350-49) not read."
+    },
+    "reading": {
+      "value": "No ADU count in 425-66. Short-term rentals follow 350-49B(1). The ADU uses the house's driveway. R-M and R-MHP require two paved spaces per dwelling unit. Ask the township.",
+      "section": "425-66F, 275-6L, 425-13C, 425-14D",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "secondary"
     }
   },
   "districts": {
@@ -191,65 +323,57 @@
       "min_lot_sqft": {
         "value": 43560,
         "section": "425-10C, Table 425-10C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "Minimum lot size 1 acre. Width 150 ft at the building setback line, 100 ft at the street line."
       },
       "setback_front_ft": {
         "value": 30,
         "section": "Table 425-10C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "'Front: 30, 40 on collector streets'"
       },
       "setback_side_ft": {
         "value": 30,
         "section": "Table 425-10C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "'Side: 30 each'"
       },
       "setback_rear_ft": {
         "value": 75,
         "section": "Table 425-10C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "max_building_coverage": {
         "value": 0.2,
         "section": "Table 425-10C, 425-6",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "Maximum lot coverage for buildings: 'the footprint area of all buildings'."
       },
       "principal_max_height_ft": {
         "value": 35,
         "section": "Table 425-10C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "Building 35 ft, structure 50 ft."
-      },
-      "accessory_setback_rear_ft": {
-        "value": 40,
-        "section": "Table 425-10B note 2",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
-        "confidence": "verified",
-        "note": "'Accessory structures are permitted in the rear yard setback area provided they are a minimum of 40 feet from the rear property line.'"
       }
     },
     "R-2": {
       "min_lot_sqft": {
         "value": 10000,
         "section": "Table 425-11C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "'With public sewer: 10,000 feet' (square feet). Without public sewer 1 acre."
       },
@@ -263,44 +387,44 @@
           }
         ],
         "section": "Table 425-11C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "setback_front_ft": {
         "value": 30,
         "section": "Table 425-11C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "setback_side_ft": {
         "value": 10,
         "section": "Table 425-11C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "'Side: 10 each'"
       },
       "setback_rear_ft": {
         "value": 25,
         "section": "Table 425-11C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "max_building_coverage": {
         "value": 0.25,
         "section": "Table 425-11C, 425-6",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "principal_max_height_ft": {
         "value": 30,
         "section": "Table 425-11C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "Building 30 ft, structure 50 ft."
       }
@@ -309,54 +433,238 @@
       "min_lot_sqft": {
         "value": 8000,
         "section": "Table 425-12C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "Single-family detached or semidetached, with off-site sewer and water. Without them the R-2 area and bulk rules apply (425-12C)."
       },
       "setback_front_ft": {
         "value": 30,
         "section": "Table 425-12C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "setback_side_ft": {
         "value": 10,
         "section": "Table 425-12C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified",
         "note": "'25 aggregate, 10 minimum'. An average of 15 ft may be used when the house is set at an angle (425-12C(1)(a))."
       },
       "setback_sides_total_ft": {
         "value": 25,
         "section": "Table 425-12C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "setback_rear_ft": {
         "value": 25,
         "section": "Table 425-12C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "max_building_coverage": {
         "value": 0.35,
         "section": "Table 425-12C, 425-6",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       },
       "principal_max_height_ft": {
         "value": 35,
         "section": "Table 425-12C",
-        "url": "https://www.zoneomics.com/code/patton-township-PA/chapter_2",
-        "verified_on": "2026-11-26",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
         "confidence": "verified"
       }
+    },
+    "R-M": {
+      "min_lot_sqft": {
+        "value": 4000,
+        "section": "Table 425-14C",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Lot area at least 4,000 sq ft, average 5,500 for all lots. Tract 20 acres. Width 40 ft at the setback, 33 ft at the street."
+      },
+      "setback_front_ft": {
+        "value": null,
+        "section": "Table 425-14C",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Front: 30 ft from the center line of the street. 20 ft from the right-of-way where the lot line is the tract boundary."
+      },
+      "setback_side_ft": {
+        "value": 5,
+        "section": "Table 425-14C",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "20 ft where the lot line is the tract boundary."
+      },
+      "setback_rear_ft": {
+        "value": 5,
+        "section": "Table 425-14C",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "20 ft where the lot line is the tract boundary."
+      },
+      "max_building_coverage": {
+        "value": 0.35,
+        "section": "Table 425-14C",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "'Structures: 35%'."
+      },
+      "principal_max_height_ft": {
+        "value": 30,
+        "section": "Table 425-14C",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Building 30 ft."
+      }
+    },
+    "R-MHP": {
+      "min_lot_sqft": {
+        "value": 5000,
+        "section": "425-13C(2)",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Lot sizes set by the approved master plan. No lot under 5,000 sq ft or 50 ft wide. Tract 20 acres, 5.5 units per acre."
+      },
+      "setback_rear_ft": {
+        "value": 15,
+        "section": "425-13C(3)",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Front and side setbacks are set for each plan. Rear at least 15 ft."
+      },
+      "max_impervious_coverage": {
+        "value": 0.4,
+        "section": "Table 425-13C",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Per lot or lease area 40%."
+      },
+      "principal_max_height_ft": {
+        "value": 30,
+        "section": "Table 425-13C",
+        "url": "https://ecode360.com/42483974",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Building or structure 30 ft."
+      }
+    },
+    "A-1": {
+      "min_lot_sqft": {
+        "value": 43560,
+        "section": "Table 425-31B(3) (425-31C)",
+        "url": "https://ecode360.com/42484747",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "Tiers: 1/3 acre under rural preservation (RPD) standards, 1 acre for preexisting parcels under 10 acres not developed under RPD and for lots under 175-26E, 11,000 to 33,000 sq ft inside the Regional Growth Boundary with public water and sewer. The 1 acre tier is stored."
+      },
+      "setback_front_ft": {
+        "value": 30,
+        "section": "Table 425-31B(3)",
+        "url": "https://ecode360.com/42484747",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'Other' development: front 30 (40 on a collector), side 30, rear 75. Farm property 75/100/75/75. RPD or RGB lots 30/10/25."
+      },
+      "setback_side_ft": {
+        "value": 30,
+        "section": "Table 425-31B(3)",
+        "url": "https://ecode360.com/42484747",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 75,
+        "section": "Table 425-31B(3)",
+        "url": "https://ecode360.com/42484747",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.2,
+        "section": "Table 425-31B(3)",
+        "url": "https://ecode360.com/42484747",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "20% in all areas. Impervious 40%."
+      },
+      "max_impervious_coverage": {
+        "value": 0.4,
+        "section": "Table 425-31B(3)",
+        "url": "https://ecode360.com/42484747",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "principal_max_height_ft": {
+        "value": 35,
+        "section": "Table 425-31B(3)",
+        "url": "https://ecode360.com/42484747",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Building 35 ft, structure 100 ft."
+      }
+    }
+  },
+  "size": {
+    "max_sqft": {
+      "value": null,
+      "section": "425-66",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "No size cap."
+    }
+  },
+  "envelope": {
+    "max_height_ft": {
+      "value": null,
+      "section": "425-66E",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "The district building height applies: 'shall meet all required setbacks, building height ...'."
+    },
+    "internal_uses_district_height": {
+      "value": true,
+      "section": "425-66E",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified"
+    },
+    "district_yards_bind_accessory": {
+      "value": true,
+      "section": "425-66E",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "secondary",
+      "note": "'An accessory dwelling unit shall meet all required setbacks ... as established in Chapter 425.' Read as the district yards. R-1 note 2 (accessory structures 40 ft from the rear line) is not used for the ADU."
+    }
+  },
+  "utilities": {
+    "new_connection_required": {
+      "value": false,
+      "section": "425-66D",
+      "url": "https://ecode360.com/PA1476/laws/LF2890592.pdf",
+      "verified_on": "2026-11-29",
+      "confidence": "verified",
+      "note": "'shall use the same water, sanitary sewer, gas, and electric utilities as the single-family dwelling, if applicable.'"
     }
   }
 }

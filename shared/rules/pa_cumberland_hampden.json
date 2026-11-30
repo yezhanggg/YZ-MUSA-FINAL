@@ -4,7 +4,7 @@
     "instrument": "Code of Ordinances of Hampden Township, Chapter 27 Zoning, as published on Municode",
     "kind": "place",
     "status": "in_force",
-    "status_detail": "Municode shows 'VERSION: SEP 8, 2026 (CURRENT)'. Read in a browser, part by part: Parts 2, 6, 7, 8, 17, 18, 19 and 20. Parts 9 to 16-A (office, commercial, industrial, PRD, mixed-use overlay) were not read in full. Ordinances adopted after the Municode version were not checked.",
+    "status_detail": "Municode shows 'VERSION: SEP 8, 2026 (CURRENT)'. Read in a browser, part by part: Parts 2, 6, 7, 8, 17, 18, 19 and 20 (2026-11-11). Second reading 2026-11-29 in a browser: Parts 5 (F-S-C), 9 (O-P), 10 (A-O), 11 (A-O-L), 12 (C-G), 13 (C-L), 16 (PRD) and 16-A (M-U overlay), and 1726 again. None names an ADU, accessory apartment or in-law unit. Ordinances adopted after the Municode version were not checked.",
     "effective_date": null,
     "source_urls": [
       "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO",
@@ -21,9 +21,17 @@
       "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT19COUS",
       "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT20OREPALOUN",
       "https://www.hampdentownship.us/township_departments/community_development/index.php",
-      "https://www2.census.gov/geo/docs/reference/codes2020/cousub/st42_pa_cousub2020.txt"
+      "https://www2.census.gov/geo/docs/reference/codes2020/cousub/st42_pa_cousub2020.txt",
+      "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT5CFOONSDI",
+      "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT9OFRK",
+      "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+      "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+      "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT12CONE",
+      "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT13COLI",
+      "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT16PRPLREDE",
+      "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT16-AMIEOVDI"
     ],
-    "verified_on": "2026-11-11",
+    "verified_on": "2026-11-29",
     "county": "Cumberland",
     "municipality_type": "township",
     "geoid": "4204132296",
@@ -34,15 +42,19 @@
     "checks": [
       "The zoning code has no accessory dwelling unit, accessory apartment or in-law rule. R-C and R-S list single-family detached dwellings and accessory uses 'and no other' (602, 702)",
       "Only one principal use is allowed on a lot in R-C, R-S and R-T (1729)",
-      "A use 'clearly not permitted by this Chapter in any zoning district' may be permitted as a conditional use (1726). A second unit is not such a use: two-family dwellings are permitted in R-T and conversion apartments are defined (202, 802). The path for a second unit in R-C and R-S is a use variance. 1726 is at most a question to ask for a detached unit",
+      "A use 'clearly not permitted by this Chapter in any zoning district' may be permitted as a conditional use (1726). A second unit is not such a use: two-family dwellings are permitted in R-T and PRD (802, 1607), conversion apartments are defined (202), and A-O and A-O-L permit apartments. The path for a second unit in R-C, R-S, F-S-C, A-O and A-O-L is a use variance. Ask the zoning officer if 1726 is meant to reach a detached unit",
       "Two-family detached dwellings are permitted in R-T at 6,000 sq ft per dwelling unit with public water and sewer (802, 805). In this code a 'two family detached' dwelling has one unit 'wholly or partly above the other' (202). R-T density is at most six units per acre (806)",
       "A conversion apartment is defined (202) but the district parts read list none for R-C, R-S or R-T. Section 1801 applies only 'If otherwise allowed as a permitted use'",
       "Accessory buildings may not be in a required yard except the rear yard, 10 ft from the rear lot line (1810.5)",
       "Parking: two spaces for each family unit in a one- or two-family dwelling (2002.A(1))",
       "R-S lot size depends on utilities: 10,000 sq ft with public water and sewer, 12,500 with sewer only, 30,000 without public sewer (705). R-C: 30,000 with public sewer, 40,000 without (605)",
-      "Open space development lots (1820): accessory uses in the rear yard only, 10 ft from the rear line, 15 ft high"
+      "Open space development lots (1820): accessory uses in the rear yard only, 10 ft from the rear line, 15 ft high",
+      "F-S-C: single-family detached dwellings and accessory uses 'and no other', five acres, 50 ft yards, 35 ft, buildings (accessory ones included) at most 20% of the lot (502 to 506)",
+      "A-O and A-O-L permit single-family detached dwellings, townhouses and apartments. An accessory building may not stand in a front yard and is one story (15 ft in A-O-L) (1003, 1012, 1103, 1110)",
+      "C-G and C-L allow no new residential use. In C-G a caretaker's dwelling unit built as part of a commercial building is allowed (1203A, 1303A). O-P lists no dwelling (902)",
+      "PRD: two-family detached and semidetached dwellings are permitted uses (1607). Figures come from the approved plan: eight units per gross acre, 100 acre plot, building spacing by 1612"
     ],
-    "notes": "Zoning office: Community Development Department, https://www.hampdentownship.us/township_departments/community_development/index.php. Searched Parts 2, 6, 7, 8, 17, 18 and 19 for: accessory dwelling, accessory apartment, in-law, granny, elder, ECHO, guest house, servant, caretaker, second dwelling, living quarters, conversion, short-term. Only hits: the conversion apartment definition and a caretaker's residence inside a conditional use standard in Part 19. Review fixes 2026-11-11: path variance, 1726 not used as a path, R-C and R-T yards, R-T density, open space lots."
+    "notes": "Zoning office: Community Development Department, https://www.hampdentownship.us/township_departments/community_development/index.php. Searched Parts 2, 6, 7, 8, 17, 18 and 19 for: accessory dwelling, accessory apartment, in-law, granny, elder, ECHO, guest house, servant, caretaker, second dwelling, living quarters, conversion, short-term. Only hits: the conversion apartment definition and a caretaker's residence inside a conditional use standard in Part 19. Review fixes 2026-11-11: path variance, 1726 not used as a path, R-C and R-T yards, R-T density, open space lots. Second reading 2026-11-29 (browser, Municode): the remaining district parts. County layer codes: AO, AOL, CG, CL, CPL, FSC, IG, OP, PRD, RC, RS, RT. Districts table now has R-C, R-S, R-T, F-S-C, A-O and A-O-L. PRD is left out: no lot yards, figures set by the plan."
   },
   "adu": {
     "term": {
@@ -67,9 +79,9 @@
       "value": "variance",
       "section": "702, 1729, MPC 910.2",
       "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT7REBU_S702PEUS",
-      "verified_on": "2026-11-11",
+      "verified_on": "2026-11-29",
       "confidence": "secondary",
-      "note": "R-S lists uses 'and no other'. 1726 reaches only a use 'clearly not permitted ... in any zoning district', and two-family dwellings are permitted in R-T. A use variance is the path."
+      "note": "R-S lists uses 'and no other'. 1726 reaches only a use 'clearly not permitted ... in any zoning district', and a second dwelling unit is permitted elsewhere (two-family in R-T and PRD, apartments in A-O and A-O-L). A use variance is the path. Checked 2026-11-29."
     },
     "fallback_path": {
       "value": "variance",
@@ -91,11 +103,24 @@
           "min_lot_sqft": 12000,
           "section": "202, 802D, 805, 806",
           "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT8RETO"
+        },
+        {
+          "name": "Two-family detached or semidetached dwelling in a planned residential development",
+          "path": "by_right",
+          "districts": [
+            "PRD"
+          ],
+          "conditions": "Within an approved PRD plan. At most eight units per gross acre, at least 30% single-family detached and three dwelling types. Not a unit added to an existing house lot.",
+          "min_lot_sqft": null,
+          "section": "1607, 1608",
+          "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT16PRPLREDE",
+          "confidence": "verified",
+          "note": "Not an ADU."
         }
       ],
       "section": "802, 805",
       "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT8RETO",
-      "verified_on": "2026-11-11",
+      "verified_on": "2026-11-29",
       "confidence": "verified",
       "note": "No two-family or conversion use is listed in R-C or R-S."
     }
@@ -322,6 +347,38 @@
         "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT7REBU",
         "verified_on": "2026-11-11",
         "confidence": "verified"
+      },
+      "setback_sides_total_ft": {
+        "value": 30,
+        "section": "707.B",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT7REBU",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'a total of 30 feet for the two side yards'."
+      },
+      "utility_rows": {
+        "value": [
+          {
+            "when": "Public sewer only",
+            "public_sewer": true,
+            "public_water": false,
+            "min_lot_sqft": 12500,
+            "section": "705",
+            "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT7REBU"
+          },
+          {
+            "when": "Without public sewer",
+            "public_sewer": false,
+            "min_lot_sqft": 30000,
+            "section": "705.C",
+            "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT7REBU"
+          }
+        ],
+        "section": "705",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT7REBU",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "As in the min_lot_sqft note: 12,500 sq ft with sewer only, 30,000 without public sewer (705, 705.C)."
       }
     },
     "R-C": {
@@ -417,6 +474,219 @@
         "verified_on": "2026-11-11",
         "confidence": "secondary",
         "note": "Two family detached 6,000 sq ft per dwelling unit with public water and sewer. Density at most six units per acre. Open whether a second unit on a single-family lot counts this way."
+      }
+    },
+    "F-S-C": {
+      "min_lot_sqft": {
+        "value": 217800,
+        "section": "504",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT5CFOONSDI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "Five acres, 200 ft wide at the street line, for each single-family detached dwelling."
+      },
+      "setback_front_ft": {
+        "value": 50,
+        "section": "506.A",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT5CFOONSDI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_side_ft": {
+        "value": 50,
+        "section": "506.B",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT5CFOONSDI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'Two at 50 feet each'."
+      },
+      "setback_rear_ft": {
+        "value": 50,
+        "section": "506.C",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT5CFOONSDI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.2,
+        "section": "505",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT5CFOONSDI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'No more than 20 percent of the area of the lot shall be covered by buildings including accessory buildings.' At least 70% vegetated."
+      },
+      "principal_max_height_ft": {
+        "value": 35,
+        "section": "503",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT5CFOONSDI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "May rise one foot for each foot every yard exceeds the minimum."
+      }
+    },
+    "A-O": {
+      "min_lot_sqft": {
+        "value": 11550,
+        "section": "1006.A",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "One or two dwelling units with public water and sewer. 14,000 with public sewer only, 30,000 without public sewer. 85 ft frontage with public sewer. Density at most ten units per gross acre (1006.E)."
+      },
+      "utility_rows": {
+        "value": [
+          {
+            "when": "Public sewer only",
+            "public_sewer": true,
+            "public_water": false,
+            "min_lot_sqft": 14000,
+            "section": "1006.A",
+            "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI"
+          },
+          {
+            "when": "Without public sewer",
+            "public_sewer": false,
+            "min_lot_sqft": 30000,
+            "section": "1006.A",
+            "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI"
+          }
+        ],
+        "section": "1006.A",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_front_ft": {
+        "value": 30,
+        "section": "1009.A",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_side_ft": {
+        "value": 10,
+        "section": "1009.B",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "One and two dwelling units, interior lot: 10 ft minimum, 30 ft for both."
+      },
+      "setback_sides_total_ft": {
+        "value": 30,
+        "section": "1009.B",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_rear_ft": {
+        "value": 30,
+        "section": "1009.B",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.6,
+        "section": "1007",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "'maximum lot coverage ... 60 percent of the total lot area'."
+      },
+      "principal_max_height_ft": {
+        "value": 40,
+        "section": "1005",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "May rise to 45 ft with wider yards."
+      },
+      "accessory_structure_max_stories": {
+        "value": 1,
+        "section": "1012.2",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT10APFI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'An accessory building shall not exceed one story in height.' Not in a front yard (1012.1)."
+      }
+    },
+    "A-O-L": {
+      "min_lot_sqft": {
+        "value": 11500,
+        "section": "1105.A",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "One or two dwelling units with public water and sewer. 14,000 with public sewer only, 30,000 without public sewer. Density at most ten units per gross acre (1105.E)."
+      },
+      "utility_rows": {
+        "value": [
+          {
+            "when": "Public sewer only",
+            "public_sewer": true,
+            "public_water": false,
+            "min_lot_sqft": 14000,
+            "section": "1105.A",
+            "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI"
+          },
+          {
+            "when": "Without public sewer",
+            "public_sewer": false,
+            "min_lot_sqft": 30000,
+            "section": "1105.A",
+            "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI"
+          }
+        ],
+        "section": "1105.A",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_front_ft": {
+        "value": 40,
+        "section": "1107.A",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "setback_side_ft": {
+        "value": 35,
+        "section": "1107.B",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'Side yards: 35 feet each.'"
+      },
+      "setback_rear_ft": {
+        "value": 25,
+        "section": "1107.C",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified"
+      },
+      "max_building_coverage": {
+        "value": 0.6,
+        "section": "1106",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "'maximum lot coverage ... 60 percent of the total lot area'."
+      },
+      "principal_max_height_ft": {
+        "value": 35,
+        "section": "1104",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "May rise to 45 ft with wider yards."
+      },
+      "accessory_structure_max_height_ft": {
+        "value": 15,
+        "section": "1110.2",
+        "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO_PT11LAPFILI",
+        "verified_on": "2026-11-29",
+        "confidence": "verified",
+        "note": "'one story in height or 15 feet'. Not in a front yard (1110.1)."
       }
     }
   }

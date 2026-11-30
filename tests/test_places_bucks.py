@@ -20,6 +20,11 @@ def test_towns_by_parcel_municipality() -> None:
     assert bucks.town_of("Doylestown Borough").rule_file == "pa_bucks_doylestown_borough"
     assert bucks.town_of("Doylestown Township").rule_file == "pa_bucks_doylestown"
     assert bucks.town_of("Bensalem Township").rule_file == "pa_bucks_bensalem"  # no ADU text: in since 2026-11-29
+    assert bucks.town_of("Warrington Township").rule_file == "pa_bucks_warrington"  # verified 2026-11-29
+    assert bucks.town_of("Newtown Township").rule_file == "pa_bucks_newtown"
+    assert bucks.town_of("Newtown Borough") is None  # a JMZO partner layer name, not the township
+    assert bucks.town_of("Perkasie Borough").rule_file == "pa_bucks_perkasie"
+    assert len(bucks.TOWNS) == 18
     assert bucks.town_of("Upper Makefield Township") is None  # no rule file: not a lot town
     assert bucks.town_of(None) is None
     assert "'Lower Southampton'" in bucks.OVERLAY_SQL  # the overlay layer drops "Township"
@@ -47,16 +52,28 @@ def test_layer_codes_take_the_rule_file_spelling() -> None:
     assert bucks.rule_code("R-1A", "pa_bucks_warwick", names) == "R1A"
     assert bucks.rule_code("R-4", "pa_bucks_bristol", names) == "R-4"  # not in the file: kept, then left out
     assert bucks.rule_code(" ", "pa_bucks_bristol", names) is None
+    assert bucks.rule_code("TC2", "pa_bucks_newtown", names) == "TC-2"
+    assert bucks.rule_code("R2-I", "pa_bucks_warrington", names) == "R2-I"
+    assert bucks.rule_code("R-1C", "pa_bucks_warrington", names) == "R-1C"  # not a district of the code: left out
+    assert bucks.rule_code("R-1B", "pa_bucks_perkasie", names) == "R-1B"
 
 
 def test_unmapped_districts_are_left_out() -> None:
     lots = pd.DataFrame(
         {
-            "rule_file": ["pa_bucks_bristol", "pa_bucks_bristol", "pa_bucks_plumstead", "pa_bucks_warminster"],
-            "zoning": ["R-3", "R-4", "R-4/CA-1", None],
+            "rule_file": [
+                "pa_bucks_bristol",
+                "pa_bucks_bristol",
+                "pa_bucks_plumstead",
+                "pa_bucks_warminster",
+                "pa_bucks_warrington",
+                "pa_bucks_warrington",
+                "pa_bucks_newtown",
+            ],
+            "zoning": ["R-3", "R-4", "R-4/CA-1", None, "RA", "RA-2", "PC"],
         }
     )
-    assert bucks.unmapped(lots).tolist() == [False, True, False, True]
+    assert bucks.unmapped(lots).tolist() == [False, True, False, True, False, True, True]
 
 
 def test_street_kinds() -> None:

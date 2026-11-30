@@ -21,6 +21,7 @@ SCENARIOS = ("today", "local_reform", "state_reform")
 LOCAL_CRS = {
     "philadelphia": 2272,
     "pittsburgh": 2272,
+    "allegheny_county": 2272,
     "allentown": 2272,
     "chester_county": 2272,
     "centre_county": 2272,
@@ -28,12 +29,15 @@ LOCAL_CRS = {
     "dauphin_county": 2272,
     "lancaster_county": 2272,
     "erie_county": 2271,  # Pennsylvania North: Erie is north of the South zone's band
+    "blair_county": 2272,  # Altoona, 40.5 N: inside the South zone's band (a South zone county)
     "cumberland_county": 2272,
     "northampton_county": 2272,
     "delaware_county": 2272,
     "york_county": 2272,
     "berks_county": 2272,
     "bucks_county": 2272,
+    "westmoreland_county": 2272,  # Hempfield and Murrysville, 40.19 to 40.53 N: inside the South zone's band
+    "butler_county": 2272,  # every town lies between the South zone's standard parallels (39 56' and 40 58')
 }
 PA_BOX = (-80.6, 39.6, -74.6, 42.4)  # lon / lat around Pennsylvania with a margin
 # Keys that would carry a person's name. The schema already forbids unknown keys in facts,

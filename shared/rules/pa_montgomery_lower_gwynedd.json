@@ -30,9 +30,19 @@
       "https://ecode360.com/print/LO1651?guid=13448247",
       "https://ecode360.com/print/LO1651?guid=13449190",
       "https://ecode360.com/print/LO1651?guid=13449387",
-      "https://ecode360.com/print/LO1651?guid=13448699"
+      "https://ecode360.com/print/LO1651?guid=13448699",
+      "https://ecode360.com/print/LO1651?guid=13448528",
+      "https://ecode360.com/print/LO1651?guid=13448562",
+      "https://ecode360.com/print/LO1651?guid=13448595",
+      "https://ecode360.com/print/LO1651?guid=13448299",
+      "https://ecode360.com/print/LO1651?guid=13448210",
+      "https://ecode360.com/print/LO1651?guid=13448162",
+      "https://ecode360.com/print/LO1651?guid=13448485",
+      "https://ecode360.com/print/LO1651?guid=13448442",
+      "https://ecode360.com/print/LO1651?guid=13448405",
+      "https://ecode360.com/print/LO1651?guid=13448371"
     ],
-    "verified_on": "2026-11-16",
+    "verified_on": "2026-11-29",
     "county": "Montgomery",
     "municipality_type": "township",
     "geoid": "4209144920",
@@ -57,7 +67,7 @@
       "No section read bars a use variance. Variances follow 1252.03(b)",
       "A lot held in single and separate ownership on 12-10-1985 that is below the lot area or width rules may get a variance (1299.06)"
     ],
-    "notes": "Zoning office: Lower Gwynedd Township, Code Official. Read in a browser on eCode360, one page at a time, on 2026-11-16, mostly in print view. Read: 1250.04 (definitions), Chapter 1252, the AA, AA-1, A, A-1, B, C, CD, CD-1 and E chapters in full, the A-2, E-1 and E-2 chapters in full, Chapter 1290, Chapter 1298 through 1298.19(h), and the New Laws page. Searched the MR, MD, D and 1296 chapters for dwelling uses and lot rules. Not read: the MF-1, MF-3, MF-3-A, MF-3-B, D-1 to D-4, F, F-1, PO and PO-2 chapters, the Lower Pike and MT overlays, Chapters 1254, 1292, 1294, 1295, 1299 and the rest of 1298. The code search was run for accessory dwelling, in-law, accessory apartment, family member, living quarters, ECHO, guest house, tenant house, caretaker, conversion, second dwelling, carriage house, granny, accessory suite, relative, servant and quarters. Height is measured to the highest point of the building (1250.04(a)(16)). MR is a planned district for a tract of at least 25 acres (1267.04). It has no row in the file."
+    "notes": "Zoning office: Lower Gwynedd Township, Code Official. Read in a browser on eCode360, one page at a time, on 2026-11-16, mostly in print view. Read: 1250.04 (definitions), Chapter 1252, the AA, AA-1, A, A-1, B, C, CD, CD-1 and E chapters in full, the A-2, E-1 and E-2 chapters in full, Chapter 1290, Chapter 1298 through 1298.19(h), and the New Laws page. Searched the MR, MD, D and 1296 chapters for dwelling uses and lot rules. Not read: the MF-1, MF-3, MF-3-A, MF-3-B, D-1 to D-4, F, F-1, PO and PO-2 chapters, the Lower Pike and MT overlays, Chapters 1254, 1292, 1294, 1295, 1299 and the rest of 1298. The code search was run for accessory dwelling, in-law, accessory apartment, family member, living quarters, ECHO, guest house, tenant house, caretaker, conversion, second dwelling, carriage house, granny, accessory suite, relative, servant and quarters. Height is measured to the highest point of the building (1250.04(a)(16)). MR is a planned district for a tract of at least 25 acres (1267.04). It has no row in the file. Second read 2026-11-29: the permitted-use sections of MF-1, MF-3, MF-3-A, MF-3-B, D, D-1 to D-4, F, F-1, PO and PO-2 read in print view (1272.02 to 1289.1). F also lets the Board of Supervisors authorize any other legitimate use not otherwise permitted by conditional use (1287.02(g)). Not read: the Lower Pike Overlay (Ch 1271), Ch 1294 and the other overlays."
   },
   "adu": {
     "term": {
@@ -92,18 +102,32 @@
           "E",
           "E-1",
           "E-2",
-          "MR"
+          "MR",
+          "MF-1"
         ],
         "not_permitted_in": [
           "MD",
-          "D"
+          "D",
+          "MF-3",
+          "MF-3-A",
+          "MF-3A",
+          "MF-3-B",
+          "MF-3B",
+          "D-1",
+          "D-2",
+          "D-3",
+          "D-4",
+          "F",
+          "F-1",
+          "PO",
+          "PO-2"
         ]
       },
-      "section": "1255.02, 1256.02, 1257.02, 1258.02, 1259.02, 1260.02, 1262.02, 1264.02, 1266.02, 1267, 1268.02, 1269.02, 1269A.02",
+      "section": "1255.02, 1256.02, 1257.02, 1258.02, 1259.02, 1260.02, 1262.02, 1264.02, 1266.02, 1267, 1268.02, 1269.02, 1269A.02, 1272.02, 1276.02, 1278.02, 1279.02, 1280.02, 1282.02, 1284.02, 1285.02, 1286.02, 1287.02, 1288.02, 1289.02, 1289.1",
       "url": "https://ecode360.com/print/LO1651?guid=13447999",
       "verified_on": "2026-11-16",
       "confidence": "secondary",
-      "note": "The family definition reaches a dwelling. Each residential district permits one single-family detached dwelling, E, E-1 and E-2 through the A district uses, MR within its development plan. MD and D list no dwelling. The other nonresidential and multifamily districts were not read. MR is a planned district for a tract of at least 25 acres (1267.04), so a house there follows the approved plan. The file has no MR row"
+      "note": "The family definition reaches a dwelling. Each residential district permits one single-family detached dwelling, E, E-1 and E-2 through the A district uses, MR within its development plan. MD and D list no dwelling. The other nonresidential and multifamily districts were not read. MR is a planned district for a tract of at least 25 acres (1267.04), so a house there follows the approved plan. The file has no MR row. Read 2026-11-29: MF-1 permits 'Any use permitted in an \"A\" Residential District and as regulated therein' (1272.02(a)), so a house there takes the A figures. MF-3, MF-3-A and MF-3-B permit elderly housing and nursing or personal care only. D-1 to D-4, F, F-1, PO and PO-2 list no single-family dwelling (PO allows townhouses only by conditional use). The county zoning layer spells MF-3-A and MF-3-B as MF-3A and MF-3B, so both spellings are listed"
     },
     "status_outside": {
       "value": "not_addressed",

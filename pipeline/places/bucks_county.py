@@ -2,26 +2,29 @@
 
 One place (`bucks_county`, county FIPS 42017) holds the lots of several towns. Each lot carries its town's
 rule file in `rule_file`, and pipeline/build_lots.py resolves the rules per lot with it. A town joins when
-its rule file is verified in towns_index.json, the code gives the ADU a path (by right or special
-exception) and the county's compiled zoning layer names its residential districts (TOWNS, checked
-2026-11-27). Lots in a district the town's rule file does not name are left out (drop_unmapped), as in
+its rule file is verified in towns_index.json and the county's compiled zoning layer names its residential
+districts (TOWNS, checked 2026-11-27 and 2026-11-29); a town whose code has no ADU text joins too (below). Lots in a district the town's rule file does not name are left out (drop_unmapped), as in
 Dauphin County.
 
     python -m pipeline.places.bucks_county download   # fetch each layer once
     python -m pipeline.places.bucks_county build      # lots, buildings, streets, alleys
     python -m pipeline.places.bucks_county check      # join test on 1,000 random lots
 
-Towns (fifteen). With an ADU path (eight): Bristol township (accessory apartment, special exception), Warminster (accessory in-law
+Towns (eighteen). With an ADU path (eight before 2026-11-29, ten since): Bristol township (accessory apartment, special exception), Warminster (accessory in-law
 dwelling, by right, family only), Doylestown borough (ADU, special exception), Doylestown township (ADU,
 by right), Lower Southampton (accessory in-law dwelling, by right, family only), Warwick (accessory family
 apartment, special exception, family only), Plumstead (accessory dwelling B11, by right, relatives or
 caretakers) and New Britain township (accessory dwelling H14, by right in C/R and WS, relatives or farm
-or estate employees).
+or estate employees). Since 2026-11-29 also Warrington (multigenerational apartment H1, special exception,
+relatives of the owner, inside the house) and Newtown township (residential accessory apartment H-3.4 of the
+Joint Municipal Zoning Ordinance, by right in the residential districts).
 
-With no ADU text in the code (seven, in since 2026-11-29): Bensalem, Middletown, Northampton, Falls, Lower
-Makefield, Bristol borough and Quakertown. Today their lots answer no (a use variance only, or no path at all
-where Quakertown bars a use variance); HB 2186 would allow one. They were left out until then, as Dauphin and
-Erie Counties still leave theirs out. Drafted rule files (Warrington, Newtown, Perkasie) wait for their review.
+With no ADU text in the code (eight, in since 2026-11-29): Bensalem, Middletown, Northampton, Falls, Lower
+Makefield, Bristol borough, Quakertown and Perkasie. Today their lots answer no (a use variance only, or no path
+at all where Quakertown bars a use variance); HB 2186 would allow one. They were left out until then, as Dauphin
+and Erie Counties still leave theirs out. Warrington, Newtown and Perkasie were drafted until their review of
+2026-11-29 (round 2C). Warrington's layer codes RA-2 and R-1C are not districts of its code (370-401) and
+Newtown's EIR, LI, MS, O-LI, PC and POS have no row in its file: those lots are left out (drop_unmapped).
 
 Sources (Bucks County GIS on ArcGIS Online, org SP47Tddf7RK32lBU; DVRPC; the Census; FEMA; OSM; Microsoft):
 
@@ -113,7 +116,8 @@ class Town:
     overlay_muni: str = ""  # Municipality in the overlay layer, where it differs
 
 
-# Verified rule files with an ADU path (checked 2026-11-27 against towns_index.json), by population.
+# Verified rule files with an ADU path (checked 2026-11-27 against towns_index.json), by population. The three
+# towns verified 2026-11-29 are at the end.
 TOWNS: tuple[Town, ...] = (
     Town("Bristol Township", "Bristol township", "4201708768", "pa_bucks_bristol"),
     Town("Warminster Township", "Warminster township", "4201780952", "pa_bucks_warminster"),
@@ -139,13 +143,21 @@ TOWNS: tuple[Town, ...] = (
     Town("Lower Makefield Township", "Lower Makefield township", "4201744968", "pa_bucks_lower_makefield"),
     Town("Bristol Borough", "Bristol borough", "4201708760", "pa_bucks_bristol_borough"),
     Town("Quakertown Borough", "Quakertown borough", "4201763048", "pa_bucks_quakertown"),
+    # Verified 2026-11-29 (round 2C, drafted before). Warrington: H1 multigenerational apartment (special
+    # exception). Newtown: JMZO 803 H-3.4 residential accessory apartment (by right). Perkasie: no ADU text
+    # (a use variance), joins under the town policy as the seven above.
+    Town("Warrington Township", "Warrington township", "4201781048", "pa_bucks_warrington"),
+    Town("Newtown Township", "Newtown township", "4201754192", "pa_bucks_newtown"),
+    Town("Perkasie Borough", "Perkasie borough", "4201759384", "pa_bucks_perkasie"),
 )
 # Verified Bucks County rule files left out, and why. Empty since 2026-11-29: the seven towns whose code does not
-# address ADUs joined TOWNS (see there). Drafted files (Warrington, Newtown, Perkasie) are not listed: they wait.
+# address ADUs joined TOWNS (see there), and Warrington, Newtown and Perkasie joined once verified that day.
 LEFT_OUT: dict[str, str] = {}
 MUNI_SQL = ",".join(f"'{t.muni}'" for t in TOWNS)
 OVERLAY_SQL = ",".join(f"'{t.overlay_muni or t.muni}'" for t in TOWNS)
-# Lon/lat box around the fifteen towns (TIGERweb extent -75.370, 40.049, -74.722, 40.452, rounded out).
+# Lon/lat box around the eighteen towns (TIGERweb extent -75.370, 40.049, -74.722, 40.452, rounded out; the three
+# towns of 2026-11-29 lie inside it: Warrington -75.214 to -75.111, Newtown -74.986 to -74.888, Perkasie
+# -75.312 to -75.275 W, 40.211 to 40.389 N).
 TOWNS_BBOX = (-75.38, 40.04, -74.71, 40.46)
 
 # Layer codes spelled differently from the rule file, where dropping hyphens does not match them.
@@ -638,8 +650,9 @@ def drop_unmapped(lots: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 def drop_conditional_use(lots: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """Lots whose path is a conditional use are left out (no such path in the lot record). None expected:
-    the eight towns with a path have it by right or special exception, and the seven with no ADU text have no
-    conditional use. Probed from the rule files."""
+    the ten towns with a path have it by right or special exception, and the eight with no ADU text have no
+    conditional use. Newtown's RI and RI-A rows have one, but the layer draws no RI or RI-A in Newtown. Probed
+    from the rule files."""
     keys = mont.conditional_use_keys(lots)
     if not keys:
         return lots

@@ -39,7 +39,7 @@ describe('ParcelIQ moves the map to a place', () => {
     expect(lotPlaceOf('Lancaster township')).toBe('lancaster_county');
     expect(lotPlaceOf('Downingtown')).toBe('chester_county');
     expect(lotPlaceOf('Scranton')).toBeNull();
-    expect(lotPlaceOf('Allegheny County')).toBeNull();
+    expect(lotPlaceOf('Allegheny County')).toBe('allegheny_county'); // the suburbs' place, beside Pittsburgh
   });
 
   it('every lot town, by its Census name and its short name, moves to its place', () => {

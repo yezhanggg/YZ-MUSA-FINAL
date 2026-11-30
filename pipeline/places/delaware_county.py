@@ -7,7 +7,8 @@ Towns whose code does not address ADUs are in, as in Montgomery County: the reso
 variance with the reason, and the state reform scenario still reads. Lots whose path is a conditional use
 are left out (drop_conditional_use, as West Vincent BV in chester_county.py). Lots in a district the town's
 rule file does not list keep the layer's code and take the file's fallback path, as in Chester County.
-Left out: Newtown township and Lansdowne borough (rule files drafted, not verified).
+Lansdowne borough joined 2026-11-29 once its rule file was verified (round 2C; no ADU text, a use variance).
+Left out: Newtown township (rule file drafted, not verified).
 
     python -m pipeline.places.delaware_county download   # fetch each layer once
     python -m pipeline.places.delaware_county build      # lots, buildings, streets, alleys
@@ -109,7 +110,7 @@ class Town:
     adu_path: bool  # the code names an ADU-like use (False: not addressed, a use variance)
 
 
-# Verified rule files (towns_index.json, checked 2026-11-27), largest first.
+# Verified rule files (towns_index.json, checked 2026-11-27), largest first; Lansdowne (verified 2026-11-29) last.
 TOWNS: tuple[Town, ...] = (
     Town(16, "Upper Darby township", "Upper Darby Township", "4204579000", "pa_delaware_upper_darby", True),
     Town(22, "Haverford township", "Haverford Township", "4204533144", "pa_delaware_haverford", False),
@@ -139,10 +140,12 @@ TOWNS: tuple[Town, ...] = (
     Town(10, "Clifton Heights borough", "Clifton Heights Borough", "4204514264", "pa_delaware_clifton_heights", False),
     Town(26, "Media borough", "Media Borough", "4204548480", "pa_delaware_media", True),
     Town(43, "Swarthmore borough", "Swarthmore Borough", "4204575648", "pa_delaware_swarthmore", True),
+    # Verified 2026-11-29 (round 2C). No ADU text (330-27G and 330-22N(2) bar conversions): a use variance. The
+    # layer names its six districts (NR, TN, NB, GB, CBD, BAM; map last revised 05/2008); TOD is an overlay.
+    Town(23, "Lansdowne borough", "Lansdowne Borough", "4204541440", "pa_delaware_lansdowne", False),
 )
 LEFT_OUT: dict[str, str] = {
     "pa_delaware_newtown": "rule file drafted, not verified",
-    "pa_delaware_lansdowne": "rule file drafted, not verified",
 }
 MUNI_SQL = ",".join(str(t.muni) for t in TOWNS)
 ZONING_SQL = ",".join(f"'{t.zoning_name}'" for t in TOWNS)

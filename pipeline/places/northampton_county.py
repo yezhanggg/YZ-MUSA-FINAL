@@ -1,25 +1,25 @@
-"""Northampton County lot data: download, build and check, for the towns with a verified rule file and an ADU path.
+"""Northampton County lot data: download, build and check, for the towns with a verified rule file.
 
 One place (`northampton_county`, county FIPS 42095) holds the lots of several towns. Each lot names its
 town's rule file in `rule_file`, and pipeline/build_lots.py resolves the rules per lot with it. A town
-joins when its rule file is verified in towns_index.json, the code gives the ADU a path and a public zoning
-layer names its districts (TOWNS, checked 2026-11-27).
+joins when its rule file is verified in towns_index.json and a public zoning layer names its districts
+(TOWNS, checked 2026-11-29). A town whose code gives no ADU path today joins too: its lots read no today and
+by right under HB 2186. Towns whose only path is a conditional use are left out.
 
     python -m pipeline.places.northampton_county download   # fetch each layer once
     python -m pipeline.places.northampton_county build      # lots, buildings, streets
     python -m pipeline.places.northampton_county check      # join test on 1,000 random lots
 
 Towns: Bethlehem city (its Northampton County part only), Easton city, Bethlehem township, Lower Saucon
-township and Wilson borough. Bethlehem straddles Lehigh and Northampton. The app's registry is one place
-per county and Lehigh (42077) is the allentown place, so the lots of Bethlehem's Lehigh part are not here
-(`check` counts them from the city's own parcel layer: lehigh_part_of_bethlehem). Left out (LEFT_OUT):
+township, Wilson borough and Hanover township (pa_northampton_hanover: no ADU text and the Zoning Hearing
+Board may not grant a use variance, 185-52D(2), so no path today, as Quakertown in bucks_county.py).
+Bethlehem straddles Lehigh and Northampton. The app's registry is one place per county and Lehigh (42077)
+is the allentown place, so the lots of Bethlehem's Lehigh part are not here (`check` counts them from the
+city's own parcel layer: lehigh_part_of_bethlehem). Left out (LEFT_OUT):
 
 - Forks township (pa_northampton_forks): the code defines an accessory apartment but no district lists it,
   and a use listed nowhere may be a conditional use (200-79F). Every district resolves to a conditional
   use, which the lot record cannot hold (as West Vincent BV in chester_county.py).
-- Hanover township (pa_northampton_hanover): no ADU text and the Zoning Hearing Board may not grant a use
-  variance (185-52D(2)), so no path (not allowed today). It joins with one line in TOWNS (parcel MUNI 14,
-  LVPC MUNICODE 22): the LVPC layer names its districts.
 
 Sources (all public ArcGIS Online layers; the county publishes no free download of its own):
 
@@ -34,7 +34,7 @@ Sources (all public ArcGIS Online layers; the county publishes no free download 
   out), Easton General Code map EA2741 (2022-07-20, the
   map of the city's eCode360 code; the street corridor and innovation overlays are drawn as their own
   polygons, CHSCO, SSIO ..., and read as the base district plus the overlay). Bethlehem township, Lower
-  Saucon and Wilson: the Lehigh Valley Planning Commission's regional zoning layer (`LV_Zoning`, codes
+  Saucon, Wilson and Hanover: the Lehigh Valley Planning Commission's regional zoning layer (`LV_Zoning`, codes
   prefixed with the LVPC municipality number, last edits 2021-04).
 - Historic districts: City of Bethlehem (`COB CED Historic Districts and Landmarks`) and Easton (General
   Code historic district overlay, 2022). Flags only; no rule file has a historic ADU path.
@@ -124,7 +124,7 @@ class Town:
     lvpc: int | None = None  # LVPC MUNICODE, for towns read from LV_Zoning
 
 
-# Verified rule files with an ADU path (towns_index.json, checked 2026-11-27).
+# Verified rule files (towns_index.json, checked 2026-11-29). Hanover has no ADU path today.
 TOWNS: tuple[Town, ...] = (
     Town("bethlehem", "04", "Bethlehem city", "4209506088", "pa_northampton_bethlehem", "zoning_bethlehem"),
     Town("easton", "10", "Easton city", "4209521648", "pa_northampton_easton", "zoning_easton"),
@@ -139,18 +139,18 @@ TOWNS: tuple[Town, ...] = (
     ),
     Town("lower_saucon", "19", "Lower Saucon township", "4209545104", "pa_northampton_lower_saucon", "zoning_lvpc", 30),
     Town("wilson", "37", "Wilson borough", "4209585592", "pa_northampton_wilson", "zoning_lvpc", 61),
+    Town("hanover", "14", "Hanover township", "4209532432", "pa_northampton_hanover", "zoning_lvpc", 22),
 )
 # Verified Northampton County rule files left out, and why (see the module notes).
 LEFT_OUT: dict[str, str] = {
     "pa_northampton_forks": "every district resolves to a conditional use (no district lists the accessory "
     "apartment, 200-79F); the lot record has no conditional use path",
-    "pa_northampton_hanover": "no ADU text and no use variance (185-52D(2)): no ADU path, not allowed today",
 }
 MUNI_SQL = ",".join(f"'{t.muni}'" for t in TOWNS)
 LVPC_SQL = ",".join(str(t.lvpc) for t in TOWNS if t.lvpc)
 BETHLEHEM_LEHIGH_GEOID = "4207706088"  # Bethlehem city, Lehigh County part
-# Loose lon/lat box around the five towns (streets, flood, ZCTAs, Microsoft tiles).
-TOWNS_BBOX = (-75.43, 40.52, -75.17, 40.73)
+# Loose lon/lat box around the six towns (streets, flood, ZCTAs, Microsoft tiles). Hanover reaches -75.4304.
+TOWNS_BBOX = (-75.44, 40.52, -75.17, 40.73)
 
 
 @dataclass(frozen=True)
@@ -181,7 +181,7 @@ LAYERS: tuple[Layer, ...] = (
         LIC_PARCELS,
         "PARCEL_ID,CAMA_ID,MUNI,LOCATION,LUC,GLA_SQFT,STORIES,YEAR_BUILT,BLDG_STYLE,ASSMNT_AC",
         where=f"MUNI in ({MUNI_SQL})",
-        note="County tax parcels with the assessor's attributes, the five towns (MUNI). Only id, municipality, "
+        note="County tax parcels with the assessor's attributes, the six towns (MUNI). Only id, municipality, "
         "location, land use code, living area, stories, year built, style and acres are requested. Owner, "
         "mailing, value and sale fields stay on the server",
     ),

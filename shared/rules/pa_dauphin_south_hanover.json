@@ -4,7 +4,7 @@
     "instrument": "Township of South Hanover Zoning Ordinance (Chapter 27 Zoning, Ord. No. 2-1995 of 4-11-1995, as amended), as published on eCode360",
     "kind": "place",
     "status": "in_force",
-    "status_detail": "eCode360 SO2457, Township of South Hanover, PA. 27-1401 names 'the Township of South Hanover Dauphin County, Pennsylvania', and the township website (southhanover.org, Code of Ordinances) links its code to eCode360, so this is South Hanover township, Dauphin County. Every district's uses and figures are text in Chapter 27. The one attachment is a sign table. New Laws: none listed",
+    "status_detail": "eCode360 SO2457, Township of South Hanover, PA. 27-1401 names 'the Township of South Hanover Dauphin County, Pennsylvania', and the township website (southhanover.org, Code of Ordinances) links its code to eCode360, so this is South Hanover township, Dauphin County. Every district's uses and figures are text in Chapter 27. The one attachment is a sign table. New Laws: none listed Rechecked 2026-11-29 in a browser: eCode360 still 'Code 2023-10-10' with 'no known new laws'. The township's Code of Ordinances page still says later amendments may not be online and posts the draft data center ordinance. A web search found no 2024 to 2026 zoning amendment. No public South Hanover zoning layer was found (ArcGIS Online search, General Code's map org): the Dauphin County generalized zoning layer (TCRP_CountyZoning_Dauphin, 2018) names its districts R-A, R-C, R-M, R-MH, R-S, R-U, V, ESC, C-H, F-P and O-P.",
     "effective_date": null,
     "source_urls": [
       "https://ecode360.com/SO2457",

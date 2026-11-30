@@ -25,9 +25,11 @@
       "https://ecode360.com/print/NE2408?guid=32031453",
       "https://ecode360.com/print/NE2408?guid=31482073",
       "https://ecode360.com/print/NE2408?guid=31482650",
-      "https://ecode360.com/print/NE2408?guid=31483107"
+      "https://ecode360.com/print/NE2408?guid=31483107",
+      "https://ecode360.com/attachment/324515/NE2408-027a%20Table%20of%20Use%20Regulations.pdf",
+      "https://ecode360.com/attachment/324515/NE2408-027g%20Zoning%20Map.pdf"
     ],
-    "verified_on": "2026-11-15",
+    "verified_on": "2026-11-29",
     "county": "Montgomery",
     "municipality_type": "township",
     "geoid": "4209153664",
@@ -50,8 +52,7 @@
       "Off-street parking: two spaces for a detached dwelling of three bedrooms or less (27-1916)",
       "A D5 golf course-residential community, 'A planned development which combines residential uses with a golf course', is a use by right in R-25 (27-602.1M). It may include twins and duplexes, at most 0.85 dwelling units per acre (27-305.4E). It is a development of a whole tract, not a second unit on a house lot. Its tract minimum was not read"
     ],
-    "notes": "Zoning office: New Hanover Township, Zoning Officer. Read in a browser on eCode360, one page at a time, on 2026-11-15, in print view. Searched the code for accessory dwelling, in-law, accessory apartment, accessory suite, ECHO, elder cottage, granny, carriage house, tenant house, second dwelling, caretaker, farm dwelling, relative, family member, living quarters and two-family. The search did not surface the F32 'accessory dwelling unit' text, which was found by reading 27-305. Read: Part 2 (definitions), Parts 4 to 9, 14, 15, 16 and 17 (every district's use list and figures), Part 19 and 27-2209. Read in part: Part 3 (27-301 to 27-304, 27-306, and in 27-305 the agricultural and residential uses A1 to B11, F22 to F24, F32 to F34), Part 22 and Part 26 (27-2605, 27-2606). Not read: Part 1, Part 18 (oil and gas), Parts 20, 21, 23 to 25, 27 to 29, the rest of 27-305 and the PDF attachments (Table of Use Regulations, zoning map). 27-403.2 sets 10% building coverage for a detached dwelling in R-2, while the 27-305.2A(2) table shows 15%. Height is measured at the front of the building to the mean height of the highest roof. Read later on 2026-11-15: 27-602 and 27-603 (R-25), and part of 27-305.4E (D5). 27-603.1 says '35 feet and 2 1/2 stories'. 27-703.1 (R-15) says 'whichever is greater', so no story limit is stored for R-15.",
-    "code_caution": "27-104 still names a TN Traditional Neighborhood, a CB-2 Commercial Business and an HI Heavy Industrial district, but the chapter gives none of them a use list. Part 12 is reserved and Part 16 (HI) was repealed. The zoning map is a PDF that was not checked. If the map still shows TN or CB-2, a lot there has no use list to read. Ask the zoning officer"
+    "notes": "Zoning office: New Hanover Township, Zoning Officer. Read in a browser on eCode360, one page at a time, on 2026-11-15, in print view. Searched the code for accessory dwelling, in-law, accessory apartment, accessory suite, ECHO, elder cottage, granny, carriage house, tenant house, second dwelling, caretaker, farm dwelling, relative, family member, living quarters and two-family. The search did not surface the F32 'accessory dwelling unit' text, which was found by reading 27-305. Read: Part 2 (definitions), Parts 4 to 9, 14, 15, 16 and 17 (every district's use list and figures), Part 19 and 27-2209. Read in part: Part 3 (27-301 to 27-304, 27-306, and in 27-305 the agricultural and residential uses A1 to B11, F22 to F24, F32 to F34), Part 22 and Part 26 (27-2605, 27-2606). Not read: Part 1, Part 18 (oil and gas), Parts 20, 21, 23 to 25, 27 to 29, the rest of 27-305 and the PDF attachments (Table of Use Regulations, zoning map). 27-403.2 sets 10% building coverage for a detached dwelling in R-2, while the 27-305.2A(2) table shows 15%. Height is measured at the front of the building to the mean height of the highest roof. Read later on 2026-11-15: 27-602 and 27-603 (R-25), and part of 27-305.4E (D5). 27-603.1 says '35 feet and 2 1/2 stories'. 27-703.1 (R-15) says 'whichever is greater', so no story limit is stored for R-15. Second read 2026-11-29: the Table of Use Regulations (27 Attachment 1) was read as text. Rows B1, B8 Residential Conversion (S in R-2, R-2M, R-25, R-15, R-5 and RV, P in every VMU column, N in CB-2, CC, LI and TN), F32 Dwelling in Combination (S in R-25, R-15, R-5 and LI, P in CC and VMU) and A8 Farm Unit (P in R-2 to R-5 and LI) agree with the file, and no row names an accessory dwelling. The Zoning Map (27 Attachment 7, amended by Ord. No. 22-06, 6-2-2022) was viewed: its legend shows only LI, VMU, R-15, R-2, R-25, R-2M, R-5, RV and CC, and the county zoning layer (February 2022) has the same nine codes. TN, CB-2 and HI are named in 27-104 and the table but are not mapped."
   },
   "adu": {
     "term": {
@@ -462,6 +463,16 @@
         "verified_on": "2026-11-15",
         "confidence": "verified",
         "note": "Any building accessory to a dwelling at the setback line is limited to 14 ft. It may be 1 ft taller for every 2 ft it stands farther from the setback line, up to 25 ft"
+      },
+      "figures_in_dispute": {
+        "value": {
+          "max_building_coverage": 0.15
+        },
+        "section": "27-305.2A(2)",
+        "url": "https://ecode360.com/print/NE2408?guid=31480915",
+        "verified_on": "2026-11-29",
+        "confidence": "secondary",
+        "note": "27-403.2 sets building coverage of 10% for a detached dwelling in R-2. The table in 27-305.2A(2) shows 15%. The file keeps the lower figure"
       }
     },
     "R-2M": {

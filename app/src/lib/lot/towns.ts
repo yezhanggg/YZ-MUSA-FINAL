@@ -1,7 +1,7 @@
 // The municipalities that have lot records. A city place (pittsburgh) is one town. A county place (chester_county)
 // holds several towns, and each of its lots follows its own town's rule file: the town of a lot is that rule file.
 // Names, GEOIDs and code links are shared/rules/towns_index.json's (towns.test.ts checks them against it).
-import { PLACE_BY_COUNTY } from './load.js';
+import { LOT_PLACE_IDS, placeOfLotId } from './load.js';
 import type { LotRecord } from './types.js';
 
 export interface LotTown {
@@ -137,11 +137,11 @@ const ALL_TOWNS: readonly LotTown[] = [
   { file: 'pa_lancaster_west_lampeter', geoid: '4207183256', name: 'West Lampeter township', place: 'lancaster_county', code_url: 'https://ecode360.com/11694778' },
 ];
 
-const REGISTERED = new Set(Object.values(PLACE_BY_COUNTY));
+const REGISTERED = new Set(LOT_PLACE_IDS);
 
 /** Towns with lot records today (their place is in the loader's registry), in registry order. */
 export const LOT_TOWNS: readonly LotTown[] = ALL_TOWNS.filter((t) => REGISTERED.has(t.place)).sort(
-  (a, b) => Object.values(PLACE_BY_COUNTY).indexOf(a.place) - Object.values(PLACE_BY_COUNTY).indexOf(b.place),
+  (a, b) => LOT_PLACE_IDS.indexOf(a.place) - LOT_PLACE_IDS.indexOf(b.place),
 );
 
 const BY_FILE = new Map(LOT_TOWNS.map((t) => [t.file, t]));
@@ -175,7 +175,7 @@ export function lotTownOf(rec: LotRecord | null | undefined): LotTown | null {
       if (t) return t;
     }
   }
-  const place = rec.lot.place ?? PLACE_BY_COUNTY[rec.lot.id.slice(0, 5)];
+  const place = rec.lot.place ?? placeOfLotId(rec.lot.id);
   const only = place ? townsOfPlace(place) : [];
   return only.length === 1 ? only[0] : null;
 }
