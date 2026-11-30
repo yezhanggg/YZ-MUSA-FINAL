@@ -92,11 +92,13 @@ describe('ParcelIQ moves the map to a place', () => {
   });
 
   it('a lot town name that towns of other counties also have asks, with the town outlines', () => {
-    for (const name of ['Penn', 'Hanover', 'Bethel', 'Upper Providence', 'Concord', 'Thornbury', 'Schuylkill']) {
+    for (const name of ['Penn', 'Bethel', 'Upper Providence', 'Concord', 'Thornbury', 'Schuylkill']) {
       const opts = ambiguous(name, true);
       expect(opts, name).not.toBeNull();
       expect(opts!.filter((o) => o.place).length, name).toBe(1);
     }
+    // Two lot towns of one name in two places (Nov 29, 2026): Hanover borough, York, and Hanover township, Northampton.
+    expect((ambiguous('Hanover', true) ?? []).filter((o) => o.place).map((o) => o.place).sort()).toEqual(['northampton_county', 'york_county']);
     expect(ambiguous('Upper Providence', true)?.map((o) => o.label)).toEqual(['Upper Providence township, Montgomery County', 'Upper Providence township, Delaware County']);
     expect(ambiguous('Schuylkill', true)?.[0]).toEqual({ label: 'Schuylkill County', place: null });
     expect(lotPlaceOf('Penn township, Lancaster County', towns)).toBe('lancaster_county');

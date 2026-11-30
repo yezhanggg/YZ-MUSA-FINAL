@@ -24,7 +24,7 @@ describe('Chester County lots (a county place with several towns)', () => {
     expect(placeOfGeoid('42029302400')).toBe('chester_county');
     expect(fixture('wch_detached').lot.place).toBe('chester_county');
     expect(townsOfPlace('chester_county').map((t) => t.name).slice(0, 5)).toEqual(['West Chester borough', 'Phoenixville borough', 'West Vincent township', 'Malvern borough', 'East Brandywine township']);
-    expect(townsOfPlace('chester_county')).toHaveLength(21); // 14, plus 7 with no ADU path today (Nov 29)
+    expect(townsOfPlace('chester_county')).toHaveLength(22); // 14, 7 with no ADU path today and Upper Uwchlan (Nov 29)
   });
 
   it('a lot resolves to its own town from its rule file, and a record field wins when the build writes one', () => {
@@ -53,7 +53,7 @@ describe('Chester County lots (a county place with several towns)', () => {
   it('the right panel and Test a lot here know the town, not only the county', () => {
     expect(hasLotTesting(WEST_CHESTER)).toBe(true);
     expect(hasLotTesting('4202715136')).toBe(true); // College township, Centre County
-    expect(hasLotTesting('4209100156')).toBe(false); // Abington: no lot records
+    expect(hasLotTesting('4209121600')).toBe(false); // East Norriton: no lot records
     expect(codeLink(undefined, WEST_CHESTER)).toEqual({ href: 'https://ecode360.com/6471979', label: 'Zoning code' });
   });
 
@@ -65,7 +65,7 @@ describe('Chester County lots (a county place with several towns)', () => {
     expect(lotPlaceOfTown(WEST_CHESTER, 'West Chester borough')).toBe('chester_county');
     expect(lotPlaceOfTown('4207784528', 'Whitehall township')).toBeNull();
     expect(lotPlacesText()).toMatch(/Chester County \(West Chester, Phoenixville, West Vincent Township, Malvern, East Brandywine Township, /);
-    expect(lotPlacesText()).toMatch(/Centre County \(College Township, State College\)/);
+    expect(lotPlacesText()).toMatch(/Centre County \(College Township, State College, Ferguson Township, Patton Township\)/);
     const hit = matchAddress('307 W Marshall Street', [{ lot_id: lot.lot.id, tract: '42029302400', place: 'chester_county', town: 'West Chester borough', address: '307 W MARSHALL ST' }]);
     expect(hit[0]).toMatchObject({ lot_id: '42029-1-4-50', town: 'West Chester borough' });
   });

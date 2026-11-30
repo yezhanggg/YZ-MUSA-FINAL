@@ -23,7 +23,7 @@ export const CACHE_TRACTS = 12;
  * town; a county place (chester_county) holds the lots of several towns (lib/lot/towns.ts). A county with a second
  * place (Allegheny: pittsburgh, then allegheny_county) is split by tract in COUNTY_SPLITS (countySplits.ts): use
  * placesOfCounty, placeOfGeoid and LOT_PLACE_IDS rather than this table's values. */
-export const PLACE_BY_COUNTY: Readonly<Record<string, string>> = { '42003': 'pittsburgh', '42101': 'philadelphia', '42077': 'allentown', '42029': 'chester_county', '42027': 'centre_county', '42091': 'montgomery_county', '42043': 'dauphin_county', '42049': 'erie_county', '42041': 'cumberland_county', '42095': 'northampton_county', '42017': 'bucks_county', '42133': 'york_county', '42045': 'delaware_county', '42071': 'lancaster_county' };
+export const PLACE_BY_COUNTY: Readonly<Record<string, string>> = { '42003': 'pittsburgh', '42101': 'philadelphia', '42077': 'allentown', '42029': 'chester_county', '42027': 'centre_county', '42091': 'montgomery_county', '42043': 'dauphin_county', '42049': 'erie_county', '42041': 'cumberland_county', '42095': 'northampton_county', '42017': 'bucks_county', '42133': 'york_county', '42045': 'delaware_county', '42071': 'lancaster_county', '42013': 'blair_county', '42019': 'butler_county' };
 
 export type LotLoadErrorKind = 'not_found' | 'offline' | 'server' | 'bad_data' | 'version_mismatch' | 'aborted';
 

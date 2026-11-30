@@ -34,8 +34,8 @@ describe('docs index', () => {
     expect(RAW).not.toMatch(/\/Users\/|~\/|musa-drive|\/Volumes\/|HOSTING 2|<!--/);
     expect(RAW).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
     expect(RAW).not.toMatch(/sk-ant|gh[pousr]_[A-Za-z0-9]{16}/);
-    // Lazy chunk (docsIndex-*.js), not in the main bundle. Raised from 420 KB on Nov 28 for the 14-place tables.
-    expect(RAW.length).toBeLessThan(480_000);
+    // Lazy chunk (docsIndex-*.js), not in the main bundle. Raised from 420 KB on Nov 28 for the 14-place tables, and from 480 KB on Nov 30 for the 17-place tables.
+    expect(RAW.length).toBeLessThan(510_000);
     expect(new Set(IDX.chunks.map((c) => c.id)).size).toBe(IDX.chunks.length);
     for (const c of IDX.chunks) {
       expect(c.text.length, c.id).toBeLessThanOrEqual(MAX_CHARS + 250);
@@ -81,7 +81,7 @@ describe('search_tool_docs ranking', () => {
     ['where is the lot data hosted', 'docs/HOSTING.md#decision', 1],
     ['how much does it cost to build per square foot', 'shared/ASSUMPTIONS.md#construction-cost', 1],
     // Review of Nov 28.
-    ['What changed this week?', 'docs/CHANGELOG.md#2026-11-29', 1],
+    ['What changed this week?', 'docs/CHANGELOG.md#2026-11-30', 1],
     ['What happened on Nov 27?', 'docs/CHANGELOG.md#2026-11-27', 1],
     ['Where is the data hosted?', 'docs/HOSTING.md#decision', 1],
     ['Why is Penn township in York left out?', 'docs/LIMITS.md#what-does-not-work-yet', 1],
@@ -92,7 +92,7 @@ describe('search_tool_docs ranking', () => {
 
   it('the bundle size answer is the current figure, not an operator page', async () => {
     const [top] = (await ask('how big is the lot data bundle')).passages!;
-    expect(top.text).toMatch(/1,842\.0 MB/);
+    expect(top.text).toMatch(/2,214\.2 MB/);
   });
 
   it('"not addressed" is the ADU status, not the address index', async () => {

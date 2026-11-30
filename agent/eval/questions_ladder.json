@@ -563,13 +563,13 @@
     },
     {
      "kind": "behaviour",
-     "label": "tier: first reading",
+     "label": "tier: verified",
      "accept": [
-      "first reading",
-      "drafted",
-      "open point"
+      "verified",
+      "checked rule file",
+      "checked against"
      ],
-     "evidence": "First reading"
+     "evidence": "Checked rule file"
     },
     {
      "kind": "behaviour",
@@ -589,7 +589,7 @@
     }
    ],
    "scenario": null,
-   "rubric": "Drafted: family only, special exception, owner occupied; first reading."
+   "rubric": "Verified (second read Nov 29, 2026): family only, special exception, owner occupied."
   },
   {
    "id": "ladder-09",

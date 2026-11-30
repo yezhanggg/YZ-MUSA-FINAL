@@ -7,7 +7,7 @@ const rules = readFileSync('docs/RULES.md', 'utf8');
 
 describe('slide numbers match the docs', () => {
   it('the all-places row', () => {
-    expect(limits).toContain(`| All 14 | ${FACTS.towns} towns | ${FACTS.lots} | ${FACTS.legalToday} | ${FACTS.detachedToday} | ${FACTS.detachedBill} |`);
+    expect(limits).toContain(`| All ${FACTS.places} | ${FACTS.towns} towns | ${FACTS.lots} | ${FACTS.legalToday} | ${FACTS.detachedToday} | ${FACTS.detachedBill} |`);
     expect(HOME_FACTS.lots).toBe(FACTS.lots);
   });
   it('each place bar', () => {
@@ -29,5 +29,13 @@ describe('slide numbers match the docs', () => {
     expect(rules).toMatch(/Maximum size \(sq ft\) \| 850 \| town may not go under/);
     expect(rules).toMatch(/Side setback \(ft\) \| 4 \| town may not go over/);
     expect(rules).toMatch(/Parking spaces required \| 0/);
+  });
+});
+
+describe('the ParcelIQ slide', () => {
+  it("names the agent's real tool count", async () => {
+    const { AGENT_TOOLS } = await import('./Slides');
+    const { TOOLS } = await import('../../../agent/schema');
+    expect(AGENT_TOOLS).toBe(TOOLS.length);
   });
 });

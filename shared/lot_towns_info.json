@@ -14642,6 +14642,1432 @@
    ],
    "districts": {},
    "notes": []
+  },
+  "pa_bucks_warrington": {
+   "name": "Warrington township",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Warrington Township",
+     "mills": 25.79,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Central Bucks School District",
+    "levy": {
+     "name": "Central Bucks School District",
+     "mills": 154.9,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/32025905",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_bucks_newtown": {
+   "name": "Newtown township",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Newtown Township",
+     "mills": 17.115,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Council Rock School District",
+    "levy": {
+     "name": "Council Rock School District",
+     "mills": 149.9692,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/37786375",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_bucks_perkasie": {
+   "name": "Perkasie borough",
+   "county_fips": "42017",
+   "municipal_levies": [
+    {
+     "name": "Perkasie Borough",
+     "mills": 9.25,
+     "tax_year": "2026",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Pennridge School District",
+    "levy": {
+     "name": "Pennridge School District",
+     "mills": 144.3949,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bucks County 2026 Millage Rates (2026 township/borough, 2026/2027 school), 7/1/2026",
+      "url": "https://buckscounty.gov/DocumentCenter/View/27738/2026-MILLAGE-RATES-7_1_2026",
+      "date": "2026-07-01",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/10782252",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_chester_upper_uwchlan": {
+   "name": "Upper Uwchlan township",
+   "county_fips": "42029",
+   "municipal_levies": [
+    {
+     "name": "Upper Uwchlan Township",
+     "mills": 1.034,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Downingtown Area School District",
+    "levy": {
+     "name": "Downingtown Area School District",
+     "mills": 33.0268,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "County of Chester Tax Rates 2026 (2026 county, 2026 municipality, 2026/2027 school district), revised 6/24/2026",
+      "url": "https://www.chesco.org/DocumentCenter/View/85097",
+      "date": "2026-06-24",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/8342086",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_delaware_lansdowne": {
+   "name": "Lansdowne borough",
+   "county_fips": "42045",
+   "municipal_levies": [
+    {
+     "name": "Lansdowne Borough",
+     "mills": 7.3039,
+     "tax_year": "2026",
+     "source": {
+      "title": "Delaware County: 2026 Tax Rates (2026 county and municipal, 2026-2027 school), Updated 8/2026",
+      "url": "https://www.delcopa.gov/sites/default/files/2026-08/TaxRate.pdf",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "William Penn School District",
+    "levy": {
+     "name": "William Penn School District",
+     "mills": 34.29,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Delaware County: 2026 Tax Rates (2026 county and municipal, 2026-2027 school), Updated 8/2026",
+      "url": "https://www.delcopa.gov/sites/default/files/2026-08/TaxRate.pdf",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/8416464",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_york_dover": {
+   "name": "Dover township",
+   "county_fips": "42133",
+   "municipal_levies": [
+    {
+     "name": "Dover Township",
+     "mills": 1.6,
+     "tax_year": "2026",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Dover Area School District",
+    "levy": {
+     "name": "Dover Area School District",
+     "mills": 24.7931,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "York County: 2026-2027 York County Millage Rates, revised 07/15/2026",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/6309/2024-2025-YORK-COUNTY-TCs-AND-MILLAGE-RATES",
+      "date": "2026-07-15",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on American Legal",
+     "url": "https://codelibrary.amlegal.com/codes/dovertwp/latest/dovertwp_pa/0-0-0-24543",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_lancaster_east_hempfield": {
+   "name": "East Hempfield township",
+   "county_fips": "42071",
+   "municipal_levies": [
+    {
+     "name": "East Hempfield Township",
+     "mills": 1.51,
+     "tax_year": "2026",
+     "source": {
+      "title": "Millage Rates for 2026 County - Municipal & 2026-2027 School",
+      "url": "https://co.lancaster.pa.us/DocumentCenter/View/21140/2026-County-Municipal-and-2026-2027-School",
+      "date": "2026-06-29",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Hempfield School District",
+    "levy": {
+     "name": "Hempfield School District",
+     "mills": 19.8786,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Millage Rates for 2026 County - Municipal & 2026-2027 School",
+      "url": "https://co.lancaster.pa.us/DocumentCenter/View/21140/2026-County-Municipal-and-2026-2027-School",
+      "date": "2026-06-29",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/14043769",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_centre_ferguson": {
+   "name": "Ferguson township",
+   "county_fips": "42027",
+   "municipal_levies": [
+    {
+     "name": "Ferguson Township",
+     "mills": 3.172,
+     "tax_year": "2026",
+     "source": {
+      "title": "Centre County Real Estate Millage, 2026 County and Municipal, 2026-2027 School, revised 07/08/2026",
+      "url": "https://centrecountypa.gov/DocumentCenter/View/26631/Millage-Rates-2025-with-2024-2025-School-Millage-Rate",
+      "date": "2026-07-08",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "State College Area School District",
+    "levy": {
+     "name": "State College Area School District",
+     "mills": 54.8132,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Centre County Real Estate Millage, 2026 County and Municipal, 2026-2027 School, revised 07/08/2026",
+      "url": "https://centrecountypa.gov/DocumentCenter/View/26631/Millage-Rates-2025-with-2024-2025-School-Millage-Rate",
+      "date": "2026-07-08",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/30847049",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_centre_patton": {
+   "name": "Patton township",
+   "county_fips": "42027",
+   "municipal_levies": [
+    {
+     "name": "Patton Township",
+     "mills": 12.1,
+     "tax_year": "2026",
+     "source": {
+      "title": "Centre County Real Estate Millage, 2026 County and Municipal, 2026-2027 School, revised 07/08/2026",
+      "url": "https://centrecountypa.gov/DocumentCenter/View/26631/Millage-Rates-2025-with-2024-2025-School-Millage-Rate",
+      "date": "2026-07-08",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "State College Area School District",
+    "levy": {
+     "name": "State College Area School District",
+     "mills": 54.8132,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Centre County Real Estate Millage, 2026 County and Municipal, 2026-2027 School, revised 07/08/2026",
+      "url": "https://centrecountypa.gov/DocumentCenter/View/26631/Millage-Rates-2025-with-2024-2025-School-Millage-Rate",
+      "date": "2026-07-08",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/42483863",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_dauphin_susquehanna": {
+   "name": "Susquehanna township",
+   "county_fips": "42043",
+   "municipal_levies": [
+    {
+     "name": "Susquehanna Township",
+     "mills": 6.075,
+     "tax_year": "2026",
+     "source": {
+      "title": "Dauphin County Millage Rates for Real Estate Taxes Levied in the Year 2026",
+      "url": "https://www.dauphincounty.gov/docs/default-source/tax-assessments/2026-millage-rates-july.pdf",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    {
+     "name": "Susquehanna Township, library",
+     "mills": 0.35,
+     "tax_year": "2026",
+     "source": {
+      "title": "Dauphin County Millage Rates for Real Estate Taxes Levied in the Year 2026",
+      "url": "https://www.dauphincounty.gov/docs/default-source/tax-assessments/2026-millage-rates-july.pdf",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Susquehanna Township School District",
+    "levy": {
+     "name": "Susquehanna Township School District",
+     "mills": 23.807,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Dauphin County Millage Rates for Real Estate Taxes Levied in the Year 2026",
+      "url": "https://www.dauphincounty.gov/docs/default-source/tax-assessments/2026-millage-rates-july.pdf",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/28271832",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": [
+    "The county sheet flags hydrant and street light charges (H, L) that may not be in the township rate."
+   ]
+  },
+  "pa_cumberland_carlisle": {
+   "name": "Carlisle borough",
+   "county_fips": "42041",
+   "municipal_levies": [
+    {
+     "name": "Carlisle Borough",
+     "mills": 3.81,
+     "tax_year": "2026",
+     "source": {
+      "title": "Cumberland County: 2026 County and Municipal & 2026-27 School Tax Rates (revised 7/17/2026)",
+      "url": "https://www.cumberlandcountypa.gov/DocumentCenter/View/54757/2026-Tax-Rates",
+      "date": "2026-07-17",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Carlisle Area School District",
+    "levy": {
+     "name": "Carlisle Area School District",
+     "mills": 18.0986,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Cumberland County: 2026 County and Municipal & 2026-27 School Tax Rates (revised 7/17/2026)",
+      "url": "https://www.cumberlandcountypa.gov/DocumentCenter/View/54757/2026-Tax-Rates",
+      "date": "2026-07-17",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/10683915",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": [
+    "The county sheet gives Carlisle's several borough rates as one total."
+   ]
+  },
+  "pa_cumberland_hampden": {
+   "name": "Hampden township",
+   "county_fips": "42041",
+   "municipal_levies": [
+    {
+     "name": "Hampden Township",
+     "mills": 0.156,
+     "tax_year": "2026",
+     "source": {
+      "title": "Cumberland County: 2026 County and Municipal & 2026-27 School Tax Rates (revised 7/17/2026)",
+      "url": "https://www.cumberlandcountypa.gov/DocumentCenter/View/54757/2026-Tax-Rates",
+      "date": "2026-07-17",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Cumberland Valley School District",
+    "levy": {
+     "name": "Cumberland Valley School District",
+     "mills": 12.9229,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Cumberland County: 2026 County and Municipal & 2026-27 School Tax Rates (revised 7/17/2026)",
+      "url": "https://www.cumberlandcountypa.gov/DocumentCenter/View/54757/2026-Tax-Rates",
+      "date": "2026-07-17",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on Municode",
+     "url": "https://library.municode.com/pa/hampden_township/codes/code_of_ordinances?nodeId=CH27ZO",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_northampton_hanover": {
+   "name": "Hanover township",
+   "county_fips": "42095",
+   "municipal_levies": [
+    {
+     "name": "Hanover Township",
+     "mills": 4.15,
+     "tax_year": "2026",
+     "source": {
+      "title": "County of Northampton, Assessment Division: 2026-2027 Millage Rates as of January 1, 2026",
+      "url": "https://www.ncpub.org/_web/content/pdffiles/Millage%20rates%20as%20of%20January%201%202026.pdf",
+      "date": "2026-01-01",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Bethlehem Area School District",
+    "levy": {
+     "name": "Bethlehem Area School District",
+     "mills": 65.53,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Bethlehem Area School District: Tax Office",
+      "url": "https://www.basdschools.org/our-district/departments/business-office/tax-office",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/6766315",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_allegheny_penn_hills": {
+   "name": "Penn Hills township",
+   "county_fips": "42003",
+   "municipal_levies": [
+    {
+     "name": "Penn Hills Township",
+     "mills": 6.944,
+     "tax_year": "2026",
+     "source": {
+      "title": "Allegheny County: Municipality Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millmuni.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Penn Hills School District",
+    "levy": {
+     "name": "Penn Hills School District",
+     "mills": 32.5965,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Allegheny County: School District Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millsd.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/37763757",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_allegheny_bethel_park": {
+   "name": "Bethel Park municipality",
+   "county_fips": "42003",
+   "municipal_levies": [
+    {
+     "name": "Bethel Park",
+     "mills": 4.13,
+     "tax_year": "2026",
+     "source": {
+      "title": "Allegheny County: Municipality Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millmuni.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Bethel Park School District",
+    "levy": {
+     "name": "Bethel Park School District",
+     "mills": 28.4739,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Allegheny County: School District Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millsd.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/29463304",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": [
+    "The county table marks Bethel Park's rate with a footnote."
+   ]
+  },
+  "pa_allegheny_mount_lebanon": {
+   "name": "Mount Lebanon township",
+   "county_fips": "42003",
+   "municipal_levies": [
+    {
+     "name": "Mount Lebanon",
+     "mills": 4.5,
+     "tax_year": "2026",
+     "source": {
+      "title": "Allegheny County: Municipality Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millmuni.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Mt. Lebanon School District",
+    "levy": {
+     "name": "Mt. Lebanon School District",
+     "mills": 32.033,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Allegheny County: School District Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millsd.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/42261300",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_allegheny_monroeville": {
+   "name": "Monroeville municipality",
+   "county_fips": "42003",
+   "municipal_levies": [
+    {
+     "name": "Monroeville Municipality",
+     "mills": 5.5,
+     "tax_year": "2026",
+     "source": {
+      "title": "Allegheny County: Municipality Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millmuni.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Gateway School District",
+    "levy": {
+     "name": "Gateway School District",
+     "mills": 25.2718,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Allegheny County: School District Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millsd.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/11510889",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_allegheny_moon": {
+   "name": "Moon township",
+   "county_fips": "42003",
+   "municipal_levies": [
+    {
+     "name": "Moon Township",
+     "mills": 4.28,
+     "tax_year": "2026",
+     "source": {
+      "title": "Allegheny County: Municipality Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millmuni.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Moon Area School District",
+    "levy": {
+     "name": "Moon Area School District",
+     "mills": 26.0415,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Allegheny County: School District Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millsd.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/30859895",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_blair_altoona": {
+   "name": "Altoona city",
+   "county_fips": "42013",
+   "municipal_levies": [
+    {
+     "name": "City of Altoona",
+     "mills": 7.129,
+     "tax_year": "2026",
+     "source": {
+      "title": "2026 Millages for Blair County (July 16, 2026)",
+      "url": "https://www.blaircountypa.gov/getmedia/ba78a324-520f-4982-aa18-868806aac707/2026-Millages_20260716.pdf",
+      "date": "2026-07-16",
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Altoona Area School District",
+    "levy": {
+     "name": "Altoona Area School District",
+     "mills": 7.3003,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "2026 Millages for Blair County (July 16, 2026)",
+      "url": "https://www.blaircountypa.gov/getmedia/ba78a324-520f-4982-aa18-868806aac707/2026-Millages_20260716.pdf",
+      "date": "2026-07-16",
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/31994860",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_butler_cranberry": {
+   "name": "Cranberry township",
+   "county_fips": "42019",
+   "municipal_levies": [
+    {
+     "name": "Cranberry Township",
+     "mills": 15.75,
+     "tax_year": "2026",
+     "source": {
+      "title": "Butler County: Millage Rates in Butler County (2026-27 school, 2026 local, 2026 county)",
+      "url": "https://butlercountypa.gov/DocumentCenter/View/10835/Total-Millage-Rates-Starting-1967",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Seneca Valley School District",
+    "levy": {
+     "name": "Seneca Valley School District",
+     "mills": 148.88,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Butler County: Millage Rates in Butler County (2026-27 school, 2026 local, 2026 county)",
+      "url": "https://butlercountypa.gov/DocumentCenter/View/10835/Total-Millage-Rates-Starting-1967",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/34273101",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_butler_adams": {
+   "name": "Adams township",
+   "county_fips": "42019",
+   "municipal_levies": [
+    {
+     "name": "Adams Township",
+     "mills": 3.75,
+     "tax_year": "2026",
+     "source": {
+      "title": "Butler County: Millage Rates in Butler County (2026-27 school, 2026 local, 2026 county)",
+      "url": "https://butlercountypa.gov/DocumentCenter/View/10835/Total-Millage-Rates-Starting-1967",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Mars Area School District",
+    "levy": {
+     "name": "Mars Area School District",
+     "mills": 110.0,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Butler County: Millage Rates in Butler County (2026-27 school, 2026 local, 2026 county)",
+      "url": "https://butlercountypa.gov/DocumentCenter/View/10835/Total-Millage-Rates-Starting-1967",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/12752118",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_butler_middlesex": {
+   "name": "Middlesex township",
+   "county_fips": "42019",
+   "municipal_levies": [
+    {
+     "name": "Middlesex Township",
+     "mills": 12.0,
+     "tax_year": "2026",
+     "source": {
+      "title": "Butler County: Millage Rates in Butler County (2026-27 school, 2026 local, 2026 county)",
+      "url": "https://butlercountypa.gov/DocumentCenter/View/10835/Total-Millage-Rates-Starting-1967",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Mars Area School District",
+    "levy": {
+     "name": "Mars Area School District",
+     "mills": 110.0,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Butler County: Millage Rates in Butler County (2026-27 school, 2026 local, 2026 county)",
+      "url": "https://butlercountypa.gov/DocumentCenter/View/10835/Total-Millage-Rates-Starting-1967",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/11233654",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_butler_butler_city": {
+   "name": "Butler city",
+   "county_fips": "42019",
+   "municipal_levies": [
+    {
+     "name": "City of Butler",
+     "mills": 32.6,
+     "tax_year": "2026",
+     "source": {
+      "title": "Butler County: Millage Rates in Butler County (2026-27 school, 2026 local, 2026 county)",
+      "url": "https://butlercountypa.gov/DocumentCenter/View/10835/Total-Millage-Rates-Starting-1967",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Butler Area School District",
+    "levy": {
+     "name": "Butler Area School District",
+     "mills": 109.64,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Butler County: Millage Rates in Butler County (2026-27 school, 2026 local, 2026 county)",
+      "url": "https://butlercountypa.gov/DocumentCenter/View/10835/Total-Millage-Rates-Starting-1967",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/12072159",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_westmoreland_hempfield": {
+   "name": "Hempfield township",
+   "county_fips": "42129",
+   "municipal_levies": [
+    {
+     "name": "Hempfield Township, general",
+     "mills": 3.0,
+     "tax_year": "2026",
+     "source": {
+      "title": "Tax Information | Hempfield Township, PA",
+      "url": "https://www.hempfieldtwp.com/230",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    {
+     "name": "Hempfield Township, fire service",
+     "mills": 3.0,
+     "tax_year": "2026",
+     "source": {
+      "title": "Tax Information | Hempfield Township, PA",
+      "url": "https://www.hempfieldtwp.com/230",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Hempfield Area School District",
+    "levy": null,
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/10769959",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": [
+    "The school district's millage could not be read from an official source."
+   ]
+  },
+  "pa_westmoreland_murrysville": {
+   "name": "Murrysville municipality",
+   "county_fips": "42129",
+   "municipal_levies": [],
+   "school_district": {
+    "name": "Franklin Regional School District",
+    "levy": null,
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/11539206",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": [
+    "The municipal and school millage could not be read from an official source."
+   ]
+  },
+  "pa_allegheny_pine": {
+   "name": "Pine township",
+   "county_fips": "42003",
+   "municipal_levies": [
+    {
+     "name": "Pine Township",
+     "mills": 0.998,
+     "tax_year": "2026",
+     "source": {
+      "title": "Allegheny County: Municipality Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millmuni.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Pine-Richland School District",
+    "levy": {
+     "name": "Pine-Richland School District",
+     "mills": 20.6228,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Allegheny County: School District Tax Millages 2026",
+      "url": "https://apps.alleghenycounty.us/website/millsd.asp",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/9187197",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_montgomery_abington": {
+   "name": "Abington township",
+   "county_fips": "42091",
+   "municipal_levies": [
+    {
+     "name": "Abington Township",
+     "mills": 6.172,
+     "tax_year": "2026",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Abington School District",
+    "levy": {
+     "name": "Abington School District",
+     "mills": 39.8992,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/9010529",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_montgomery_lower_salford": {
+   "name": "Lower Salford township",
+   "county_fips": "42091",
+   "municipal_levies": [
+    {
+     "name": "Lower Salford Township",
+     "mills": 3.509,
+     "tax_year": "2026",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Souderton Area School District",
+    "levy": {
+     "name": "Souderton Area School District",
+     "mills": 37.3842,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/9509651",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_montgomery_new_hanover": {
+   "name": "New Hanover township",
+   "county_fips": "42091",
+   "municipal_levies": [
+    {
+     "name": "New Hanover Township",
+     "mills": 2.152,
+     "tax_year": "2026",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Boyertown Area School District",
+    "levy": {
+     "name": "Boyertown Area School District",
+     "mills": 33.31,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/31479517",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_montgomery_towamencin": {
+   "name": "Towamencin township",
+   "county_fips": "42091",
+   "municipal_levies": [
+    {
+     "name": "Towamencin Township",
+     "mills": 6.089,
+     "tax_year": "2026",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "North Penn School District",
+    "levy": {
+     "name": "North Penn School District",
+     "mills": 33.328,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/14342706",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
+  },
+  "pa_montgomery_worcester": {
+   "name": "Worcester township",
+   "county_fips": "42091",
+   "municipal_levies": [
+    {
+     "name": "Worcester Township",
+     "mills": 0.05,
+     "tax_year": "2026",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    }
+   ],
+   "school_district": {
+    "name": "Methacton School District",
+    "levy": {
+     "name": "Methacton School District",
+     "mills": 37.6116,
+     "tax_year": "2026-27",
+     "source": {
+      "title": "Montgomery County Board of Assessment Appeals: County and Municipality Millage Rates (2026 county, MCCC, municipality, 2026-2027 school)",
+      "url": "https://www.montgomerycountypa.gov/departments/board-assessment-appeals/county-municipality-millage-rates",
+      "date": null,
+      "checked_on": "2026-11-29"
+     }
+    },
+    "split": null
+   },
+   "abatements": [],
+   "tax_notes": [],
+   "offices": {},
+   "links": [
+    {
+     "kind": "zoning_code",
+     "label": "Zoning Ordinance on eCode360",
+     "url": "https://ecode360.com/11721946",
+     "note": "The zoning text the ADU rules were read from.",
+     "checked_on": "2026-11-29"
+    }
+   ],
+   "districts": {},
+   "notes": []
   }
  }
 }

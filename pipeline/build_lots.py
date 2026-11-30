@@ -234,9 +234,9 @@ PLACES = {
     ),
     # Allegheny County suburbs (pipeline/places/allegheny_county.py), beside the city place in the same county: the
     # app routes a 42003 tract here when this build holds it, to both places for a tract across the city line, else
-    # to pittsburgh (COUNTY_SPLITS in app/src/lib/lot/countySplits.ts). Five towns, each on its own zoning layer. County outlines plus Microsoft, no
-    # heights. The county assessment gives living area, so share-of-house caps are checked on it. Pine waits
-    # (allegheny_county.LEFT_OUT: a top-level approval_path of in_conflict).
+    # to pittsburgh (COUNTY_SPLITS in app/src/lib/lot/countySplits.ts). Six towns, each on its own zoning layer. County outlines plus Microsoft, no
+    # heights. The county assessment gives living area, so share-of-house caps are checked on it. Pine joined on
+    # 2026-11-29 once town_extras_to_reasons read a lot-level in_conflict path as a use variance (STATUS_AS_PATH).
     "allegheny_county": Place(
         "allegheny_county",
         "42003",
@@ -2966,13 +2966,13 @@ STATS_LABELS = {
 # Approval caveats by place that the rule files do not carry yet.
 STATS_CAVEATS = {
     "allegheny_county": [
-        "Five suburban towns of Allegheny County (Pittsburgh is its own place), each on its own rule file and its own "
+        "Six suburban towns of Allegheny County (Pittsburgh is its own place), each on its own rule file and its own "
         "town zoning layer (Moon's dated 2021-12). Four have no ADU text in their code (Penn Hills, Bethel Park, Mount "
         "Lebanon, Moon): their lots read a use variance today. Monroeville's dependent dwelling (family only) is a "
         "special exception in R-1, S, C-3 and BLVD; its R-2 to R-4 and C-1 lots (a conditional use) are left out, as "
         "are lots in a district the town's rule file does not name.",
-        "Left out: McCandless (no confirmed public layer of the 2023 districts), Pine (its forms in conflict give a "
-        "path the lot record cannot hold yet), Harrison (layer needs a token) and the verified towns with no public "
+        "Pine's code conflicts on the forms open to a lot, read as a use variance. Left out: McCandless (no confirmed "
+        "public layer of the 2023 districts), Harrison (layer needs a token) and the verified towns with no public "
         "zoning layer. County roof outlines plus Microsoft, no heights. Living area from the county assessment.",
     ],
     "chester_county": [

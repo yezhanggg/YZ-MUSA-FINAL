@@ -19,7 +19,7 @@ describe('Montgomery County lots (a county place with several towns)', () => {
     expect(PLACE_BY_COUNTY['42091']).toBe('montgomery_county');
     expect(placeOfGeoid('42091205600')).toBe('montgomery_county');
     expect(townsOfPlace('montgomery_county').map((t) => t.name).slice(0, 3)).toEqual(['Lower Merion township', 'Narberth borough', 'Upper Dublin township']);
-    expect(townsOfPlace('montgomery_county')).toHaveLength(24);
+    expect(townsOfPlace('montgomery_county')).toHaveLength(29); // 24, and five verified on Nov 29, 2026
   });
 
   it('a Narberth lot names its town in the record, and the app reads it', () => {

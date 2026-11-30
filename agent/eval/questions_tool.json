@@ -381,21 +381,21 @@
       "facts": [
         {
           "kind": "behaviour",
-          "label": "14 lot places",
+          "label": "17 lot places",
           "accept": [
-            "14 lot places",
-            "14 places",
-            "1,224,579"
+            "17 lot places",
+            "17 places",
+            "1,405,132"
           ],
-          "evidence": "14 lot places"
+          "evidence": "17 lot places"
         },
         {
           "kind": "behaviour",
-          "label": "201 verified rule files",
+          "label": "215 verified rule files",
           "accept": [
-            "201"
+            "215"
           ],
-          "evidence": "201 verified"
+          "evidence": "215 of the 225 rule files are verified"
         },
         {
           "kind": "behaviour",
@@ -415,7 +415,7 @@
         }
       ],
       "scenario": null,
-      "rubric": "Nov 27 and 28: lot data 13 (14 lot places, 1,134,553 lots, Berks held for its license), the drawn unit keeps 10 ft from the house, Lower Providence back to drafted, 225 rule files with 201 verified and 24 drafted, 203 places verified (47.4%). Earlier: lot data 12 on Nov 26."
+      "rubric": "Nov 29 and 30: lot data 15 (17 lot places, 146 towns, 1,405,132 lots: the Allegheny County suburbs, Blair and Butler added, Westmoreland held for its data terms), 14 drafted rule files verified (215 verified and 10 drafted), 217 places verified (49.7%), the bundle in three repositories. Earlier: lot data 14 on Nov 29, lot data 13 on Nov 27 and 28 with the separation fix."
     },
     {
       "id": "tool-07",
@@ -707,7 +707,7 @@
         {
           "kind": "number",
           "label": "lots in all",
-          "value": 1224579,
+          "value": 1405132,
           "tol_pct": 1,
           "unit": "count"
         }
@@ -719,7 +719,7 @@
         }
       ],
       "scenario": null,
-      "rubric": "14 lot places (lot data 14, Nov 29, 2026): Philadelphia, Pittsburgh, Allentown, Erie, and towns in Montgomery, Delaware, Lancaster, Bucks, Chester, York, Dauphin, Northampton, Cumberland and Centre counties: 117 towns, 1,224,579 lots. Berks is built but not in the tool."
+      "rubric": "17 lot places (lot data 15, Nov 30, 2026): Philadelphia, Pittsburgh, Allentown, Erie, Altoona (Blair County), the Allegheny County suburbs, and towns in Montgomery, Bucks, Delaware, Chester, Lancaster, York, Dauphin, Northampton, Cumberland, Centre and Butler counties: 146 towns, 1,405,132 lots. Berks and Westmoreland are built but not in the tool."
     },
     {
       "id": "tool-12",
@@ -755,14 +755,14 @@
         {
           "kind": "number",
           "label": "today",
-          "value": 7.0,
+          "value": 8.1,
           "tol_pct": 0,
           "unit": "pct"
         },
         {
           "kind": "number",
           "label": "under HB 2186",
-          "value": 63.0,
+          "value": 65.3,
           "tol_pct": 0,
           "unit": "pct"
         },
@@ -794,7 +794,7 @@
         }
       ],
       "scenario": null,
-      "rubric": "7.0% today, 63.0% under HB 2186 (a bill, not law), lot data 13: 24 towns, 142,072 lots."
+      "rubric": "8.1% today, 65.3% under HB 2186 (a bill, not law), lot data 15: 29 towns, 176,161 lots."
     },
     {
       "id": "tool-13",
@@ -1950,27 +1950,27 @@
       "facts": [
         {
           "kind": "behaviour",
-          "label": "split over two repositories",
+          "label": "split over three repositories",
           "accept": [
-            "two",
+            "three",
             "split",
             "repositories",
             "repos"
           ],
-          "evidence": "split over two GitHub Pages data repositories"
+          "evidence": "split over three GitHub Pages data repositories"
         },
         {
           "kind": "behaviour",
-          "label": "updated Nov 27 and 28",
+          "label": "updated Nov 29 and 30",
           "accept": [
-            "nov 27",
-            "nov 28",
-            "november 27",
-            "november 28",
-            "27 nov",
-            "28 nov"
+            "nov 29",
+            "nov 30",
+            "november 29",
+            "november 30",
+            "29 nov",
+            "30 nov"
           ],
-          "evidence": "Nov 27 and 28, 2026"
+          "evidence": "Nov 29 and 30, 2026"
         },
         {
           "kind": "behaviour",
@@ -1991,7 +1991,7 @@
         }
       ],
       "scenario": null,
-      "rubric": "Lot data 13 of Nov 27 and 28, 2026 (Philadelphia and Pittsburgh from Nov 26). The bundle is over the 1 GB Pages limit, so it is split over two GitHub Pages data repositories (1,713.2 MB in all, Nov 28). Built but not yet pushed."
+      "rubric": "Lot data 15 of Nov 29 and 30, 2026 (Philadelphia and Pittsburgh from Nov 26, Allentown and Erie from Nov 27 and 28). The bundle is over the 1 GB Pages limit, so it is split over three GitHub Pages data repositories (2,214.2 MB in all, Nov 30). Built but not yet pushed."
     },
     {
       "id": "tool-32",
@@ -2286,14 +2286,14 @@
         {
           "kind": "number",
           "label": "verified places",
-          "value": 203,
+          "value": 217,
           "tol_pct": 0,
           "unit": "count"
         },
         {
           "kind": "number",
           "label": "share of Pennsylvanians",
-          "value": 47.4,
+          "value": 49.7,
           "tol_pct": 0,
           "unit": "pct"
         }
@@ -2305,7 +2305,7 @@
         }
       ],
       "scenario": null,
-      "rubric": "On Nov 27 the place table was rebuilt: 203 places answer from a verified file, 47.4% of Pennsylvanians."
+      "rubric": "On Nov 29 the place table was rebuilt: 217 places answer from a verified file, 49.7% of Pennsylvanians."
     }
   ]
 }

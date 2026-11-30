@@ -1,6 +1,6 @@
 {
  "about": "Where can you build an ADU today, for every Pennsylvania county subdivision. One tier and one status per place. Not legal advice. Not a zoning determination. See docs/PLACES.md.",
- "built_on": "2026-11-28",
+ "built_on": "2026-11-29",
  "file": "pa_places.json",
  "fields": [
   "geoid",
@@ -138,10 +138,10 @@
   "by_tier": [
    {
     "tier": "verified",
-    "places": 203,
-    "pop": 6194816,
-    "pop_share": 0.4743,
-    "housing_units": 2653493
+    "places": 217,
+    "pop": 6495497,
+    "pop_share": 0.4974,
+    "housing_units": 2770803
    },
    {
     "tier": "baseline",
@@ -159,10 +159,10 @@
    },
    {
     "tier": "drafted",
-    "places": 24,
-    "pop": 445940,
-    "pop_share": 0.0341,
-    "housing_units": 177006
+    "places": 10,
+    "pop": 145259,
+    "pop_share": 0.0111,
+    "housing_units": 59696
    },
    {
     "tier": "text_search",
@@ -182,17 +182,17 @@
    },
    {
     "status": "limited",
-    "places": 142,
-    "pop": 4119822,
-    "pop_share": 0.3155,
-    "housing_units": 1750236
+    "places": 143,
+    "pop": 4135445,
+    "pop_share": 0.3166,
+    "housing_units": 1758265
    },
    {
     "status": "not_addressed",
-    "places": 94,
-    "pop": 1871216,
-    "pop_share": 0.1433,
-    "housing_units": 777801
+    "places": 93,
+    "pop": 1855593,
+    "pop_share": 0.1421,
+    "housing_units": 769772
    },
    {
     "status": "by_right",
@@ -256,14 +256,14 @@
    {
     "tier": "drafted",
     "status": "limited",
-    "places": 15,
-    "pop": 297733
+    "places": 7,
+    "pop": 98501
    },
    {
     "tier": "drafted",
     "status": "not_addressed",
-    "places": 9,
-    "pop": 148207
+    "places": 3,
+    "pop": 46758
    },
    {
     "tier": "reported",
@@ -304,14 +304,14 @@
    {
     "tier": "verified",
     "status": "limited",
-    "places": 107,
-    "pop": 3717886
+    "places": 116,
+    "pop": 3932741
    },
    {
     "tier": "verified",
     "status": "not_addressed",
-    "places": 85,
-    "pop": 1723009
+    "places": 90,
+    "pop": 1808835
    },
    {
     "tier": "verified",
@@ -374,7 +374,7 @@
    "geoid": "4213319704",
    "name": "Dover township",
    "kind": "rule_file_vs_inventory",
-   "kept": "drafted limited (pa_york_dover)",
+   "kept": "verified limited (pa_york_dover)",
    "other": "by_right (ycpc_senior_housing_2024, 2024-09)",
    "note": "ADU by right (A, CV, R-1, R-3, R-4, V) (inventory dated 2024-09)"
   },

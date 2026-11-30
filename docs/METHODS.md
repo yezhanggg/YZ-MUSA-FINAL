@@ -227,13 +227,13 @@ The product knows zoning at three levels:
 
 | Tier | Coverage | How it is used |
 |---|---|---|
-| 1. Lot-level rules | The 14 lot places in the app: Philadelphia, Pittsburgh, Allentown, and 97 towns in 11 counties (lot data 13, Nov 28, 2026) | Resolved for every lot and scenario and saved in the lot record |
-| 2. Town rule files | 223 towns, mostly the largest by 2020 population (towns whose code is only a PDF or sits behind a login were skipped). With the two cities: 201 verified, 24 drafted (as of Nov 27, 2026) | The assistant reads them with `get_rule_text`. `pipeline/rules.py` resolves them for a lot. The 98 towns in the lot places also have lot files |
+| 1. Lot-level rules | The 17 lot places in the app: Philadelphia, Pittsburgh, Allentown, and 143 towns in 14 counties (lot data 15, Nov 30, 2026) | Resolved for every lot and scenario and saved in the lot record |
+| 2. Town rule files | 223 towns, mostly the largest by 2020 population (towns whose code is only a PDF or sits behind a login were skipped). With the two cities: 215 verified, 10 drafted (as of Nov 29, 2026) | The assistant reads them with `get_rule_text`. `pipeline/rules.py` resolves them for a lot. The 144 towns in the lot places also have lot files |
 | 3. Statewide baseline | Every other town (`pa_statewide.json`) | The assistant answers with MPC paths, building code, sewage rules and the bills, and says it is not the town's own code |
 
-<!-- source: shared/rules/towns_index.json status field (2026-11-27), shared/rules/pa_*.json adu.status.value, ~/musa-drive/lots/<place>/stats.json by_town (2026-11-28) -->
+<!-- source: shared/rules/towns_index.json status field (2026-11-27, verified counts read 2026-11-30), shared/rules/pa_*.json adu.status.value, ~/musa-drive/lots/<place>/stats.json by_town (2026-11-30) -->
 
-Each town file has the same cited leaves as a city file, plus the code's own term for an ADU, a town-wide ADU status, conditions, district scope and "other ways" to add a unit (duplex, conversion). Each of the 223 files was written from the code text in batches of two to six towns. Then a separate reader checked it a second time, value by value, against the code link. As of Nov 27, 2026, 199 passed and are "verified". 24 stay "drafted" (first readings) because the review left at least one point open, such as a table that could not be read, a parking count that depends on a reading, a code copy that may be out of date, or a 2026 ordinance that could not be read. The open point is kept in `status_note` in `towns_index.json`. Lower Providence was verified and went back to drafted on Nov 27: it adopted a new zoning ordinance and map on Nov 5, 2026, and the file reads the old chapter.
+Each town file has the same cited leaves as a city file, plus the code's own term for an ADU, a town-wide ADU status, conditions, district scope and "other ways" to add a unit (duplex, conversion). Each of the 223 files was written from the code text in batches of two to six towns. Then a separate reader checked it a second time, value by value, against the code link. As of Nov 27, 2026, 199 passed and are "verified". 24 stay "drafted" (first readings) because the review left at least one point open, such as a table that could not be read, a parking count that depends on a reading, a code copy that may be out of date, or a 2026 ordinance that could not be read. The open point is kept in `status_note` in `towns_index.json`. Lower Providence was verified and went back to drafted on Nov 27: it adopted a new zoning ordinance and map on Nov 5, 2026, and the file reads the old chapter. On Nov 29, 2026, 14 drafted files were read a second time and verified (Abington, Towamencin, Lower Salford, New Hanover, Worcester, Warrington, Newtown in Bucks, Perkasie, Upper Uwchlan, Lansdowne, East Hempfield, Dover, Hampden, Patton). Now 213 town files are verified and 10 drafted, 215 with the two cities.
 
 ADU status in the 223 town files (Nov 27, 2026):
 
@@ -655,9 +655,11 @@ Today no Philadelphia lot can add a new detached unit by right: the code allows 
 
 ### Allentown and the county places
 
-<!-- source: ~/musa-drive/lots/<place>/manifest.json counts and stats.json all.paths and by_town, read 2026-11-28 (lot data 13). allentown-20261127-9be163090f, montgomery_county-20261128-a60d9ea1ce, delaware_county-20261128-c88715b1cd, lancaster_county-20261128-b62011a32a, bucks_county-20261127-669c83737a, chester_county-20261127-61e3e7c924, york_county-20261127-170b781fee, dauphin_county-20261128-d423841a40, northampton_county-20261128-11547385f4, erie_county-20261128-89125fe9da, cumberland_county-20261127-0e017dd0c9, centre_county-20261127-ad60715d09. Berks (berks_county-20261127-e6dec1911f, 3,746 lots) is built but not in the app -->
+<!-- source: ~/musa-drive/lots/<place>/manifest.json counts and stats.json all.paths and by_town, read 2026-11-30 (lot data 15). allentown-20261127-9be163090f, montgomery_county-20261129-127d7bd7d7, delaware_county-20261129-3b5f8b922f, lancaster_county-20261129-fab62bcb54, bucks_county-20261129-c4a5ec4c0d, chester_county-20261129-690e7f57f9, york_county-20261129-3784b59a8e, allegheny_county-20261129-a0560c94f6, dauphin_county-20261129-a32fb9dc77, northampton_county-20261129-0f81677d82, erie_county-20261128-89125fe9da, cumberland_county-20261129-df6bd106ec, centre_county-20261129-062d90167b, blair_county-20261129-4e922d9600, butler_county-20261129-17c1bccac9. Built, not in the app: berks_county-20261127-e6dec1911f (3,746 lots), westmoreland_county-20261129-82346f9091 (23,007 lots) -->
 
-Each lot answers with its own town's rule file. A town joins when its rule file is verified, its code gives the ADU a path and a public zoning layer names its districts. Delaware and Montgomery County also keep their towns whose code has no ADU text: their lots read a use variance today and show what HB 2186 would allow. Who is left out of each place, and why, is in `STATS_CAVEATS` in `pipeline/build_lots.py` and in each `stats.json` ("caveats").
+Each lot answers with its own town's rule file. A town joins when its rule file is verified, its code gives the ADU a path and a public zoning layer names its districts. Most county places also keep their towns whose code has no ADU text, or no ADU path: their lots read a use variance today and show what HB 2186 would allow. Who is left out of each place, and why, is in `STATS_CAVEATS` in `pipeline/build_lots.py` and in each `stats.json` ("caveats").
+
+Lot data 15 (Nov 29 and 30, 2026) grew the lot places from 14 to 17 and the towns from 117 to 146: 1,405,132 lots. New places: the Allegheny County suburbs (Penn Hills, Bethel Park, Mount Lebanon, Monroeville, Moon and Pine, a second place in Allegheny County beside Pittsburgh, routed by tract in `app/src/lib/lot/countySplits.ts`), Blair County (Altoona city) and Butler County (Cranberry, Adams, Middlesex, Butler city). Fourteen drafted rule files were verified on Nov 29 and their towns joined: Abington, Towamencin, Lower Salford, New Hanover and Worcester (Montgomery), Warrington, Newtown and Perkasie (Bucks), Upper Uwchlan (Chester), Lansdowne (Delaware), East Hempfield (Lancaster), Dover (York), Hampden (Cumberland) and Patton (Centre). Ferguson (Centre) joined with its districts table. Susquehanna (Dauphin), Carlisle (Cumberland) and Hanover (Northampton) joined as towns with no ADU path today. Any legal path today is 35.0%, a detached unit legal and fits 13.7% today and 54.3% under HB 2186. Westmoreland County (Hempfield and Murrysville, 23,007 lots) is built but held back for its data terms, like Berks. Pine reads in conflict at the lot level: since lot data 15 the lot builder maps a lot-level path of in conflict, not addressed or prohibited the same way as the per-form paths (`town_extras_to_reasons` in `pipeline/build_lots.py`).
 
 Lot data 14 (Nov 29, 2026) rebuilt Bucks, Chester and York Counties with 17 more towns whose verified code gives an ADU no path today (Bensalem, Middletown, Northampton, Falls, Lower Makefield, Bristol borough, Quakertown; Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield, West Brandywine, West Bradford; West Manchester, Spring Garden, Carroll): 1,224,579 lots in 117 towns. Their lots read no today and by right under HB 2186. The other towns of the three counties are unchanged, but for a few lots the fresh county pulls moved.
 
@@ -668,32 +670,37 @@ The "detached unit legal today" column of earlier versions is left out. It count
 | Place and town | Lots | Any legal ADU path today | Detached unit legal and fits today | Same under HB 2186 |
 |---|---|---|---|---|
 | Allentown | 29,158 | 0.883 | 0.215 | 0.713 |
-| **Montgomery County, all** | 142,072 | 0.472 | 0.07 | 0.63 |
+| **Montgomery County, all** | 176,161 | 0.481 | 0.081 | 0.653 |
+| Abington township | 17,324 | 0.867 | 0.247 | 0.895 |
 | Ambler borough | 1,771 | 0.924 | 0.447 | 0.552 |
 | Cheltenham township | 9,242 | 0.0 | 0.0 | 0.709 |
 | Conshohocken borough | 2,710 | 0.0 | 0.0 | 0.271 |
-| Douglass township | 3,263 | 0.826 | 0.0 | 0.652 |
+| Douglass township | 3,264 | 0.826 | 0.0 | 0.651 |
 | Franconia township | 3,887 | 0.61 | 0.0 | 0.456 |
 | Hatfield township | 4,416 | 0.734 | 0.0 | 0.708 |
 | Horsham township | 7,609 | 0.0 | 0.0 | 0.774 |
 | Lansdale borough | 4,420 | 0.429 | 0.0 | 0.638 |
-| Limerick township | 5,736 | 0.726 | 0.0 | 0.448 |
+| Limerick township | 5,737 | 0.726 | 0.0 | 0.448 |
 | Lower Merion township | 16,261 | 0.769 | 0.0 | 0.9 |
 | Lower Pottsgrove township | 3,855 | 0.999 | 0.572 | 0.646 |
+| Lower Salford township | 4,361 | 0.0 | 0.0 | 0.54 |
 | Montgomery township | 8,088 | 0.604 | 0.0 | 0.592 |
 | Narberth borough | 1,296 | 0.861 | 0.772 | 0.874 |
+| New Hanover township | 4,235 | 0.0 | 0.0 | 0.58 |
 | Norristown borough | 8,396 | 0.0 | 0.0 | 0.168 |
 | Plymouth township | 4,911 | 0.795 | 0.0 | 0.537 |
 | Skippack township | 3,661 | 0.0 | 0.0 | 0.572 |
-| Springfield township | 6,488 | 0.0 | 0.0 | 0.769 |
-| Upper Dublin township | 8,562 | 0.796 | 0.65 | 0.717 |
+| Springfield township | 6,487 | 0.0 | 0.0 | 0.769 |
+| Towamencin township | 4,962 | 0.498 | 0.0 | 0.661 |
+| Upper Dublin township | 8,563 | 0.796 | 0.65 | 0.717 |
 | Upper Gwynedd township | 4,490 | 0.737 | 0.0 | 0.757 |
 | Upper Merion township | 8,291 | 0.0 | 0.0 | 0.679 |
-| Upper Providence township | 7,701 | 0.914 | 0.0 | 0.419 |
+| Upper Providence township | 7,700 | 0.914 | 0.0 | 0.419 |
 | West Norriton township | 5,034 | 0.598 | 0.0 | 0.524 |
 | Whitemarsh township | 5,738 | 0.068 | 0.065 | 0.612 |
 | Whitpain township | 6,246 | 0.681 | 0.0 | 0.667 |
-| **Delaware County, all** | 104,738 | 0.269 | 0.045 | 0.631 |
+| Worcester township | 3,206 | 0.026 | 0.0 | 0.644 |
+| **Delaware County, all** | 107,648 | 0.262 | 0.043 | 0.635 |
 | Aston township | 5,330 | 0.513 | 0.0 | 0.594 |
 | Bethel township | 2,790 | 0.975 | 0.873 | 0.534 |
 | Chester city | 8,256 | 0.952 | 0.204 | 0.632 |
@@ -703,6 +710,7 @@ The "detached unit legal today" column of earlier versions is left out. It count
 | Darby township | 3,332 | 0.0 | 0.0 | 0.619 |
 | Glenolden borough | 1,638 | 0.0 | 0.0 | 0.649 |
 | Haverford township | 15,518 | 0.0 | 0.0 | 0.747 |
+| Lansdowne borough | 2,910 | 0.0 | 0.0 | 0.759 |
 | Media borough | 1,120 | 0.888 | 0.489 | 0.719 |
 | Nether Providence township | 4,457 | 0.0 | 0.0 | 0.741 |
 | Radnor township | 6,591 | 0.0 | 0.0 | 0.775 |
@@ -713,7 +721,8 @@ The "detached unit legal today" column of earlier versions is left out. It count
 | Upper Chichester township | 5,043 | 0.0 | 0.0 | 0.661 |
 | Upper Darby township | 19,203 | 0.652 | 0.0 | 0.462 |
 | Yeadon borough | 3,094 | 0.0 | 0.0 | 0.595 |
-| **Lancaster County, all** | 62,735 | 0.43 | 0.204 | 0.801 |
+| **Lancaster County, all** | 70,602 | 0.484 | 0.274 | 0.813 |
+| East Hempfield township | 7,867 | 0.919 | 0.833 | 0.908 |
 | East Lampeter township | 3,960 | 0.831 | 0.809 | 0.916 |
 | Elizabethtown borough | 3,084 | 0.975 | 0.911 | 0.934 |
 | Lancaster city | 14,336 | 0.0 | 0.0 | 0.405 |
@@ -725,23 +734,26 @@ The "detached unit legal today" column of earlier versions is left out. It count
 | West Earl township | 2,191 | 0.0 | 0.0 | 0.745 |
 | West Hempfield township | 5,290 | 0.6 | 0.588 | 0.99 |
 | West Lampeter township | 4,309 | 0.776 | 0.0 | 0.897 |
-| **Bucks County, all** | 97,220 | 0.381 | 0.025 | 0.606 |
+| **Bucks County, all** | 112,610 | 0.379 | 0.034 | 0.631 |
 | Bensalem township | 8,569 | 0.0 | 0.0 | 0.702 |
 | Bristol borough | 2,725 | 0.0 | 0.0 | 0.363 |
 | Bristol township | 15,631 | 0.893 | 0.0 | 0.432 |
 | Doylestown borough | 1,840 | 0.947 | 0.192 | 0.373 |
 | Doylestown township | 4,547 | 0.878 | 0.0 | 0.924 |
 | Falls township | 8,261 | 0.0 | 0.0 | 0.489 |
-| Lower Makefield township | 7,181 | 0.0 | 0.0 | 0.923 |
+| Lower Makefield township | 7,183 | 0.0 | 0.0 | 0.923 |
 | Lower Southampton township | 5,811 | 0.559 | 0.0 | 0.653 |
 | Middletown township | 10,298 | 0.0 | 0.0 | 0.41 |
 | New Britain township | 3,833 | 0.062 | 0.062 | 0.539 |
+| Newtown township | 6,328 | 0.54 | 0.22 | 0.765 |
 | Northampton township | 8,939 | 0.0 | 0.0 | 0.767 |
+| Perkasie borough | 2,606 | 0.0 | 0.0 | 0.695 |
 | Plumstead township | 4,160 | 0.768 | 0.251 | 0.728 |
 | Quakertown borough | 2,462 | 0.0 | 0.0 | 0.565 |
 | Warminster township | 8,142 | 0.898 | 0.096 | 0.767 |
+| Warrington township | 6,454 | 0.335 | 0.0 | 0.848 |
 | Warwick township | 4,821 | 0.699 | 0.0 | 0.406 |
-| **Chester County, all** | 71,743 | 0.394 | 0.097 | 0.699 |
+| **Chester County, all** | 75,974 | 0.412 | 0.118 | 0.695 |
 | Downingtown borough | 2,324 | 0.0 | 0.0 | 0.567 |
 | East Brandywine township | 3,622 | 0.092 | 0.0 | 0.802 |
 | East Coventry township | 2,232 | 0.794 | 0.0 | 0.638 |
@@ -754,6 +766,7 @@ The "detached unit legal today" column of earlier versions is left out. It count
 | Phoenixville borough | 5,375 | 0.941 | 0.495 | 0.556 |
 | Schuylkill township | 2,822 | 0.001 | 0.001 | 0.837 |
 | Tredyffrin township | 8,741 | 0.0 | 0.0 | 0.796 |
+| Upper Uwchlan township | 4,231 | 0.718 | 0.472 | 0.636 |
 | Uwchlan township | 5,543 | 0.0 | 0.0 | 0.833 |
 | West Bradford township | 1,518 | 0.0 | 0.0 | 0.408 |
 | West Brandywine township | 2,648 | 0.0 | 0.0 | 0.79 |
@@ -763,35 +776,55 @@ The "detached unit legal today" column of earlier versions is left out. It count
 | West Vincent township | 2,014 | 0.847 | 0.128 | 0.877 |
 | West Whiteland township | 6,056 | 0.0 | 0.0 | 0.39 |
 | Westtown township | 3,342 | 0.782 | 0.0 | 0.815 |
-| **York County, all** | 52,428 | 0.519 | 0.105 | 0.671 |
+| **York County, all** | 59,150 | 0.569 | 0.093 | 0.639 |
 | Carroll township | 2,184 | 0.0 | 0.0 | 0.591 |
-| East Manchester township | 2,554 | 0.966 | 0.0 | 0.544 |
-| Hanover borough | 4,798 | 0.984 | 0.632 | 0.8 |
-| Lower Windsor township | 2,058 | 0.257 | 0.257 | 0.524 |
-| Newberry township | 4,567 | 0.455 | 0.43 | 0.616 |
+| Dover township | 6,721 | 0.96 | 0.0 | 0.387 |
+| East Manchester township | 2,555 | 0.966 | 0.0 | 0.544 |
+| Hanover borough | 4,799 | 0.984 | 0.632 | 0.8 |
+| Lower Windsor township | 2,057 | 0.256 | 0.256 | 0.524 |
+| Newberry township | 4,568 | 0.455 | 0.43 | 0.616 |
 | Spring Garden township | 4,155 | 0.0 | 0.0 | 0.527 |
 | Springettsbury township | 7,267 | 0.978 | 0.0 | 0.445 |
 | West Manchester township | 5,797 | 0.0 | 0.0 | 0.418 |
-| York city | 11,587 | 0.321 | 0.0 | 0.82 |
+| York city | 11,586 | 0.321 | 0.0 | 0.82 |
 | York township | 7,461 | 0.882 | 0.0 | 0.996 |
-| **Dauphin County, all** | 35,475 | 0.928 | 0.572 | 0.671 |
+| **Allegheny County suburbs, all** | 51,569 | 0.051 | 0.009 | 0.574 |
+| Bethel Park municipality | 11,210 | 0.0 | 0.0 | 0.489 |
+| Monroeville municipality | 1,772 | 0.965 | 0.271 | 0.916 |
+| Moon township | 7,483 | 0.0 | 0.0 | 0.525 |
+| Mount Lebanon township | 9,894 | 0.0 | 0.0 | 0.745 |
+| Penn Hills township | 16,710 | 0.0 | 0.0 | 0.439 |
+| Pine township | 4,500 | 0.202 | 0.0 | 0.861 |
+| **Dauphin County, all** | 43,086 | 0.764 | 0.471 | 0.647 |
 | Harrisburg city | 12,446 | 0.988 | 0.551 | 0.627 |
 | Lower Paxton township | 15,365 | 0.963 | 0.555 | 0.577 |
+| Susquehanna township | 7,611 | 0.0 | 0.0 | 0.539 |
 | Swatara township | 7,664 | 0.759 | 0.64 | 0.93 |
-| **Northampton County, all** | 33,695 | 0.668 | 0.333 | 0.683 |
+| **Northampton County, all** | 37,167 | 0.606 | 0.302 | 0.681 |
 | Bethlehem city | 13,163 | 0.994 | 0.852 | 0.859 |
 | Bethlehem township | 7,963 | 0.474 | 0.0 | 0.536 |
 | Easton city | 6,601 | 0.0 | 0.0 | 0.765 |
+| Hanover township | 3,472 | 0.0 | 0.0 | 0.656 |
 | Lower Saucon township | 3,482 | 0.953 | 0.0 | 0.394 |
 | Wilson borough | 2,486 | 0.939 | 0.0 | 0.416 |
 | **Erie County, Erie city** | 26,150 | 0.996 | 0.908 | 0.901 |
-| **Cumberland County, all** | 10,259 | 0.946 | 0.53 | 0.799 |
+| **Cumberland County, all** | 21,644 | 0.448 | 0.251 | 0.733 |
 | Camp Hill borough | 2,662 | 0.982 | 0.826 | 0.931 |
+| Carlisle borough | 4,775 | 0.0 | 0.0 | 0.656 |
+| Hampden township | 6,610 | 0.0 | 0.0 | 0.688 |
 | Lower Allen township | 3,830 | 0.982 | 0.0 | 0.575 |
 | Upper Allen township | 3,767 | 0.883 | 0.861 | 0.934 |
-| **Centre County, all** | 6,827 | 0.696 | 0.243 | 0.818 |
+| **Centre County, all** | 15,998 | 0.445 | 0.235 | 0.717 |
 | College township | 3,484 | 0.538 | 0.477 | 0.81 |
+| Ferguson township | 5,074 | 0.007 | 0.006 | 0.678 |
+| Patton township | 4,097 | 0.568 | 0.505 | 0.598 |
 | State College borough | 3,343 | 0.862 | 0.0 | 0.826 |
+| **Blair County, Altoona city** | 15,020 | 0.529 | 0.0 | 0.875 |
+| **Butler County, all** | 11,116 | 0.427 | 0.347 | 0.782 |
+| Adams township | 2,635 | 0.0 | 0.0 | 0.998 |
+| Butler city | 3,732 | 0.0 | 0.0 | 0.577 |
+| Cranberry township | 2,852 | 0.999 | 0.796 | 0.797 |
+| Middlesex township | 1,897 | 1.0 | 0.834 | 0.859 |
 
 The Nov 18 rebuild of Montgomery County with the rules engine passes 18 to 28 still holds for Narberth: the 600 sq ft footprint cap (500-802B(4)) binds the new detached unit, the median largest unit is 600 sq ft (stats.json, Nov 28), and a unit over a garage on a lot with no garage takes the path of a new detached unit.
 
@@ -807,7 +840,7 @@ The Pittsburgh and Philadelphia rule files carry the steep slope rules (the "Ste
 - **Rule files lag the code.** Each value carries its "checked on" date. A rule changed after that date is not in the tool. Pittsburgh's online code did not yet show Ord. No. 31-2026 folded in when it was read.
 - **Many setbacks are not confirmed.** Where a district has no confirmed value, the builder fills a planning number and marks it assumed. See the unverified list in [RULES.md](RULES.md).
 - **Separation from the house is a planning default.** Neither city's zoning sets one. The 10 ft comes from the building code reading in `default.json`. Where a town allows a detached unit but its rule file gives no separation number, the separation reads "not checked" and the drawn unit can touch the house (Harrisburg 7,096 lots, Bethlehem 6,573, Allentown 5,200, York city and county 4,528, Delaware County 2,150, Warminster 942, and Lancaster city). Whether to use the 10 ft there is open.
-- **Land cover is context, not part of the fit.** The record gives tree, open and hard surface shares. The lots of lot data 12 also give the trees and paving inside the suggested spot. The lots added on Nov 27 and 28 have no land cover yet. The unit is not moved to save trees. Philadelphia cover is the 2018 raster, so changes since 2018 are not seen. Pittsburgh cover is a model, off by about 8 points of tree share per lot against the 2019 raster on a small check of 128 lots.
+- **Land cover is context, not part of the fit.** The record gives tree, open and hard surface shares. The lots of lot data 12 also give the trees and paving inside the suggested spot. The lots added since Nov 27 have no land cover yet. The unit is not moved to save trees. Philadelphia cover is the 2018 raster, so changes since 2018 are not seen. Pittsburgh cover is a model, off by about 8 points of tree share per lot against the 2019 raster on a small check of 128 lots.
 - **No detections in the fit yet.** Garages and sheds come from building outlines, which miss most small sheds (Pittsburgh county outlines skip structures under about 400 sq ft).
 - **Garage guesses are guesses.** Size and position decide what counts as a garage. The OPA garage type helps only in Philadelphia.
 - **Attached additions are not modeled.** The internal fit stands in for them.
@@ -824,5 +857,5 @@ The Pittsburgh and Philadelphia rule files carry the steep slope rules (the "Ste
 - **House heights.** Philadelphia and Pittsburgh heights come from the city building data, Montgomery, Chester, Bucks and Delaware County heights from the DVRPC 2015 lidar landbase, Centre County heights from the county's 3D buildings. Erie, Dauphin, Lancaster, York, Cumberland and Northampton have none, and Allentown has them only on Microsoft outlines, so their height tests read "not checked". In Montgomery (Nov 26) Microsoft heights read about 6 ft low against the lidar. A house built after 2015 has no height, and a house under 10 ft reads "not checked". The highest-hit height can pick up overhanging trees, which makes the height test more lenient on wooded lots.
 - **Missing parcel facts.** Delaware County has no assessor data (the county's service needs a token): no address, unit count or living area, and a twin or row in a multifamily area is assumed to be one unit. Montgomery, Chester, Dauphin, Lancaster, Bucks, Delaware and Allentown have no living area, so share-of-house caps are not checked there: the fit skips the cap and the lot record notes it (in Philadelphia and Pittsburgh the main house footprint stands in). Living area comes from the assessor in Philadelphia, Pittsburgh, Centre, Erie, Cumberland, Northampton and York (as of 2026-11-28).
 - **Pittsburgh's undermined-area overlay (UM-O)** comes from the city's Undermined Areas layer (PGHWebUndermined) since Nov 26. A lot is flagged when at least 25% of it is inside (`lots.flag.undermined_min_share`). The layer is coarse, so a flagged lot gets a condition to confirm, never a bar.
-- **Land cover in the new lot places is not validated.** Allentown, Chester and Montgomery have no labels to check the model against. The lots added on Nov 27 and 28 have no land cover yet. Centre County lies in a test county (about 0.70 test mIoU). 36 Centre County lots have no cover. The tree figures inside the suggested spot come from the same model, so they are not validated either.
+- **Land cover in the new lot places is not validated.** Allentown, Chester and Montgomery have no labels to check the model against. The lots added since Nov 27 have no land cover yet. Centre County lies in a test county (about 0.70 test mIoU). 36 Centre County lots have no cover. The tree figures inside the suggested spot come from the same model, so they are not validated either.
 - **The detector is still on unchecked labels.** Garage AP50 0.469 against a target of 0.50 (final for the Nov 12 to 14 rounds).

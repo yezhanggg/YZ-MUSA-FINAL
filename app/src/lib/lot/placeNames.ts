@@ -23,7 +23,7 @@ export function nameKeys(censusName: string): string[] {
 const COUNTY_NAME: Readonly<Record<string, string>> = {
   '42003': 'Allegheny', '42101': 'Philadelphia', '42077': 'Lehigh', '42029': 'Chester', '42027': 'Centre', '42091': 'Montgomery',
   '42043': 'Dauphin', '42049': 'Erie', '42041': 'Cumberland', '42095': 'Northampton', '42017': 'Bucks', '42133': 'York',
-  '42045': 'Delaware', '42071': 'Lancaster',
+  '42045': 'Delaware', '42071': 'Lancaster', '42013': 'Blair', '42019': 'Butler',
 };
 
 /** The county a lot place is in: "chester_county" -> "Chester", "pittsburgh" and "allegheny_county" -> "Allegheny". */

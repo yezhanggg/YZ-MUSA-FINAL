@@ -15,7 +15,7 @@ Say once in the talk: not legal advice, not a zoning determination, parcel lines
 
 - Can a backyard home fit on this lot, and what is on the lot now?
 - Aerial images give land cover: buildings, trees, open ground, hard surface. Lot, building and street data give the geometry.
-- The tool answers for every 1 to 4 unit lot in 14 lot places: Philadelphia, Pittsburgh, Allentown, Erie, and towns in ten more counties (1,224,579 lots, Nov 29, 2026).
+- The tool answers for every 1 to 4 unit lot in 17 lot places: Philadelphia, Pittsburgh, Allentown, Erie, Altoona, the Pittsburgh suburbs and towns in eleven more counties (1,405,132 lots in 146 towns, Nov 30, 2026).
 
 ### 2. Data and labels (1.5 min)
 
@@ -102,7 +102,7 @@ All runs are scored on the same 109,183,195 test pixels, with 8 flips and turns 
 <!-- source: pipeline/build_lots.py COVER_FILES_BY_PLACE, ~/musa-drive/processed/pittsburgh/cover_compare_r34_c5_s0.json, ~/musa-drive/processed/philadelphia/cover_compare.json -->
 
 - The fit test does not use the land cover. It is a vector geometry test on the lot outline, the buildings and the streets, with setbacks from the rule files. It finds the largest unit that fits and where.
-- Land cover adds context to each lot: tree canopy, open ground, hard surface and impervious share. In the six places of lot data 12 it also gives the trees and paving inside the suggested spot (the four town places since Nov 15). The places added on Nov 27 and 28 have no land cover yet.
+- Land cover adds context to each lot: tree canopy, open ground, hard surface and impervious share. In the six places of lot data 12 it also gives the trees and paving inside the suggested spot (the four town places since Nov 15). The places and towns added since Nov 27 have no land cover yet.
 - Sources: since Nov 18 the Pittsburgh lots use the three-model ensemble (DeepLabV3+, EfficientNet-B2 and a 512 px ResNet-34). Before that they used the original 5-class model. The Philadelphia lots use the 2018 raster. Allentown and the first 9 county-place towns use the 5-class model (added Nov 14). Only Centre County lies in a test county (about 0.70). Allentown, Chester and Montgomery are not validated, and each record says so.
 - Per-lot check against the city rasters (tree share):
   - Pittsburgh: the ensemble is off by 8.1 points on average since Nov 18 (the 5-class model by 8.41), but only 128 lots could be checked.
@@ -113,36 +113,39 @@ All runs are scored on the same 109,183,195 test pixels, with 8 flips and turns 
 
 ### 7. Lot results (1 min)
 
-<!-- source: ~/musa-drive/lots/<place>/stats.json all.paths and by_town, read 2026-11-29 (lot data 14). Data versions as in docs/LIMITS.md "What works today" -->
+<!-- source: ~/musa-drive/lots/<place>/stats.json all.paths and by_town, read 2026-11-30 (lot data 15). Data versions as in docs/LIMITS.md "What works today" -->
 
-Lot data 14, Nov 29, 2026: 14 lot places, 117 towns, 1,224,579 lots.
+Lot data 15, Nov 30, 2026: 17 lot places, 146 towns, 1,405,132 lots. All 17: any legal ADU path today 35.0 %, a detached unit legal and fits 13.7 % today and 54.3 % under HB 2186, nearly four times as many lots.
 
 | Lot place | Lots | Any legal ADU path today | Detached unit legal and fits today | Same under HB 2186 |
 |---|---|---|---|---|
 | Philadelphia | 459,998 | 1.2 % | 0 % | 26.0 % |
 | Pittsburgh | 92,081 | 100 % | 65.4 % (Administrator's Exception) | 69.7 % |
 | Allentown | 29,158 | 88.3 % | 21.5 % | 71.3 % |
-| Montgomery County (24 towns) | 142,072 | 47.2 % | 7.0 % | 63.0 % |
-| Delaware County (19 towns) | 104,738 | 26.9 % | 4.5 % | 63.1 % |
-| Lancaster County (11 towns) | 62,735 | 43.0 % | 20.4 % | 80.1 % |
-| Bucks County (15 towns) | 97,220 | 38.1 % | 2.5 % | 60.6 % |
-| Chester County (21 towns) | 71,743 | 39.4 % | 9.7 % | 69.9 % |
-| York County (10 towns) | 52,428 | 51.9 % | 10.5 % | 67.1 % |
-| Dauphin County (3 towns) | 35,475 | 92.8 % | 57.2 % | 67.1 % |
-| Northampton County (5 towns) | 33,695 | 66.8 % | 33.3 % | 68.3 % |
+| Montgomery County (29 towns) | 176,161 | 48.1 % | 8.1 % | 65.3 % |
+| Bucks County (18 towns) | 112,610 | 37.9 % | 3.4 % | 63.1 % |
+| Delaware County (20 towns) | 107,648 | 26.2 % | 4.3 % | 63.5 % |
+| Chester County (22 towns) | 75,974 | 41.2 % | 11.8 % | 69.5 % |
+| Lancaster County (12 towns) | 70,602 | 48.4 % | 27.4 % | 81.3 % |
+| York County (11 towns) | 59,150 | 56.9 % | 9.3 % | 63.9 % |
+| Allegheny County suburbs (6 towns) | 51,569 | 5.1 % | 0.9 % | 57.4 % |
+| Dauphin County (4 towns) | 43,086 | 76.4 % | 47.1 % | 64.7 % |
+| Northampton County (6 towns) | 37,167 | 60.6 % | 30.2 % | 68.1 % |
 | Erie | 26,150 | 99.6 % | 90.8 % | 90.1 % |
-| Cumberland County (3 towns) | 10,259 | 94.6 % | 53.0 % | 79.9 % |
-| Centre County (2 towns) | 6,827 | 69.6 % | 24.3 % | 81.8 % |
+| Cumberland County (5 towns) | 21,644 | 44.8 % | 25.1 % | 73.3 % |
+| Centre County (4 towns) | 15,998 | 44.5 % | 23.5 % | 71.7 % |
+| Blair County (Altoona) | 15,020 | 52.9 % | 0 % (no new detached unit by rule) | 87.5 % |
+| Butler County (4 towns) | 11,116 | 42.7 % | 34.7 % | 78.2 % |
 
 - What stops it: in Philadelphia the law, in Pittsburgh yard space (40.7 %).
-- Towns differ a lot inside one county: Narberth 77.2 %, Upper Dublin 65.0 %, Lower Merion 0 % (no new detached unit by rule). In 76 of the 114 county-place towns it is 0 %.
+- Towns differ a lot inside one county: Narberth 77.2 %, Upper Dublin 65.0 %, Lower Merion 0 % (no new detached unit by rule). In 96 of the 143 county-place towns it is 0 %.
 - 600 sq ft detached fits under HB 2186 setbacks: Philadelphia 7.7 %, Pittsburgh 46.3 %.
 
 ### 8. What is not measured yet (30 s)
 
 - Fit accuracy against a person. Hand labels (Nov 28, 2026, all 250 lots, one labeler, `~/musa-drive/validation/labels/`): a 600 sq ft unit agrees with the product on 80.0% of Philadelphia lots (72.1 to 86.1) and 78.3% of Pittsburgh lots (70.2 to 84.8; 5 lots marked cannot tell); 400 sq ft on 71.2% and 78.3%. It is weakest on Philadelphia corner and irregular lots (66.7% and 61.1%) and on lots the product calls borderline (68.4% Philadelphia, 60.9% Pittsburgh). Results in `validation/results/<city>.md`. Earlier, on Nov 26, a vision model labeled them from the aerial photo and the lot outline, following the hand-label protocol (`labels_claude/`). It agrees with the product on 84.2% of Pittsburgh and 84.7% of Philadelphia lots at 600 sq ft. These are not hand labels. `pipeline/validation/protocol_fit.py` scores the product with the protocol's own test (86.5% at 600 sq ft).
 - Detector accuracy against checked labels. The labels are still unchecked.
-- Land cover for Pittsburgh lots is checked on only 128 lots. In Allentown, Chester and Montgomery it is not checked at all. The lots added on Nov 27 and 28 have no land cover yet.
+- Land cover for Pittsburgh lots is checked on only 128 lots. In Allentown, Chester and Montgomery it is not checked at all. The lots added since Nov 27 have no land cover yet.
 
 ### 9. Likely questions
 

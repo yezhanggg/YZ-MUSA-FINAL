@@ -153,12 +153,12 @@ No rule file disagrees with the DCED zoning record.
 
 ## Coverage
 
-Build of 2026-11-28 (`built_on` in `app/public/data/pa_places_meta.json`, read 2026-11-28). People: Census Vintage 2025 estimates (13.06 million). Live counts: `counts` in the meta file. The build of 2026-11-15 (commit ce8d21a) had 88 verified and 46 drafted places.
+Build of 2026-11-29 (`built_on` in `app/public/data/pa_places_meta.json`, read 2026-11-30). People: Census Vintage 2025 estimates (13.06 million). Live counts: `counts` in the meta file. The build of 2026-11-15 (commit ce8d21a) had 88 verified and 46 drafted places.
 
 | Tier | Places | Share of people |
 |---|---|---|
-| verified | 203 | 47.4% |
-| drafted | 24 | 3.4% |
+| verified | 217 | 49.7% |
+| drafted | 10 | 1.1% |
 | reported | 554 (527 no zoning, 27 from inventories) | 6.0% |
 | text_search | 52 | 0.8% |
 | baseline | 1,739 | 42.4% |
@@ -167,8 +167,8 @@ Build of 2026-11-28 (`built_on` in `app/public/data/pa_places_meta.json`, read 2
 |---|---|---|
 | by_right | 15 | 5.2% |
 | no_zoning | 527 | 5.0% |
-| limited | 142 | 31.6% |
-| not_addressed | 94 | 14.3% |
+| limited | 143 | 31.7% |
+| not_addressed | 93 | 14.2% |
 | prohibited | 3 | 0.8% |
 | unknown | 1,791 | 43.2% |
 

@@ -110,18 +110,20 @@ describe('places file', () => {
     expect(hasLotTesting('4200361000')).toBe(true);
     expect(hasLotTesting('4210160000')).toBe(true);
     expect(hasLotTesting('4207702000')).toBe(true);
-    expect(hasLotTesting('4209100156')).toBe(false);
+    expect(hasLotTesting('4209121600')).toBe(false); // East Norriton (drafted): no lot records
   });
 });
 
 describe('zoning code link', () => {
   it('the code when the row has one, else the town website, else nothing; the lot cities without the file', () => {
     expect(codeLink(row('Allentown city'), '4207702000')).toEqual({ href: 'https://ecode360.com/49783893', label: 'Zoning code' });
-    expect(codeLink(row('Abington township'), '4209100156')).toEqual({ href: 'http://WWW.ABINGTONPA.GOV', label: 'Town website' });
+    expect(codeLink(row('Reading city'), '4201163624')).toEqual({ href: 'https://readingpa.gov', label: 'Town website' });
+    // A lot town whose row has no code takes the code its rule files cite (Abington joined the lots on Nov 29, 2026).
+    expect(codeLink(row('Abington township'), '4209100156')).toEqual({ href: 'https://ecode360.com/9010529', label: 'Zoning code' });
     expect(codeLink(row('Atwood borough'), '4200503480')).toBeNull();
     expect(codeLink(undefined, '4210160000')?.label).toBe('Zoning code');
     expect(codeLink(undefined, '4207702000')?.href).toBe('https://ecode360.com/49783893');
-    expect(codeLink(undefined, '4209100156')).toBeNull();
+    expect(codeLink(undefined, '4209121600')).toBeNull(); // East Norriton: no lot records, no row
   });
 
   it('the lot cities link the code the index and their rule files name', () => {

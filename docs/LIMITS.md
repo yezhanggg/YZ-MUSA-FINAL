@@ -14,33 +14,38 @@ Bills are not law. The state session ends Nov 30, 2026. A bill not enacted by th
 
 ## What works today
 
-As of 2026-11-29 (lot data 14: Bucks, Chester and York Counties rebuilt with 17 more towns).
+As of 2026-11-30 (lot data 15: 17 lot places, 146 towns; Westmoreland County is built but held back, see below).
 
-<!-- source: ~/musa-drive/lots/<place>/manifest.json counts and stats.json all.paths and by_town, read 2026-11-29 (lot data 14). The All row weights each place's all.paths share by its lots (stats.json, as every row; manifest counts read higher for Lancaster and York, a different detached count). Data versions: philadelphia-20261126-331f84072a, pittsburgh-20261126-d747c67f1d, allentown-20261127-9be163090f, montgomery_county-20261128-a60d9ea1ce, delaware_county-20261128-c88715b1cd, lancaster_county-20261128-b62011a32a, bucks_county-20261129-52cfde6fca, chester_county-20261129-d7868c1040, york_county-20261129-a8ef5d6ec0, dauphin_county-20261128-d423841a40, northampton_county-20261128-11547385f4, erie_county-20261128-89125fe9da, cumberland_county-20261127-0e017dd0c9, centre_county-20261127-ad60715d09. Built, not in the app: berks_county-20261127-e6dec1911f -->
+<!-- source: ~/musa-drive/lots/<place>/manifest.json counts and stats.json all.paths and by_town, read 2026-11-30 (lot data 15). The All row weights each place's all.paths share by its lots (stats.json, as every row; manifest counts read higher for Lancaster and York, a different detached count). Data versions: philadelphia-20261126-331f84072a, pittsburgh-20261126-d747c67f1d, allentown-20261127-9be163090f, allegheny_county-20261129-a0560c94f6, montgomery_county-20261129-127d7bd7d7, delaware_county-20261129-3b5f8b922f, bucks_county-20261129-c4a5ec4c0d, chester_county-20261129-690e7f57f9, lancaster_county-20261129-fab62bcb54, york_county-20261129-3784b59a8e, dauphin_county-20261129-a32fb9dc77, northampton_county-20261129-0f81677d82, erie_county-20261128-89125fe9da, cumberland_county-20261129-df6bd106ec, centre_county-20261129-062d90167b, blair_county-20261129-4e922d9600, butler_county-20261129-17c1bccac9. Built, not in the app: berks_county-20261127-e6dec1911f, westmoreland_county-20261129-82346f9091 (held: data terms) -->
 
 | Lot place | Towns | Lots with a record | Any legal ADU path today | A detached unit is legal and fits today | Same under HB 2186 |
 |---|---|---|---|---|---|
 | Philadelphia | Philadelphia | 459,998 | 1.2% | 0% | 26.0% |
 | Pittsburgh | Pittsburgh | 92,081 | 100% | 65.4% (needs an Administrator's Exception) | 69.7% |
-| Montgomery County | 24 | 142,072 | 47.2% | 7.0% | 63.0% |
-| Delaware County | 19 | 104,738 | 26.9% | 4.5% | 63.1% |
-| Lancaster County | 11 | 62,735 | 43.0% | 20.4% | 80.1% |
-| Bucks County | 15 | 97,220 | 38.1% | 2.5% | 60.6% |
-| Chester County | 21 | 71,743 | 39.4% | 9.7% | 69.9% |
-| York County | 10 | 52,428 | 51.9% | 10.5% | 67.1% |
-| Dauphin County | Harrisburg, Lower Paxton, Swatara | 35,475 | 92.8% | 57.2% | 67.1% |
-| Northampton County | 5 | 33,695 | 66.8% | 33.3% | 68.3% |
+| Montgomery County | 29 | 176,161 | 48.1% | 8.1% | 65.3% |
+| Bucks County | 18 | 112,610 | 37.9% | 3.4% | 63.1% |
+| Delaware County | 20 | 107,648 | 26.2% | 4.3% | 63.5% |
+| Chester County | 22 | 75,974 | 41.2% | 11.8% | 69.5% |
+| Lancaster County | 12 | 70,602 | 48.4% | 27.4% | 81.3% |
+| York County | 11 | 59,150 | 56.9% | 9.3% | 63.9% |
+| Allegheny County (suburbs) | 6 | 51,569 | 5.1% | 0.9% | 57.4% |
+| Dauphin County | 4 | 43,086 | 76.4% | 47.1% | 64.7% |
+| Northampton County | 6 | 37,167 | 60.6% | 30.2% | 68.1% |
 | Allentown | Allentown | 29,158 | 88.3% | 21.5% | 71.3% |
 | Erie County | Erie city | 26,150 | 99.6% | 90.8% | 90.1% |
-| Cumberland County | Upper Allen, Lower Allen, Camp Hill | 10,259 | 94.6% | 53.0% | 79.9% |
-| Centre County | College Township, State College | 6,827 | 69.6% | 24.3% | 81.8% |
-| All 14 | 117 towns | 1,224,579 | 35.4% | 14.0% | 52.2% |
+| Cumberland County | 5 | 21,644 | 44.8% | 25.1% | 73.3% |
+| Centre County | 4 | 15,998 | 44.5% | 23.5% | 71.7% |
+| Blair County | Altoona | 15,020 | 52.9% | 0% (no new detached unit by rule) | 87.5% |
+| Butler County | 4 | 11,116 | 42.7% | 34.7% | 78.2% |
+| All 17 | 146 towns | 1,405,132 | 35.0% | 13.7% | 54.3% |
 
 The towns of each county place and their shares are in [METHODS.md](METHODS.md) section 7. Berks County (Amity township, 3,746 lots) is built but not in the app or the bundle: the County of Berks data agreement bars passing the data on "in its original format" and asks for a credit line. The owner has not decided yet.
 
-By town, a detached unit is legal and fits today on 96.6% of East Nottingham lots, 91.1% in Elizabethtown and 90.8% in Erie. It is 0% in 76 of the 114 county-place towns: in 74 the code gives a new detached unit no legal path today, and in Bristol township and Whitpain it is allowed but fits on no lot.
+By town, a detached unit is legal and fits today on 96.6% of East Nottingham lots, 91.1% in Elizabethtown and 90.8% in Erie. It is 0% in 96 of the 143 county-place towns: in 94 the code gives a new detached unit no legal path today, and in Bristol township and Whitpain it is allowed but fits on no lot.
 
 Lot data 14 (Nov 29) added 17 towns whose verified rule files give an ADU no path today (the code does not address ADUs, so a use variance at most): Bensalem, Middletown, Northampton, Falls, Lower Makefield, Bristol borough and Quakertown in Bucks County; Tredyffrin, West Whiteland, Uwchlan, Downingtown, East Fallowfield, West Brandywine and West Bradford in Chester County; West Manchester, Spring Garden and Carroll in York County. Their 90,008 lots read no today and are by right under HB 2186, so the today shares fall and the bill share rises. An earlier version of the All row gave 15.5% for today; the lot-weighted share of lot data 13 was 15.1%.
+
+Lot data 15 (Nov 29 and 30) added 29 towns and three places: the Allegheny County suburbs (Penn Hills, Bethel Park, Mount Lebanon, Monroeville, Moon, Pine; a second place in Allegheny County beside Pittsburgh, `countySplits.ts`), Blair County (Altoona) and Butler County (Cranberry, Adams, Middlesex, Butler city). Fourteen drafted rule files were read a second time and verified, and those towns joined their county places: Abington, Towamencin, Lower Salford, New Hanover and Worcester (Montgomery), Warrington, Newtown and Perkasie (Bucks), Upper Uwchlan (Chester), Lansdowne (Delaware), East Hempfield (Lancaster), Dover (York), Hampden (Cumberland) and Patton (Centre), with Ferguson (Centre, verified, its districts table added). Verified towns with no ADU path joined too: Susquehanna (Dauphin), Carlisle (Cumberland) and Hanover (Northampton). Westmoreland County (Hempfield and Murrysville, 23,007 lots) is built but held back, like Berks: its town layers copy the county's tax parcels, whose county copies say only county staff may export them. Left out, with the reason in each place module: towns with no public zoning map (eleven Allegheny suburbs among them), McCandless (the only map of its 2023 districts is a consultant's), towns whose map predates their code (Millcreek, Harborcreek, New Garden, Penn in York, Lower Providence) and drafted rule files.
 
 Erie's share under HB 2186 (90.1%) is a little below today's (90.8%). Under the bill the tool takes 200 sq ft as the smallest unit, the most a town may ask (6305(1)), against its 144 sq ft default today. On 279 Erie lots the building coverage cap or the yard leaves room for a unit under 200 sq ft, so it fits today but not under the bill. 87 lots where no unit is allowed today gain one. The bill's 200 sq ft building cover allowance (6305(4)) is not applied in the fit, so the coverage cap still limits these lots.
 
@@ -59,8 +64,8 @@ Erie's share under HB 2186 (90.1%) is a little below today's (90.8%). Under the 
 
 As of 2026-11-28.
 
-- Lot-level answers exist only in the 14 lot places. Elsewhere the boundaries show each area's ADU rule.
-- The lot data bundle, in the packed format (pack1), is 1,713.5 MB in all (Nov 28). It is over the 1 GB GitHub Pages limit, so it is split over two data repositories (docs/HOSTING.md): 867.1 MB for Philadelphia, Pittsburgh, Allentown, Chester, Centre, Erie, Dauphin and Cumberland counties with the zoning text (862.8 MB of lots and 4.4 MB of `zoning_text/`), and 846.4 MB for Montgomery, Delaware, Lancaster, Northampton, Bucks and York counties. It is not yet pushed. Deploy the app before pushing it.
+- Lot-level answers exist only in the 17 lot places. Elsewhere the boundaries show each area's ADU rule.
+- The lot data bundle, in the packed format (pack1), is 2,214.2 MB in all (lot data 15, Nov 30). It is over the 1 GB GitHub Pages limit, so it is split over three data repositories (docs/HOSTING.md): 807.6 MB for Philadelphia, Pittsburgh, Allentown, Erie, Centre, Dauphin and Cumberland with the zoning text, 874.9 MB for Montgomery, Delaware, Lancaster, York and Northampton, and 531.7 MB for Bucks, Chester, the Allegheny County suburbs, Blair and Butler.
 - **Separation where the rule file gives no number.** Where a detached unit is allowed but the rule file sets no separation from the house, the separation reads "not checked" and the drawn unit can touch the house. This touches Harrisburg (7,096 lots), Bethlehem (6,573), Allentown (5,200), York city and county (4,528), Delaware County (2,150), Warminster (942) and Lancaster city. Whether to apply the 10 ft planning separation there is an open decision for the owner.
 - **Data gaps in the new places.** Delaware County has no assessor data (the county's service needs a token): no addresses, unit counts or living area, and a twin or row in a multifamily area is assumed to be one unit. House heights come from the city data in Philadelphia and Pittsburgh, the DVRPC 2015 lidar in Montgomery, Chester, Bucks and Delaware and the county's 3D buildings in Centre. Erie, Dauphin, Lancaster, York, Cumberland and Northampton have none, and Allentown only on Microsoft outlines, so height tests read "not checked" there. Montgomery, Chester, Dauphin, Lancaster, Bucks, Delaware and Allentown have no living area, so share-of-house caps are not checked there. The lots added on Nov 27 and 28 have no land cover block yet.
 - Some towns of the lot counties are left out whole: East Donegal (Lancaster, conditional use or a secondary reading), Penn township (York, its 2025 zoning map is not public), Lower Providence (Montgomery, new ordinance, file back to drafted), Millcreek and Harborcreek (Erie, no layer of their current zoning), Forks and Hanover (Northampton), Carlisle (Cumberland), Susquehanna (Dauphin), and towns with no ADU text in Bucks (7) and York (3). Delaware and Montgomery keep their towns with no ADU text: their lots read a use variance today and show what HB 2186 would allow. Each place's `stats.json` lists who is left out and why.

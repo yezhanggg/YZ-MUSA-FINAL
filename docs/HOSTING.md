@@ -1,7 +1,7 @@
 # Hosting the lot data
 
 Testing mode reads per-tract lot files and parcel tiles that are too big for this repository. They are served from
-other public GitHub repositories through GitHub Pages. Since Nov 29 (lot data 14) the lot data bundle is 1,842.0 MB, split over two repositories of 910.0 MB and 932.0 MB (see below). It costs nothing and needs no new account.
+other public GitHub repositories through GitHub Pages. Since Nov 30 (lot data 15) the lot data bundle is 2,214.2 MB, split over three repositories of 807.6 MB, 874.9 MB and 531.7 MB (see below). It costs nothing and needs no new account.
 
 This page has the decision, the steps to publish, how to update the data, and how to roll back.
 
@@ -38,6 +38,14 @@ The app does not read `app/`, `index.parquet`, `lot_tract.parquet`, `parts/`, `q
 Nov 26 (lot data 12): the tract files are packed (format pack1, `tools/pack_lots.py`), and the bundle is 714.2 MB (Philadelphia 390.6, Pittsburgh 127.9, Montgomery County 62.6, Chester County 61.4, Centre County 21.2 MB, plus Allentown and the shared files), about 286 MB under the 1 GB Pages limit. A scenario, or a part of one, that is the same JSON text as an earlier scenario becomes `{"$same": "<scenario>"}`, and repeated `quality` values are stored once per file and become `{"$ref": i}`. Files are gzipped at level 9 with no timestamp. `tools/publish_lots.sh` unpacks every packed file and compares it with the record text before writing it; `tools/compare_bundles.ts` found the same answers on all 625,687 lots. The browser undoes the packing in `unpackRecords` (`app/src/lib/lot/load.ts`), and the manifest says `"pack": "pack1"`.
 
 **Publish order with pack1: deploy the app first, then push the data.** An app built before Nov 26 cannot read packed files. The new app still reads unpacked files, so deploying it first is safe.
+
+**Nov 30 (lot data 15): 17 places, three data repositories.** Lot data 15 added the Allegheny County suburbs, Blair County and Butler County, and ten county places grew. The bundle is 2,214.2 MB, published on Nov 30 into three folders. `~/musa-drive/host_a` (807.6 MB, for `backyard-homes-lots`): Philadelphia 390.6, Pittsburgh 127.9, Dauphin 90.3, Cumberland 72.2, Allentown 45.8, Centre 40.0 and Erie 36.4 MB, plus `zoning_text/` (4.4 MB). `~/musa-drive/host_b` (874.9 MB, for `backyard-homes-lots-b`): Montgomery 291.8, Delaware 173.8, Lancaster 155.1, York 143.2 and Northampton 111.1 MB. `~/musa-drive/host_c` (531.7 MB, for `backyard-homes-lots-c`): Bucks 188.8, Chester 170.2, the Allegheny suburbs 83.3, Butler 61.5 and Blair 28.0 MB. No file is over 50 MB. Chester and Bucks moved from repositories A and B to C to make room. Westmoreland County and Berks County are built but not in any folder (their data terms). The folders are built and checked on the drive but not pushed yet. Set `VITE_LOT_DATA_URLS` to one pair for every place outside repository A:
+
+```
+montgomery_county=https://yezhanggg.github.io/backyard-homes-lots-b/lots/;delaware_county=https://yezhanggg.github.io/backyard-homes-lots-b/lots/;lancaster_county=https://yezhanggg.github.io/backyard-homes-lots-b/lots/;york_county=https://yezhanggg.github.io/backyard-homes-lots-b/lots/;northampton_county=https://yezhanggg.github.io/backyard-homes-lots-b/lots/;bucks_county=https://yezhanggg.github.io/backyard-homes-lots-c/lots/;chester_county=https://yezhanggg.github.io/backyard-homes-lots-c/lots/;allegheny_county=https://yezhanggg.github.io/backyard-homes-lots-c/lots/;blair_county=https://yezhanggg.github.io/backyard-homes-lots-c/lots/;butler_county=https://yezhanggg.github.io/backyard-homes-lots-c/lots/
+```
+
+To build the three folders again, name the places of each group: `LOT_PLACES="philadelphia pittsburgh dauphin_county cumberland_county allentown centre_county erie_county" LOT_HOST_DIR=~/musa-drive/host_a tools/publish_lots.sh`, then the five places of B into `host_b` and the five of C into `host_c`. Never leave `LOT_PLACES` out: Berks and Westmoreland have a `manifest.json` too.
 
 **Nov 29 (lot data 14): Bucks, Chester and York grew (17 more towns).** Republished both folders with the same groups: `host_a` is 910.0 MB (Chester County 164.9 MB, up from 122.1) and `host_b` 932.0 MB (Bucks 160.8, up from 95.5, and York 128.2, up from 107.9). Both stay under 1 GB with about 70 to 90 MB to spare, so the next place to grow needs a third repository (`backyard-homes-lots-c`) and its pairs in `VITE_LOT_DATA_URLS`. To stay under 50 MB per file, the terrain tiles of Bucks and York now cover only tiles under lots (`--ring 0`, zoom 15) and Chester's go to zoom 14 (`--ring 0`).
 

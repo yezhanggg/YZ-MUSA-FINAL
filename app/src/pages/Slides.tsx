@@ -1,4 +1,4 @@
-// The talk: five slides in the home page's style, two panels that fill the screen. F or the button: full screen. Arrow keys, space or the buttons move; Esc goes home. The slide number is in the
+// The talk: seven slides in the home page's style, two panels that fill the screen. F or the button: full screen. Arrow keys, space or the buttons move; Esc goes home. The slide number is in the
 // address (#/slides/3), so a link opens on that slide.
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -6,6 +6,9 @@ import figModel from '../../../musa6950/docs/figures/03_example_prediction.png';
 import figLots from '../../../musa6950/docs/figures/09_pittsburgh_lot_sheet.png';
 import { FACTS, PLACE_BARS } from './slideFacts';
 import lotImage from '../assets/home_lot.jpg';
+import siteAerial from '../assets/slide_aerial.jpg';
+import site3d from '../assets/slide_3d.jpg';
+import agentShot from '../assets/slide_agent.jpg';
 import { ArrowLeft, ArrowRight, Maximize2, Minimize2 } from 'lucide-react';
 import { FloatingNav, NAV_CSS, NAV_H, NAV_TOP } from '../components/ui/glass-nav';
 import { HOME_HREF, slideOf } from '../lib/router';
@@ -15,6 +18,9 @@ const H = 'serif text-[clamp(34px,min(4.4vw,8vh),72px)] leading-[1.02] text-[#14
 const LEAD = 'text-[clamp(17px,min(1.7vw,3vh),24px)] leading-snug text-[#3c3c3c]';
 const KICK = 'text-[clamp(12px,1vw,14px)] font-semibold tracking-[.08em] text-violet-700 uppercase';
 const SMALL = 'text-[clamp(12px,min(1.05vw,1.9vh),15px)] leading-snug text-[#5e5a6e]';
+
+/** ParcelIQ's tools (agent/schema.ts TOOLS, Nov 29, 2026). */
+export const AGENT_TOOLS = 25;
 
 const SL_CSS = `
 .sl{font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;color:#141414}
@@ -154,6 +160,61 @@ const SLIDES: { title: string; body: ReactNode }[] = [
     ),
   },
   {
+    title: 'One lot, photo to model',
+    body: (
+      <div className={cx(PANEL, 'bh-grad h-full max-lg:h-auto')}>
+        <p className={KICK}>One lot: 305 Alice St, Pittsburgh</p>
+        <h2 className={cx(H, 'mt-3')}>From the photo to a 3D model</h2>
+        <div className="mt-[clamp(16px,3.6vh,36px)] grid items-start gap-[clamp(16px,2.4vw,36px)] lg:grid-cols-2">
+          <figure>
+            <img src={siteAerial} alt="Top view of the aerial photo of 305 Alice St: the lot line in white, the house in light grey and the open ground behind it in green, with the unit's outline" className="max-h-[46vh] w-full rounded-[20px] object-cover shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]" />
+            <figcaption className="mt-3 flex gap-3">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#141414] text-[13px] font-semibold text-white">1</span>
+              <span className={cx(SMALL, 'text-[clamp(13px,min(1.15vw,2.1vh),17px)]')}>
+                <b className="text-[#141414]">The aerial photo, read.</b> Lot line (white), the house (grey), and the open ground left after the setbacks (green), where a 27 × 36 ft unit fits.
+              </span>
+            </figcaption>
+          </figure>
+          <figure>
+            <img src={site3d} alt="The same lot in 3D on the ground model: the house as a grey block and a small green-roofed cottage in the back yard" className="max-h-[46vh] w-full rounded-[20px] object-cover shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]" />
+            <figcaption className="mt-3 flex gap-3">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#141414] text-[13px] font-semibold text-white">2</span>
+              <span className={cx(SMALL, 'text-[clamp(13px,min(1.15vw,2.1vh),17px)]')}>
+                <b className="text-[#141414]">The same lot in 3D.</b> Buildings at their heights on the USGS 1 m ground model, with the backyard home drawn where the fit test placed it.
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: 'ParcelIQ, the agent',
+    body: (
+      <Split
+        left={
+          <>
+            <p className={KICK}>ParcelIQ, the agent in the tool</p>
+            <h2 className={cx(H, 'mt-4')}>Ask in plain words</h2>
+            <ul className="mt-[clamp(18px,4vh,40px)] grid gap-[clamp(14px,3vh,28px)]">
+              <Point n="1" title="It finds the lot">From an address or a question, it opens the lot and its town on the map.</Point>
+              <Point n="2" title="It answers from the rule files">The answer cites the code section and the date the rule was checked. A town without a rule file gets the state baseline, never an invented rule.</Point>
+              <Point n="3" title="It says what to do next">Who to call, which permit, and what to ask about.</Point>
+            </ul>
+            <p className={cx(SMALL, 'mt-[clamp(14px,3vh,28px)]')}>Claude (Haiku 5.5) with {AGENT_TOOLS} tools over the lot records, the rule files and the zoning text.</p>
+          </>
+        }
+        right={
+          <div className="mx-auto flex w-fit max-w-full flex-col">
+            <p className="w-0 min-w-full rounded-2xl bg-[#141414] px-4 py-3 text-[clamp(13px,min(1.2vw,2.2vh),17px)] font-medium text-white">&ldquo;Can I build a backyard home at 305 Alice St in Pittsburgh?&rdquo;</p>
+            <img src={agentShot} alt="ParcelIQ's answer: Yes, a 600 sq ft backyard cottage fits on this lot, as an Administrator's Exception under 925.06.G.1(i), and what to do next" className="mt-3 max-h-[50vh] w-auto max-w-full rounded-[20px] shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]" />
+            <p className={cx(SMALL, 'mt-2 w-0 min-w-full')}>A real answer from the tool, Nov 29, 2026.</p>
+          </div>
+        }
+      />
+    ),
+  },
+  {
     title: 'What we found',
     body: (
       <Split
@@ -161,7 +222,7 @@ const SLIDES: { title: string; body: ReactNode }[] = [
         left={
           <>
             <p className={KICK}>What we found</p>
-            <h2 className={cx(H, 'mt-4 max-w-[16ch]')}>The bill would more than triple the lots with room</h2>
+            <h2 className={cx(H, 'mt-4 max-w-[16ch]')}>The bill would nearly quadruple the lots with room</h2>
             <div className="mt-[clamp(20px,5vh,48px)] grid grid-cols-3 gap-[clamp(14px,2vw,28px)] max-sm:grid-cols-1">
               <Big value={FACTS.lots} label={`lots tested in ${FACTS.places} places`} />
               <Big value={FACTS.detachedToday} label="a backyard unit is legal and fits today" />

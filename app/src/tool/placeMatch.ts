@@ -24,6 +24,8 @@ export const LOT_PLACES = [
   { id: 'york_county', name: 'York County', center: [-76.7282, 39.9614] as [number, number] },
   { id: 'delaware_county', name: 'Delaware County', center: [-75.3875, 39.9209] as [number, number] },
   { id: 'lancaster_county', name: 'Lancaster County', center: [-76.3089, 40.0367] as [number, number] },
+  { id: 'blair_county', name: 'Blair County', center: [-78.3947, 40.5187] as [number, number] },
+  { id: 'butler_county', name: 'Butler County', center: [-80.014, 40.776] as [number, number] },
 ];
 
 export { cleanPlace };

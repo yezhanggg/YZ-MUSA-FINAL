@@ -28,21 +28,24 @@ The search box doubles as a chat assistant. Ask things like *"Can I build an ADU
 |---|---|
 | Philadelphia | 459,998 |
 | Pittsburgh | 92,081 |
-| Montgomery County (24 towns) | 142,072 |
-| Delaware County (19 towns) | 104,738 |
-| Lancaster County (11 towns) | 62,735 |
-| Bucks County (15 towns) | 97,220 |
-| Chester County (21 towns) | 71,743 |
-| York County (10 towns) | 52,428 |
-| Dauphin County: Harrisburg, Lower Paxton, Swatara | 35,475 |
-| Northampton County (5 towns, with Easton and Bethlehem's Northampton part) | 33,695 |
+| Montgomery County (29 towns) | 176,161 |
+| Bucks County (18 towns) | 112,610 |
+| Delaware County (20 towns) | 107,648 |
+| Chester County (22 towns) | 75,974 |
+| Lancaster County (12 towns) | 70,602 |
+| York County (11 towns) | 59,150 |
+| Allegheny County suburbs (6 towns: Penn Hills, Bethel Park, Mount Lebanon, Monroeville, Moon, Pine) | 51,569 |
+| Dauphin County (4 towns, with Harrisburg) | 43,086 |
+| Northampton County (6 towns, with Easton and Bethlehem's Northampton part) | 37,167 |
 | Allentown | 29,158 |
 | Erie | 26,150 |
-| Cumberland County: Upper Allen, Lower Allen, Camp Hill | 10,259 |
-| Centre County: College Township, State College | 6,827 |
-| **Total** (Nov 29, 2026) | **1,224,579** |
+| Cumberland County (5 towns) | 21,644 |
+| Centre County (4 towns, with State College) | 15,998 |
+| Blair County: Altoona | 15,020 |
+| Butler County (4 towns: Cranberry, Adams, Middlesex, Butler city) | 11,116 |
+| **Total** (Nov 30, 2026: 17 places, 146 towns) | **1,405,132** |
 
-Outside these places, the map still shows the ADU rule for every county, town, census tract and ZIP code in Pennsylvania. 225 towns and cities have their own rule file (201 checked by a second reading, Nov 27, 2026). Every other town uses a statewide baseline.
+Outside these places, the map still shows the ADU rule for every county, town, census tract and ZIP code in Pennsylvania. 225 towns and cities have their own rule file (215 checked by a second reading, Nov 29, 2026). Every other town uses a statewide baseline.
 
 ## How it works
 

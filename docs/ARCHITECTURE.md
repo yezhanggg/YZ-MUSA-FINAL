@@ -1,8 +1,8 @@
 # Architecture
 
-This product answers one question for a home lot in Pennsylvania: can a backyard home (an ADU) go here, how big, under which rules, and does it pay. 14 lot places are covered lot by lot (lot data 14, Nov 29, 2026): Philadelphia (459,998 lots), Pittsburgh (92,081), Allentown (29,158), Erie (26,150), and towns in Montgomery (142,072), Delaware (104,738), Lancaster (62,735), Bucks (97,220), Chester (71,743), York (52,428), Dauphin (35,475), Northampton (33,695), Cumberland (10,259) and Centre (6,827) counties, 1,224,579 lots in all. 223 towns beyond the two cities have a hand-read rule file (98 of them are in the lot places), as of Nov 27, 2026: with the two cities, 201 verified and 24 drafted. Every Pennsylvania place gets one answer from the answer ladder, down to a statewide baseline. Towns outside the lot places have rules but no lot files.
+This product answers one question for a home lot in Pennsylvania: can a backyard home (an ADU) go here, how big, under which rules, and does it pay. 17 lot places are covered lot by lot (lot data 15, Nov 30, 2026): Philadelphia (459,998 lots), Pittsburgh (92,081), Allentown (29,158), Erie (26,150), the Allegheny County suburbs (51,569), Altoona in Blair County (15,020), and towns in Montgomery (176,161), Bucks (112,610), Delaware (107,648), Chester (75,974), Lancaster (70,602), York (59,150), Dauphin (43,086), Northampton (37,167), Cumberland (21,644), Centre (15,998) and Butler (11,116) counties, 1,405,132 lots in 146 towns. 223 towns beyond the two cities have a hand-read rule file (144 of them are in the lot places): with the two cities, 215 verified and 10 drafted (Nov 29, 2026). Every Pennsylvania place gets one answer from the answer ladder, down to a statewide baseline. Towns outside the lot places have rules but no lot files.
 
-<!-- source: ~/musa-drive/lots/<place>/manifest.json counts.lots, read 2026-11-28 (data versions in docs/LIMITS.md "What works today"), shared/rules/towns_index.json status (2026-11-27) -->
+<!-- source: ~/musa-drive/lots/<place>/manifest.json counts.lots, read 2026-11-30 (data versions in docs/LIMITS.md "What works today"), shared/rules/towns_index.json status (read 2026-11-30) -->
 
 Not legal advice. Not a zoning determination. Parcel lines are not a survey.
 
@@ -64,7 +64,7 @@ In words:
 
 Land cover and the detector, by place:
 
-| | Philadelphia | Pittsburgh | Allentown and the first 9 county-place towns (lot data 12). The lots added on Nov 27 and 28 have an empty cover block (as of 2026-11-28) |
+| | Philadelphia | Pittsburgh | Allentown and the first 9 county-place towns (lot data 12). The lots added since Nov 27 have an empty cover block (as of 2026-11-30) |
 |---|---|---|---|
 | Lot `cover` block | The city's 2018 land cover raster (`landcover_2018`), because the model is not reliable for tree and open ground on NAIP 2022 here | The three-model land cover ensemble on NAIP 2022 (`model:div7_3m_tta`), from `cover_model_div7_3m_tta.parquet`, since 2026-11-18. Before that `r34_c5_s0` | The same model, from `cover.parquet` (Nov 14). Validated only in Centre County (a Chesapeake test county). 36 Centre County lots have none |
 | Cover inside the suggested spot (`spot_cover`) | From the same raster | From the same model maps | From the same model maps (since the Nov 15 rebuild) |
@@ -81,8 +81,8 @@ Not legal advice. Not a zoning determination. Parcel lines are not a survey.
 
 | Tier | Where | What it holds | Used by |
 |---|---|---|---|
-| 1. Lot-level rules | The 14 lot places (`shared/rules/philadelphia.json`, `pittsburgh.json`, the town files of Allentown and the 114 county-place towns, plus the bill files) | Every rule resolved for every lot and scenario, with district setbacks and overlays, saved in the lot record | Lot files, Testing mode, the assistant's lot tools |
-| 2. Town rule files | 223 towns beyond the two cities, mostly the largest by 2020 population (`shared/rules/pa_<county>_<town>.json`). With the two cities, 201 verified and 24 drafted with a stated open point (2026-11-27) | ADU status, approval path, size, owner occupancy, conditions and other ways to add a unit, each cited. Lot files only for the towns in the lot places | The assistant (`get_rule_text`, `list_rule_places`), `pipeline/rules.py` town resolver, [RULES_TOWNS.md](RULES_TOWNS.md) |
+| 1. Lot-level rules | The 17 lot places (`shared/rules/philadelphia.json`, `pittsburgh.json`, the town files of Allentown and the 143 county-place towns, plus the bill files) | Every rule resolved for every lot and scenario, with district setbacks and overlays, saved in the lot record | Lot files, Testing mode, the assistant's lot tools |
+| 2. Town rule files | 223 towns beyond the two cities, mostly the largest by 2020 population (`shared/rules/pa_<county>_<town>.json`). With the two cities, 215 verified and 10 drafted with a stated open point (2026-11-29) | ADU status, approval path, size, owner occupancy, conditions and other ways to add a unit, each cited. Lot files only for the towns in the lot places | The assistant (`get_rule_text`, `list_rule_places`), `pipeline/rules.py` town resolver, [RULES_TOWNS.md](RULES_TOWNS.md) |
 | 2b. Public zoning text (unverified) | 66 towns with a public copy of the ordinance on the town or a county site (`<data root>/corpus/tierb/`, published as `zoning_text/` next to the lot data) | Passages copied word for word, with section, pages, link and fetch date. No verdict | The assistant (`search_zoning_text`, `list_text_places`), only for a town with no rule file or a detail the rule file lacks. Labelled "unverified text search" |
 | 3. Statewide baseline | Every other Pennsylvania town (`shared/rules/pa_statewide.json`) | MPC approval paths, building code, sewage rules, the pending bills. No town zoning numbers | The assistant, which says the answer is the statewide baseline and not the town's own code |
 
@@ -93,8 +93,8 @@ Tier 2b is built by `pipeline/corpus/tierb.py` from the machine-read pilot (`pip
 ## How the assistant answers
 
 For any question about what a Pennsylvania municipality allows, the assistant calls `get_place_answer` first
-(`app/src/agent/placeAnswer.ts`). For one lot in a place with lot records (Pittsburgh, Philadelphia, Allentown, Chester County, Centre County, Montgomery County: the
-list comes from `PLACE_BY_COUNTY` in `app/src/lib/lot/load.ts` through `app/src/agent/lotPlaces.ts`, so the wording
+(`app/src/agent/placeAnswer.ts`). For one lot in a place with lot records (the 17 lot places: the
+list comes from `LOT_PLACE_IDS` in `app/src/lib/lot/load.ts`, built from `PLACE_BY_COUNTY` and `COUNTY_SPLITS`, through `app/src/agent/lotPlaces.ts`, so the wording
 needs no change for a new city) the lot tools come first. The tool
 resolves the place (name, "name, county", GEOID, or the town selected on the map; a shared name such as the 22
 Washington townships gets a question back, never a guess), reads its row in `app/public/data/pa_places.json` and
@@ -227,7 +227,7 @@ All lengths and areas are computed in a local state plane in feet: EPSG:2272 (NA
 
 ## Ids
 
-A lot id is the county FIPS code, a dash, and the county parcel id. Philadelphia uses the 9 digit OPA account (`42101-051151530`). Pittsburgh uses the county parcel id (`42003-0001D00128000000`). Ids never clash across places.
+A lot id is the county FIPS code, a dash, and the county parcel id. Philadelphia uses the 9 digit OPA account (`42101-051151530`). Pittsburgh uses the county parcel id (`42003-0001D00128000000`). Ids never clash across places. Since lot data 15 one county can hold two places: Allegheny County (42003) holds `pittsburgh` (the city) and `allegheny_county` (the suburbs). The app keeps one first place per county in `PLACE_BY_COUNTY` (`app/src/lib/lot/load.ts`) and lists the second place and its tracts in `COUNTY_SPLITS` (`app/src/lib/lot/countySplits.ts`). A tract goes to the place whose build holds it, and to both when both do (a tract across the city line). A lot found by its id alone is looked up in each place's `lot_tract` index in turn.
 
 ## Safe writes
 

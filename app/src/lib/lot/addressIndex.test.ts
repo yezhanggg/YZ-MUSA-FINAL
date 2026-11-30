@@ -33,8 +33,12 @@ describe('address normalisation', () => {
   it('place hints of every lot town, and of names two places share', () => {
     for (const t of LOT_TOWNS) {
       const shared = (k: string) => (TOWNS_BY_KEY.get(k) ?? []).some((o) => o.place !== t.place);
+      // A full name with its kind ("Hanover township") is shared only when another place has a town of that same
+      // full name; "Hanover borough" (York) does not make Northampton County's "Hanover township" ambiguous.
+      const fullShared = LOT_TOWNS.some((o) => o.place !== t.place && o.name === t.name);
       for (const name of [t.name, townShortName(t)]) {
-        const want = nameKeys(t.name).some(shared) && !/ city$/.test(name) ? null : t.place;
+        const isFull = / (township|borough|city|town|municipality)$/i.test(name);
+        const want = (isFull ? fullShared : nameKeys(t.name).some(shared)) && !/ city$/.test(name) ? null : t.place;
         expect(splitPlace(`100 Main St, ${name}, PA`).place, name).toBe(want);
       }
     }
@@ -49,7 +53,7 @@ describe('address normalisation', () => {
     expect(splitPlace('100 Main St, College Township')).toMatchObject({ place: 'centre_county' });
     expect(splitPlace('100 Main St, Haverford, PA')).toMatchObject({ place: null, other: null });
     // A county with no lot records: not a lot place.
-    expect(splitPlace('100 Main St, Penn Township, Butler County')).toMatchObject({ place: null, other: 'penn township butler county' });
+    expect(splitPlace('100 Main St, Peters Township, Washington County')).toMatchObject({ place: null, other: 'peters township washington county' });
     expect(splitPlace('100 Main St, Philly')).toMatchObject({ place: 'philadelphia' });
   });
   it('picks the longest shard key', () => {

@@ -125,7 +125,7 @@ describe('get_methods', () => {
   it('says the current facts the Nov 28 review asked for', async () => {
     const text = async (t: string) => (await passagesOf(t)).flatMap((p) => p.points).join(' ');
     expect(await text('rule_verification')).toMatch(/Whitpain is verified/);
-    expect(await text('lot_bundle')).toMatch(/1,842\.0 MB.*two GitHub Pages data repositories/);
+    expect(await text('lot_bundle')).toMatch(/2,214\.2 MB.*three GitHub Pages data repositories/);
     expect(await text('lot_places')).toMatch(/Erie's share under HB 2186/);
     expect(await text('lot_places')).toMatch(/Penn township in York County/);
     expect(await text('living_area')).toMatch(/no living area/);

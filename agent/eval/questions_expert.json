@@ -1497,7 +1497,7 @@
     {
      "kind": "number",
      "label": "lots",
-     "value": 1224579,
+     "value": 1405132,
      "tol_pct": 1,
      "unit": "count"
     }
@@ -1509,7 +1509,7 @@
     }
    ],
    "scenario": null,
-   "rubric": "2,572 place rows on the ladder. 1,224,579 lots in 14 lot places (lot data 14, Nov 29, 2026)."
+   "rubric": "2,572 place rows on the ladder. 1,405,132 lots in 17 lot places (lot data 15, Nov 30, 2026)."
   },
   {
    "id": "exp-21",
