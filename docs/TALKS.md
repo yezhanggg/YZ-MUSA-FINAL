@@ -9,6 +9,19 @@ Say once in the talk: not legal advice, not a zoning determination, parcel lines
 
 ---
 
+## Dec 1 run sheet (5 minutes: short slides, long demo)
+
+The deck at `#/slides/1` has six slides.
+
+1. Title (15 s). Room for a Backyard Home: which Pennsylvania lots could fit a small second home?
+2. The question (30 s). HB 2186 would allow one backyard home on every home lot, by right. How many lots have room?
+3. Method (45 s). Three steps: the U-Net reads the aerial photo, rules from 146 towns, a fit test on every lot. The steps light up in turn.
+4. Live demo (2.5 min). Click "Open the tool" (305 Alice St, Pittsburgh, new tab). Show the answer, turn on 3D, click State Bill, then ask ParcelIQ "Can I build a backyard home here?". Come back to the slides tab. The 3D recording plays on the slide if the tool is slow.
+5. ParcelIQ (30 s). Three real answers replay with their tool calls. Use it as the backup if the live agent is slow.
+6. What we found (30 s). 1,405,132 lots in 17 places. A backyard unit is legal and fits on 13.7% today, 54.3% under HB 2186.
+
+---
+
 ## MUSA 6950: remote sensing and deep learning (about 10 minutes)
 
 ### 1. The question (1 min)

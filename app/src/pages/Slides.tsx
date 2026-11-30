@@ -1,15 +1,13 @@
-// The talk: seven slides in the home page's style, two panels that fill the screen. F or the button: full screen. Arrow keys, space or the buttons move; Esc goes home. The slide number is in the
+// The talk: six short slides with a live demo as slide 4 and ParcelIQ's recorded answers as slide 5. In the home page's style, two panels that fill the screen. F or the button: full screen. Arrow keys, space or the buttons move; Esc goes home. The slide number is in the
 // address (#/slides/3), so a link opens on that slide.
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import figModel from '../../../musa6950/docs/figures/03_example_prediction.png';
 import figLots from '../../../musa6950/docs/figures/09_pittsburgh_lot_sheet.png';
 import { FACTS, PLACE_BARS } from './slideFacts';
 import lotImage from '../assets/home_lot.jpg';
-import siteAerial from '../assets/slide_aerial.jpg';
-import site3d from '../assets/slide_3d.jpg';
-import agentShot from '../assets/slide_agent.jpg';
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2 } from 'lucide-react';
+import { AgentReplay, CountText, DemoClip, LIVE_CSS, PlaceChart, STAGGER_CSS } from './slideLive';
+import { ArrowLeft, ArrowRight, ExternalLink, Maximize2, Minimize2 } from 'lucide-react';
 import { FloatingNav, NAV_CSS, NAV_H, NAV_TOP } from '../components/ui/glass-nav';
 import { HOME_HREF, slideOf } from '../lib/router';
 import { cx } from '../lib/cx';
@@ -30,10 +28,14 @@ const SL_CSS = `
 `;
 
 /** A numbered or plain point: a bold line and a short sentence, straight on the panel. */
-function Point({ n, title, children }: { n?: string; title: string; children?: ReactNode }) {
+function Point({ n, title, children, on, onPick }: { n?: string; title: string; children?: ReactNode; on?: boolean; onPick?: () => void }) {
   return (
-    <li className="flex gap-4">
-      {n && <span className="mt-0.5 grid size-[clamp(28px,min(2.4vw,4.4vh),38px)] shrink-0 place-items-center rounded-full bg-[#141414] text-[clamp(13px,1.2vw,17px)] font-semibold text-white">{n}</span>}
+    <li className={cx('flex gap-4 transition-opacity duration-500', on === false && 'opacity-45', onPick && 'cursor-pointer')} onMouseEnter={onPick} onClick={onPick}>
+      {n && (
+        <span className={cx('mt-0.5 grid size-[clamp(28px,min(2.4vw,4.4vh),38px)] shrink-0 place-items-center rounded-full text-[clamp(13px,1.2vw,17px)] font-semibold text-white transition-all duration-500', on ? 'scale-110 bg-violet-600 shadow-[0_0_0_6px_rgba(139,92,246,.18)]' : 'bg-[#141414]')}>
+          {n}
+        </span>
+      )}
       <div>
         <p className="text-[clamp(17px,min(1.75vw,3.2vh),26px)] leading-snug font-semibold">{title}</p>
         {children && <p className="mt-1 text-[clamp(14px,min(1.3vw,2.4vh),19px)] leading-snug text-[#4a4658]">{children}</p>}
@@ -43,10 +45,12 @@ function Point({ n, title, children }: { n?: string; title: string; children?: R
 }
 
 /** A big number and what it counts, divided by a thin line, no box. */
-function Big({ value, label, violet }: { value: string; label: string; violet?: boolean }) {
+function Big({ value, label, violet, delay = 400 }: { value: string; label: string; violet?: boolean; delay?: number }) {
   return (
     <div className="border-t border-black/10 pt-[clamp(12px,2.4vh,20px)]">
-      <p className={cx('text-[clamp(28px,min(2.9vw,6.4vh),54px)] leading-none font-medium tracking-[-.04em] tabular-nums', violet ? 'text-violet-600' : 'text-[#141414]')}>{value}</p>
+      <p className={cx('text-[clamp(28px,min(2.9vw,6.4vh),54px)] leading-none font-medium tracking-[-.04em] tabular-nums', violet ? 'text-violet-600' : 'text-[#141414]')}>
+        <CountText value={value} delay={delay} />
+      </p>
       <p className="mt-1.5 text-[clamp(13px,min(1.2vw,2.2vh),17px)] text-[#4a4658]">{label}</p>
     </div>
   );
@@ -59,9 +63,112 @@ function Split({ left, right, wide = 'right' }: { left: ReactNode; right: ReactN
   const cols = wide === 'right' ? 'lg:grid-cols-[1fr_1.12fr]' : wide === 'left' ? 'lg:grid-cols-[1.12fr_1fr]' : 'lg:grid-cols-2';
   return (
     <div className={cx('grid h-full gap-[10px] max-lg:h-auto', cols)}>
-      <div className={cx(PANEL, 'bg-[#f4f3f1]')}>{left}</div>
-      <div className={cx(PANEL, 'bh-grad')}>{right}</div>
+      <div className={cx(PANEL, 'sl-st bg-[#f4f3f1]')}>{left}</div>
+      <div className={cx(PANEL, 'sl-st bh-grad [--b:.18s]')}>{right}</div>
     </div>
+  );
+}
+
+const METHOD_STEPS = 3;
+
+/** The method slide: the three steps take turns (every 4 s, or the one under the mouse), and the figure of the step lights up. */
+function MethodBody() {
+  const [step, setStep] = useState(0);
+  const [auto, setAuto] = useState(true);
+  useEffect(() => {
+    if (!auto || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const h = window.setInterval(() => setStep((k) => (k + 1) % METHOD_STEPS), 4000);
+    return () => window.clearInterval(h);
+  }, [auto]);
+  const pick = (k: number) => () => (setAuto(false), setStep(k));
+  const fig = (k: number) => cx('relative overflow-hidden rounded-xl transition-all duration-700', step === k ? 'opacity-100 shadow-[0_24px_50px_-28px_rgba(50,40,110,.6)] ring-2 ring-violet-500/70' : 'opacity-40 saturate-50');
+  return (
+    <Split
+      left={
+        <>
+          <p className={KICK}>Method</p>
+          <h2 className={cx(H, 'mt-4')}>Three steps</h2>
+          <ul className="mt-[clamp(18px,4vh,40px)] grid gap-[clamp(14px,3vh,28px)]">
+            <Point n="1" title="AI reads the aerial photo" on={step === 0} onPick={pick(0)}>
+              Building, tree or open ground. U-Net {FACTS.miou} mIoU vs {FACTS.rfMiou} for a Random Forest.
+            </Point>
+            <Point n="2" title={`Rules from ${FACTS.towns} towns`} on={step === 1} onPick={pick(1)}>
+              Each rule with its code section and the date checked.
+            </Point>
+            <Point n="3" title="Fit test on every lot" on={step === 2} onPick={pick(2)}>
+              Setbacks off, buildings out, find the largest spot left.
+            </Point>
+          </ul>
+        </>
+      }
+      right={
+        <div className="relative flex h-full min-h-0 flex-col justify-center gap-[clamp(14px,3vh,28px)]">
+          <figure className="shrink-0">
+            <div className={fig(0)}>
+              <img src={figModel} alt="An aerial photo next to the label, the Random Forest and two U-Net results: buildings red, trees green, open ground yellow" className={cx('w-full transition-transform duration-[4000ms] ease-out', step === 0 && 'scale-[1.04]')} />
+              {step === 0 && <div className="sl-scan" aria-hidden />}
+            </div>
+            <figcaption className={cx(SMALL, 'mt-2')}>Step 1: the photo, the label, a Random Forest and the U-Net.</figcaption>
+          </figure>
+          <figure className="flex min-h-0 flex-col max-lg:h-[50vh]">
+            <div className={cx(fig(2), 'flex min-h-0 flex-1')}>
+              <img src={figLots} alt="Pittsburgh lots with the house in grey and the largest spot for the unit in blue" className={cx('min-h-0 w-full flex-1 object-cover object-top transition-transform duration-[4000ms] ease-out', step === 2 && 'scale-[1.06]')} />
+            </div>
+            <figcaption className={cx(SMALL, 'mt-2')}>Step 3: house grey, the spot for the unit blue, lot lines red and orange.</figcaption>
+          </figure>
+          <AnimatePresence>
+            {step === 1 && (
+              <motion.div
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-x-[6%] top-1/2 -translate-y-1/2 rounded-[22px] bg-white/92 px-[clamp(18px,2.4vw,36px)] py-[clamp(16px,3vh,30px)] shadow-[0_30px_60px_-30px_rgba(50,40,110,.55)] backdrop-blur"
+              >
+                <p className={KICK}>Step 2 · rule files</p>
+                <p className="mt-2 text-[clamp(32px,min(3.4vw,6.4vh),58px)] leading-none font-medium tracking-[-.04em] tabular-nums">
+                  <CountText value={String(FACTS.towns)} ms={900} delay={100} /> <span className="text-[.45em] font-semibold tracking-normal text-[#5e5a6e]">towns</span>
+                </p>
+                <ul className="mt-3 grid gap-1.5 text-[clamp(13px,min(1.2vw,2.2vh),17px)] text-[#3a3648]">
+                  {['Where an ADU is allowed, and how it is approved', 'Its size cap and setbacks', 'Each rule with its code section and the date it was checked'].map((t, i) => (
+                    <motion.li key={t} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.12 }} className="flex gap-2">
+                      <span className="mt-[.45em] size-1.5 shrink-0 rounded-full bg-violet-600" />
+                      {t}
+                    </motion.li>
+                  ))}
+                </ul>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      }
+    />
+  );
+}
+
+const DEMO_HREF = '#/?view=test&lot=42003-0033F00236000000&tract=42003300100';
+
+/** The live demo: what to show, in order, and the button that opens the tool on 305 Alice St in a new tab. */
+function DemoBody() {
+  return (
+    <Split
+      left={
+        <>
+          <p className={KICK}>Live demo · 3 minutes</p>
+          <h2 className={cx(H, 'mt-4')}>One lot, start to finish</h2>
+          <ul className="mt-[clamp(18px,4vh,40px)] grid gap-[clamp(12px,2.6vh,24px)]">
+            <Point n="1" title="Search 305 Alice St, Pittsburgh">Legal today? Does it fit?</Point>
+            <Point n="2" title="Turn on 3D">The cottage on the lot.</Point>
+            <Point n="3" title="Click State Bill">What HB 2186 would change.</Point>
+            <Point n="4" title="Ask ParcelIQ">“Can I build a backyard home here?”</Point>
+          </ul>
+          <a href={DEMO_HREF} target="_blank" rel="noreferrer" className="mt-[clamp(18px,4vh,40px)] inline-flex w-fit items-center gap-2 rounded-full bg-[#141414] px-6 py-3.5 text-[clamp(15px,1.3vw,18px)] font-semibold text-white shadow-[0_16px_36px_-18px_rgba(20,20,20,.7)] transition-transform hover:scale-[1.03]">
+            Open the tool <ExternalLink size={17} />
+          </a>
+        </>
+      }
+      right={<DemoClip />}
+    />
   );
 }
 
@@ -71,41 +178,20 @@ const SLIDES: { title: string; body: ReactNode }[] = [
     body: (
       <div className={cx(PANEL, 'bh-grad h-full max-lg:h-auto')}>
         <div className="grid items-center gap-[clamp(24px,4vw,72px)] lg:grid-cols-[1.25fr_1fr]">
-          <div>
+          <div className="sl-st">
             <p className={KICK}>MUSA 6950 · AI for Urban Sustainability</p>
             <h1 className="serif mt-5 text-[clamp(48px,min(7vw,13vh),124px)] leading-[.96] text-[#141414]">Room for a Backyard Home</h1>
             <p className={cx(LEAD, 'mt-7 max-w-[30ch]')}>Which Pennsylvania home lots could fit a small second home?</p>
             <p className="mt-[clamp(24px,6vh,64px)] text-[clamp(14px,1.3vw,18px)] text-[#5e5a6e]">Ye Zhang · Fall 2026</p>
           </div>
-          <figure className="max-lg:max-w-md">
-            <img src={lotImage} alt="An aerial photo of 305 Alice St, Pittsburgh: the lot line in white, the house in yellow and the room for a unit in violet" className="aspect-square max-h-[62vh] w-full rounded-[24px] object-cover shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]" />
+          <motion.figure className="max-lg:max-w-md" initial={{ opacity: 0, scale: 0.92, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}>
+            <div className="overflow-hidden rounded-[24px] shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]">
+              <img src={lotImage} alt="An aerial photo of 305 Alice St, Pittsburgh: the lot line in white, the house in yellow and the room for a unit in violet" className="sl-kb aspect-square max-h-[62vh] w-full object-cover" />
+            </div>
             <figcaption className={cx(SMALL, 'mt-3')}>305 Alice St, Pittsburgh: lot line white, house yellow, room for the unit violet.</figcaption>
-          </figure>
+          </motion.figure>
         </div>
       </div>
-    ),
-  },
-  {
-    title: 'Why: House Bill 2186',
-    body: (
-      <Split
-        wide="even"
-        left={
-          <>
-            <p className={KICK}>Why</p>
-            <h2 className={cx(H, 'mt-4')}>House Bill 2186</h2>
-            <p className={cx(LEAD, 'mt-6 max-w-[34ch]')}>Pennsylvania needs more homes. Most towns make an ADU, a small second home on a lot, hard or impossible to build.</p>
-          </>
-        }
-        right={
-          <ul className="grid gap-[clamp(16px,3.4vh,32px)]">
-            <Point title="One ADU on every home lot">By right: a building permit, no zoning hearing.</Point>
-            <Point title="Towns cannot block it with small rules">They must allow at least 850 sq ft, ask for no more than 4 ft of side and rear yard, and ask for no parking. The owner does not have to live there.</Point>
-            <Point title={`Passed the House ${FACTS.billVote}`}>June 2026. Then it sat in a Senate committee. It is not law.</Point>
-            <Point title="Nobody knew how many lots have room">A rule on paper only matters if the unit fits on the ground.</Point>
-          </ul>
-        }
-      />
     ),
   },
   {
@@ -115,104 +201,26 @@ const SLIDES: { title: string; body: ReactNode }[] = [
         wide="even"
         left={
           <>
-            <p className={KICK}>The question</p>
-            <h2 className={cx(H, 'mt-4 max-w-[16ch]')}>How many lots have room for an ADU, today and under the bill?</h2>
+            <p className={KICK}>Why</p>
+            <h2 className={cx(H, 'mt-4 max-w-[15ch]')}>How many lots have room for a backyard home?</h2>
+            <p className={cx(LEAD, 'mt-6 max-w-[30ch]')}>House Bill 2186 would allow one on every home lot in Pennsylvania.</p>
           </>
         }
         right={
-          <ul className="grid gap-[clamp(20px,4.4vh,40px)]">
-            <Point n="1" title="Is it legal?">Read each town's zoning rules: where an ADU is allowed and how far it must sit from the lot lines.</Point>
-            <Point n="2" title="Does it fit?">Look at the lot from above: the house, other buildings, trees and open ground.</Point>
-            <Point n="3" title="What changes under HB 2186?">Run the same test with the bill's rules.</Point>
+          <ul className="grid gap-[clamp(18px,4vh,36px)]">
+            <Point title="By right">A building permit, no zoning hearing.</Point>
+            <Point title="850 sq ft, 4 ft setbacks, no parking">Towns could not ask for more.</Point>
+            <Point title={`Passed the House ${FACTS.billVote}`}>Stuck in the Senate. Not law.</Point>
           </ul>
         }
       />
     ),
   },
-  {
-    title: 'Method',
-    body: (
-      <Split
-        left={
-          <>
-            <p className={KICK}>Method</p>
-            <h2 className={cx(H, 'mt-4')}>Three steps</h2>
-            <ul className="mt-[clamp(18px,4vh,40px)] grid gap-[clamp(14px,3vh,28px)]">
-              <Point n="1" title="AI reads the aerial photo">A U-Net sorts each pixel of the 2022 aerial photos into building, tree or open ground. Test score {FACTS.miou} (mIoU), against {FACTS.rfMiou} for a Random Forest.</Point>
-              <Point n="2" title="Rules from the zoning codes">{FACTS.towns} towns' rules, each with its citation: where an ADU is allowed, its size and its setbacks.</Point>
-              <Point n="3" title="Fit test on every lot">Cut the setbacks off the lot line, take out the buildings, and look for the largest spot left for the unit.</Point>
-            </ul>
-          </>
-        }
-        right={
-          <div className="flex h-full min-h-0 flex-col justify-center gap-[clamp(14px,3vh,28px)]">
-            <figure className="shrink-0">
-              <img src={figModel} alt="An aerial photo next to the label, the Random Forest and two U-Net results: buildings red, trees green, open ground yellow" className="w-full rounded-xl" />
-              <figcaption className={cx(SMALL, 'mt-2')}>Step 1: the photo, the label, a Random Forest and the U-Net.</figcaption>
-            </figure>
-            <figure className="flex min-h-0 flex-col max-lg:h-[50vh]">
-              <img src={figLots} alt="Pittsburgh lots with the house in grey and the largest spot for the unit in blue" className="min-h-0 w-full flex-1 rounded-xl object-cover object-top" />
-              <figcaption className={cx(SMALL, 'mt-2')}>Step 3: house grey, the spot for the unit blue, lot lines red and orange.</figcaption>
-            </figure>
-          </div>
-        }
-      />
-    ),
-  },
-  {
-    title: 'One lot, photo to model',
-    body: (
-      <div className={cx(PANEL, 'bh-grad h-full max-lg:h-auto')}>
-        <p className={KICK}>One lot: 305 Alice St, Pittsburgh</p>
-        <h2 className={cx(H, 'mt-3')}>From the photo to a 3D model</h2>
-        <div className="mt-[clamp(16px,3.6vh,36px)] grid items-start gap-[clamp(16px,2.4vw,36px)] lg:grid-cols-2">
-          <figure>
-            <img src={siteAerial} alt="Top view of the aerial photo of 305 Alice St: the lot line in white, the house in light grey and the open ground behind it in green, with the unit's outline" className="max-h-[46vh] w-full rounded-[20px] object-cover shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]" />
-            <figcaption className="mt-3 flex gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#141414] text-[13px] font-semibold text-white">1</span>
-              <span className={cx(SMALL, 'text-[clamp(13px,min(1.15vw,2.1vh),17px)]')}>
-                <b className="text-[#141414]">The aerial photo, read.</b> Lot line (white), the house (grey), and the open ground left after the setbacks (green), where a 27 × 36 ft unit fits.
-              </span>
-            </figcaption>
-          </figure>
-          <figure>
-            <img src={site3d} alt="The same lot in 3D on the ground model: the house as a grey block and a small green-roofed cottage in the back yard" className="max-h-[46vh] w-full rounded-[20px] object-cover shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]" />
-            <figcaption className="mt-3 flex gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#141414] text-[13px] font-semibold text-white">2</span>
-              <span className={cx(SMALL, 'text-[clamp(13px,min(1.15vw,2.1vh),17px)]')}>
-                <b className="text-[#141414]">The same lot in 3D.</b> Buildings at their heights on the USGS 1 m ground model, with the backyard home drawn where the fit test placed it.
-              </span>
-            </figcaption>
-          </figure>
-        </div>
-      </div>
-    ),
-  },
+  { title: 'Method', body: <MethodBody /> },
+  { title: 'Live demo', body: <DemoBody /> },
   {
     title: 'ParcelIQ, the agent',
-    body: (
-      <Split
-        left={
-          <>
-            <p className={KICK}>ParcelIQ, the agent in the tool</p>
-            <h2 className={cx(H, 'mt-4')}>Ask in plain words</h2>
-            <ul className="mt-[clamp(18px,4vh,40px)] grid gap-[clamp(14px,3vh,28px)]">
-              <Point n="1" title="It finds the lot">From an address or a question, it opens the lot and its town on the map.</Point>
-              <Point n="2" title="It answers from the rule files">The answer cites the code section and the date the rule was checked. A town without a rule file gets the state baseline, never an invented rule.</Point>
-              <Point n="3" title="It says what to do next">Who to call, which permit, and what to ask about.</Point>
-            </ul>
-            <p className={cx(SMALL, 'mt-[clamp(14px,3vh,28px)]')}>Claude (Haiku 5.5) with {AGENT_TOOLS} tools over the lot records, the rule files and the zoning text.</p>
-          </>
-        }
-        right={
-          <div className="mx-auto flex w-fit max-w-full flex-col">
-            <p className="w-0 min-w-full rounded-2xl bg-[#141414] px-4 py-3 text-[clamp(13px,min(1.2vw,2.2vh),17px)] font-medium text-white">&ldquo;Can I build a backyard home at 305 Alice St in Pittsburgh?&rdquo;</p>
-            <img src={agentShot} alt="ParcelIQ's answer: Yes, a 600 sq ft backyard cottage fits on this lot, as an Administrator's Exception under 925.06.G.1(i), and what to do next" className="mt-3 max-h-[50vh] w-auto max-w-full rounded-[20px] shadow-[0_30px_60px_-30px_rgba(50,40,110,.45)]" />
-            <p className={cx(SMALL, 'mt-2 w-0 min-w-full')}>A real answer from the tool, Nov 29, 2026.</p>
-          </div>
-        }
-      />
-    ),
+    body: <AgentReplay kicker="ParcelIQ, the agent in the tool" title="Ask in plain words" toolsCount={AGENT_TOOLS} />,
   },
   {
     title: 'What we found',
@@ -224,37 +232,17 @@ const SLIDES: { title: string; body: ReactNode }[] = [
             <p className={KICK}>What we found</p>
             <h2 className={cx(H, 'mt-4 max-w-[16ch]')}>The bill would nearly quadruple the lots with room</h2>
             <div className="mt-[clamp(20px,5vh,48px)] grid grid-cols-3 gap-[clamp(14px,2vw,28px)] max-sm:grid-cols-1">
-              <Big value={FACTS.lots} label={`lots tested in ${FACTS.places} places`} />
-              <Big value={FACTS.detachedToday} label="a backyard unit is legal and fits today" />
-              <Big value={FACTS.detachedBill} label="the same under HB 2186" violet />
+              <Big value={FACTS.lots} label={`lots tested in ${FACTS.places} places`} delay={350} />
+              <Big value={FACTS.detachedToday} label="a backyard unit is legal and fits today" delay={600} />
+              <Big value={FACTS.detachedBill} label="the same under HB 2186" violet delay={1100} />
             </div>
           </>
         }
         right={
           <>
-            <p className="text-[clamp(18px,min(1.7vw,3.2vh),26px)] font-semibold tracking-[-.02em]">A backyard home is legal and fits</p>
-            <p className={cx(SMALL, 'mt-1')}>Share of lots, today and under HB 2186</p>
-            <div className="mt-[clamp(14px,3.4vh,32px)] grid gap-[clamp(8px,2vh,18px)]">
-              {PLACE_BARS.map((p) => (
-                <div key={p.name} className="grid grid-cols-[minmax(110px,180px)_1fr_auto] items-center gap-3 max-sm:grid-cols-[92px_1fr_auto] max-sm:gap-2">
-                  <span className="text-[clamp(12px,min(1.2vw,2.2vh),17px)] leading-tight font-medium text-[#222]">{p.name}</span>
-                  <div className="relative h-[clamp(12px,min(1.5vw,2.6vh),22px)] rounded-full bg-white/60">
-                    <div className="absolute inset-y-0 left-0 rounded-full bg-violet-300" style={{ width: `${p.bill}%` }} />
-                    <div className="absolute inset-y-0 left-0 rounded-full bg-[#2b2838]" style={{ width: `${p.today}%` }} />
-                  </div>
-                  <span className="w-[clamp(84px,8.4vw,124px)] text-right text-[clamp(11px,min(1.1vw,2vh),15px)] font-semibold whitespace-nowrap text-[#333] tabular-nums">
-                    {p.today}% → {p.bill}%
-                  </span>
-                </div>
-              ))}
-              <p className={SMALL}>
-                <span className="mr-1 inline-block size-2.5 rounded-full bg-[#2b2838]" /> today
-                <span className="mr-1 ml-4 inline-block size-2.5 rounded-full bg-violet-300" /> under HB 2186
-              </p>
-            </div>
+            <PlaceChart bars={PLACE_BARS} />
             <p className="mt-[clamp(14px,3.4vh,32px)] border-t border-black/10 pt-[clamp(12px,2.6vh,24px)] text-[clamp(13px,min(1.2vw,2.3vh),17px)] leading-snug text-[#3a3648]">
-              <span className="font-semibold">Checked by hand:</span> on 250 sample lots, a person and the tool agree on {FACTS.handPhilly} in Philadelphia and {FACTS.handPitt} in
-              Pittsburgh. About half the misses are differences in definition; only {FACTS.handDataErrors} were real data errors (a shed, deck or house missing from the map).
+              <span className="font-semibold">Hand check, 250 lots:</span> people and the tool agree on {FACTS.handPhilly} (Philadelphia) and {FACTS.handPitt} (Pittsburgh).
             </p>
           </>
         }
@@ -265,10 +253,21 @@ const SLIDES: { title: string; body: ReactNode }[] = [
 
 export const SLIDE_COUNT = SLIDES.length;
 
+/** Slide change: the old slide slides out and blurs, the new one comes in from the side you are going to. */
+const SLIDE_MOTION = {
+  enter: (d: number) => ({ opacity: 0, x: d * 80, scale: 0.97, filter: 'blur(8px)' }),
+  center: { opacity: 1, x: 0, scale: 1, filter: 'blur(0px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const } },
+  exit: (d: number) => ({ opacity: 0, x: d * -80, scale: 0.97, filter: 'blur(8px)', transition: { duration: 0.28, ease: [0.55, 0, 0.75, 0.2] as const } }),
+};
+
 export default function Slides() {
   const [i, setI] = useState(() => Math.min(slideOf(window.location.hash), SLIDES.length - 1));
+  const [dir, setDir] = useState(1);
+  const now = useRef(i);
+  now.current = i;
   const go = useCallback((n: number) => {
     const k = Math.max(0, Math.min(SLIDES.length - 1, n));
+    setDir(k >= now.current ? 1 : -1);
     setI(k);
     history.replaceState(null, '', `#/slides/${k + 1}`);
   }, []);
@@ -328,7 +327,7 @@ export default function Slides() {
 
   return (
     <main className={cx('sl relative flex h-dvh w-full flex-col gap-[10px] bg-[#fbfaf8] p-[10px]', full && idle && 'cursor-none')}>
-      <style>{NAV_CSS + SL_CSS}</style>
+      <style>{NAV_CSS + SL_CSS + LIVE_CSS + STAGGER_CSS}</style>
       {/* The page bar: fixed at the same spot as on every page (FloatingNav); this keeps the slide clear of it. */}
       {!full && (
         <>
@@ -337,13 +336,14 @@ export default function Slides() {
         </>
       )}
       <section className="relative min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" custom={dir}>
           <motion.div
             key={i}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            custom={dir}
+            variants={SLIDE_MOTION}
+            initial="enter"
+            animate="center"
+            exit="exit"
             className="h-full max-lg:h-auto"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${SLIDES.length}: ${SLIDES[i].title}`}

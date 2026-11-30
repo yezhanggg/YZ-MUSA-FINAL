@@ -38,4 +38,17 @@ describe('the ParcelIQ slide', () => {
     const { TOOLS } = await import('../../../agent/schema');
     expect(AGENT_TOOLS).toBe(TOOLS.length);
   });
+
+  it('lists the same tools the agent has, and replays only calls to them', async () => {
+    const { AGENT_RUNS, AGENT_TOOL_NAMES } = await import('./agentRuns');
+    const { TOOLS } = await import('../../../agent/schema');
+    expect([...AGENT_TOOL_NAMES]).toEqual(TOOLS.map((t) => t.name));
+    for (const r of AGENT_RUNS) {
+      for (const s of r.steps) {
+        expect(AGENT_TOOL_NAMES, r.id).toContain(s.tool);
+        expect(s.done, r.id).toBeGreaterThanOrEqual(s.at);
+        expect(s.done, r.id).toBeLessThanOrEqual(r.answerAt);
+      }
+    }
+  });
 });
