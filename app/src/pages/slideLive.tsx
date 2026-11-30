@@ -4,7 +4,7 @@
 // answer word by word. Both show their last frame at once when the viewer asks for reduced motion.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, RotateCcw } from 'lucide-react';
+import { ArrowUp, Check, Eraser, RotateCcw } from 'lucide-react';
 import orbitVideo from '../assets/slide_orbit.mp4';
 import orbitPoster from '../assets/slide_orbit_poster.jpg';
 import { AGENT_RUNS, AGENT_TOOL_NAMES, type AgentRun } from './agentRuns';
@@ -123,7 +123,6 @@ function timeline(run: AgentRun) {
 function Replay({ run, t }: { run: AgentRun; t: number }) {
   const { sent, words } = timeline(run);
   const a = t - sent; // the agent's clock
-  const q = run.question.slice(0, Math.floor(t * TYPE_CPS));
   const shownWords = a < run.answerAt ? 0 : Math.floor((a - run.answerAt) * WORDS_PS * 2);
   const answer = words.slice(0, shownWords).join('');
   const steps = run.steps.filter((s) => a >= s.at);
@@ -135,11 +134,17 @@ function Replay({ run, t }: { run: AgentRun; t: number }) {
   });
 
   return (
-    <div ref={scroller} className="flex min-h-0 flex-1 flex-col gap-[clamp(8px,1.6vh,14px)] overflow-hidden" aria-live="polite">
-      <div className="ml-auto max-w-[88%] rounded-[20px] rounded-br-md bg-[#141414] px-4 py-3 text-[clamp(14px,min(1.3vw,2.4vh),19px)] leading-snug font-medium text-white">
-        {q}
-        {a < 0 && <span className="sl-caret" />}
-      </div>
+    <div ref={scroller} className="flex min-h-0 flex-1 flex-col gap-[clamp(8px,1.6vh,14px)] overflow-hidden bg-gradient-to-b from-stone-50/80 to-white px-[clamp(14px,1.6vw,24px)] py-[clamp(12px,2vh,20px)]" aria-live="polite">
+      {a < 0 ? (
+        <div className="mt-auto flex flex-col items-start gap-1 px-1 pb-1">
+          <p className="text-[clamp(16px,1.5vw,21px)] font-semibold tracking-[-0.02em] text-slate-900">Hi there!</p>
+          <p className="text-[clamp(12px,1vw,14px)] text-slate-500">Search an address or ask anything.</p>
+        </div>
+      ) : (
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-violet-100 px-4 py-2.5 text-[clamp(14px,min(1.25vw,2.3vh),18px)] leading-snug text-violet-950 ring-1 ring-violet-200/80">
+          {run.question}
+        </motion.div>
+      )}
       {steps.map((s) => {
         const done = a >= s.done;
         return (
@@ -177,7 +182,7 @@ function Replay({ run, t }: { run: AgentRun; t: number }) {
         </div>
       )}
       {answer && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-[20px] rounded-bl-md bg-white/85 px-4 py-3 text-[clamp(13px,min(1.2vw,2.2vh),17px)] leading-snug text-[#2b2838] shadow-[0_20px_40px_-30px_rgba(50,40,110,.5)]">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mr-6 rounded-2xl rounded-tl-md bg-white px-4 py-3 text-[clamp(13px,min(1.2vw,2.2vh),17px)] leading-snug text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-stone-200/80">
           <Rich text={answer} />
         </motion.div>
       )}
@@ -209,10 +214,11 @@ export function AgentReplay({ toolsCount, title, kicker }: { toolsCount: number;
   const a = t - sent;
   const lit = new Set(run.steps.filter((s) => a >= s.at).map((s) => s.tool));
   const calls = run.steps.length;
+  const typed = run.question.slice(0, Math.floor(t * TYPE_CPS));
 
   return (
-    <div className="grid h-full gap-[10px] max-lg:h-auto lg:grid-cols-[1fr_1.18fr]">
-      <div className="flex min-h-0 flex-col justify-center rounded-[34px] bg-[#f4f3f1] px-[clamp(24px,4vw,72px)] py-[clamp(22px,4vh,52px)] max-lg:min-h-[60vh]">
+    <div className="grid h-full max-lg:h-auto lg:grid-cols-[1fr_1.18fr]">
+      <div className="flex min-h-0 flex-col justify-center px-[clamp(24px,4vw,72px)] py-[clamp(22px,4vh,52px)] max-lg:min-h-[60vh]">
         <p className="text-[clamp(12px,1vw,14px)] font-semibold tracking-[.08em] text-violet-700 uppercase">{kicker}</p>
         <h2 className="serif mt-3 text-[clamp(32px,min(3.9vw,7.4vh),64px)] leading-[1.02] text-[#141414]">{title}</h2>
         <p className="mt-[clamp(10px,2vh,20px)] max-w-[40ch] text-[clamp(15px,min(1.4vw,2.6vh),20px)] leading-snug text-[#3c3c3c]">
@@ -254,21 +260,44 @@ export function AgentReplay({ toolsCount, title, kicker }: { toolsCount: number;
         </div>
       </div>
 
-      <div className="bh-grad flex min-h-0 flex-col rounded-[34px] px-[clamp(20px,3.2vw,56px)] py-[clamp(20px,3.6vh,44px)] max-lg:min-h-[70vh]">
-        <div className="mb-[clamp(10px,2vh,18px)] flex items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-[clamp(14px,1.2vw,17px)] font-semibold text-[#141414]">
-            <span className="grid size-7 place-items-center rounded-full bg-[#141414] text-[12px] font-bold text-white">IQ</span>
-            ParcelIQ
-          </p>
-          <p className="text-[clamp(11px,.95vw,13px)] font-medium text-[#5e5a6e] tabular-nums">
-            {finished ? `Real run, Nov 30, 2026 · ${calls} tool call${calls > 1 ? 's' : ''} · ${run.answerAt.toFixed(1)} s` : a >= 0 ? `${Math.min(a, run.answerAt).toFixed(1)} s` : 'Typing…'}
-          </p>
+      {/* The chat window, drawn like ParcelIQ's panel in the tool: header, messages, and the box you type in. */}
+      <div className="flex min-h-0 flex-col justify-center px-[clamp(16px,2.6vw,48px)] py-[clamp(16px,3vh,36px)] max-lg:min-h-[70vh]">
+        <div className="sl-st flex h-full max-h-[78vh] min-h-0 flex-col overflow-hidden rounded-2xl bg-white shadow-[0_30px_70px_-30px_rgba(50,40,110,.45),0_2px_6px_-2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.06]">
+          <header className="flex shrink-0 items-center gap-3 border-b border-stone-100 px-4 py-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-violet-600 text-[12px] font-bold text-white">IQ</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[clamp(14px,1.15vw,16px)] leading-5 font-semibold tracking-[-0.01em] text-slate-900">ParcelIQ</p>
+              <p className="truncate text-[clamp(11px,.9vw,12.5px)] leading-4 text-slate-500">
+                {finished ? `Real run, Nov 30, 2026 · ${calls} tool call${calls > 1 ? 's' : ''} · ${run.answerAt.toFixed(1)} s` : a >= 0 ? `Working… ${Math.min(a, run.answerAt).toFixed(1)} s` : 'Zoning and buildable answers for PA lots'}
+              </p>
+            </div>
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-semibold text-slate-500 ring-1 ring-stone-200" aria-hidden>
+              <Eraser size={14} /> Clear Chat
+            </span>
+          </header>
+          <AnimatePresence mode="wait">
+            <motion.div key={`${run.id}-${nonce}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="flex min-h-0 flex-1 flex-col">
+              <Replay run={run} t={t} />
+            </motion.div>
+          </AnimatePresence>
+          <div className="shrink-0 border-t border-stone-100 p-3" aria-hidden>
+            <div className={cx('flex items-center gap-2 rounded-xl px-3.5 py-2 ring-1 transition-colors', a < 0 ? 'ring-violet-400 shadow-[0_0_0_4px_rgba(139,92,246,.12)]' : 'ring-stone-200')}>
+              <span className={cx('min-w-0 flex-1 truncate text-[clamp(13px,1.15vw,16px)]', a < 0 && t > 0 ? 'text-slate-900' : 'text-slate-400')}>
+                {a < 0 && t > 0 ? (
+                  <>
+                    {typed}
+                    <span className="sl-caret" />
+                  </>
+                ) : (
+                  'Ask about this site'
+                )}
+              </span>
+              <span className={cx('grid size-8 shrink-0 place-items-center rounded-lg text-white transition-colors', a < 0 && t > 0 ? 'bg-violet-600' : 'bg-slate-300')}>
+                <ArrowUp size={16} strokeWidth={2.5} />
+              </span>
+            </div>
+          </div>
         </div>
-        <AnimatePresence mode="wait">
-          <motion.div key={`${run.id}-${nonce}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="flex min-h-0 flex-1 flex-col">
-            <Replay run={run} t={t} />
-          </motion.div>
-        </AnimatePresence>
       </div>
     </div>
   );

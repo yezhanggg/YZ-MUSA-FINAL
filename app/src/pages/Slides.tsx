@@ -56,15 +56,15 @@ function Big({ value, label, violet, delay = 400 }: { value: string; label: stri
   );
 }
 
-const PANEL = 'flex min-h-0 flex-col justify-center rounded-[34px] px-[clamp(24px,4.4vw,80px)] py-[clamp(24px,4.4vh,56px)] max-lg:min-h-[60vh]';
+const PANEL = 'flex min-h-0 flex-col justify-center px-[clamp(24px,4.4vw,80px)] py-[clamp(24px,4.4vh,56px)] max-lg:min-h-[60vh]';
 
-/** Two panels side by side that fill the screen: words on grey at left, the picture on the gradient at right. */
+/** Two columns side by side on the slide's one background: words at left, the picture at right. */
 function Split({ left, right, wide = 'right' }: { left: ReactNode; right: ReactNode; wide?: 'left' | 'right' | 'even' }) {
   const cols = wide === 'right' ? 'lg:grid-cols-[1fr_1.12fr]' : wide === 'left' ? 'lg:grid-cols-[1.12fr_1fr]' : 'lg:grid-cols-2';
   return (
-    <div className={cx('grid h-full gap-[10px] max-lg:h-auto', cols)}>
-      <div className={cx(PANEL, 'sl-st bg-[#f4f3f1]')}>{left}</div>
-      <div className={cx(PANEL, 'sl-st bh-grad [--b:.18s]')}>{right}</div>
+    <div className={cx('grid h-full max-lg:h-auto', cols)}>
+      <div className={cx(PANEL, 'sl-st')}>{left}</div>
+      <div className={cx(PANEL, 'sl-st [--b:.18s]')}>{right}</div>
     </div>
   );
 }
@@ -176,7 +176,7 @@ const SLIDES: { title: string; body: ReactNode }[] = [
   {
     title: 'Room for a Backyard Home',
     body: (
-      <div className={cx(PANEL, 'bh-grad h-full max-lg:h-auto')}>
+      <div className={cx(PANEL, 'h-full max-lg:h-auto')}>
         <div className="grid items-center gap-[clamp(24px,4vw,72px)] lg:grid-cols-[1.25fr_1fr]">
           <div className="sl-st">
             <p className={KICK}>MUSA 6950 · AI for Urban Sustainability</p>
@@ -335,7 +335,8 @@ export default function Slides() {
           <FloatingNav active="slides" />
         </>
       )}
-      <section className="relative min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
+      {/* One background for every slide; only the content moves on a slide change. */}
+      <section className="bh-grad relative min-h-0 flex-1 overflow-y-auto rounded-[34px] lg:overflow-hidden">
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div
             key={i}
