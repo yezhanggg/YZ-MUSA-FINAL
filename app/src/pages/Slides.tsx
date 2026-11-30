@@ -89,8 +89,8 @@ function MethodBody() {
           <p className={KICK}>Method</p>
           <h2 className={cx(H, 'mt-4')}>Three steps</h2>
           <ul className="mt-[clamp(18px,4vh,40px)] grid gap-[clamp(14px,3vh,28px)]">
-            <Point n="1" title="AI reads the aerial photo" on={step === 0} onPick={pick(0)}>
-              Building, tree or open ground. U-Net {FACTS.miou} mIoU vs {FACTS.rfMiou} for a Random Forest.
+            <Point n="1" title="Read the aerial photo" on={step === 0} onPick={pick(0)}>
+              Semantic segmentation of NAIP imagery: a U-Net labels each pixel building, tree or open ground. {FACTS.miou} mIoU vs {FACTS.rfMiou} for a Random Forest.
             </Point>
             <Point n="2" title={`Rules from ${FACTS.towns} towns`} on={step === 1} onPick={pick(1)}>
               Each rule with its code section and the date checked.
@@ -108,7 +108,7 @@ function MethodBody() {
               <img src={figModel} alt="An aerial photo next to the label, the Random Forest and two U-Net results: buildings red, trees green, open ground yellow" className={cx('w-full transition-transform duration-[4000ms] ease-out', step === 0 && 'scale-[1.04]')} />
               {step === 0 && <div className="sl-scan" aria-hidden />}
             </div>
-            <figcaption className={cx(SMALL, 'mt-2')}>Step 1: the photo, the label, a Random Forest and the U-Net.</figcaption>
+            <figcaption className={cx(SMALL, 'mt-2')}>Step 1: the NAIP image, the reference label, a Random Forest and the U-Net.</figcaption>
           </figure>
           <figure className="flex min-h-0 flex-col max-lg:h-[50vh]">
             <div className={cx(fig(2), 'flex min-h-0 flex-1')}>
