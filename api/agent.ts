@@ -97,6 +97,16 @@ export function isThinkingMismatch(e: unknown) {
   return /thinking/i.test(m) && /signature|bound to a different conversation/i.test(m);
 }
 
+/** The API refuses because the account's money is used up: the spend limit set in the Anthropic Console (the $25
+ *  cap on this agent's workspace) or no credit left. The cap itself lives there, not here: only Anthropic knows the
+ *  real bill, and this function runs as many separate copies. */
+export function isOverBudget(e: unknown) {
+  const m = String((e as Error)?.message ?? '');
+  return /spend(ing)? limit|usage limit|credit balance|billing/i.test(m);
+}
+
+export const BUDGET_MESSAGE = 'ParcelIQ has used its budget for this month. The rest of the tool still works: search a lot and read its answer.';
+
 // Tools and the main system prompt are cached (they never change). The context block comes after the breakpoint.
 const CACHED_TOOLS: Tool[] = TOOLS.map((t, i) => ({ ...(t as unknown as Tool), ...(i === TOOLS.length - 1 ? { cache_control: { type: 'ephemeral' as const } } : {}) }));
 
@@ -150,6 +160,7 @@ export function createHandler(makeClient: (key: string) => Client = (key) => new
         .trim();
       return send(200, { type: 'final', content: msg.content, text: text || 'I could not find an answer with the tools I have.' });
     } catch (e) {
+      if (isOverBudget(e)) return send(429, { type: 'error', error: 'rate_limited', message: BUDGET_MESSAGE });
       return send(502, { type: 'error', error: 'upstream', message: (e as Error).message.slice(0, 300) });
     }
   };

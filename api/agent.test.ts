@@ -1,7 +1,7 @@
 // One full agent round with the Anthropic client mocked: question -> tool_use -> tool_result (run in "the browser")
 // -> final answer.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_DAILY_CAP, MAX_OUTPUT_TOKENS, createHandler, dropThinking, isThinkingMismatch, overDailyCap, roundsSoFar } from './agent';
+import { BUDGET_MESSAGE, DEFAULT_DAILY_CAP, MAX_OUTPUT_TOKENS, createHandler, dropThinking, isOverBudget, isThinkingMismatch, overDailyCap, roundsSoFar } from './agent';
 import { ask } from '../app/src/agent/client';
 import { nodeProvider } from '../agent/nodeProvider';
 import { MAX_ROUNDS } from '../agent/schema';
@@ -132,7 +132,19 @@ describe('api/agent', () => {
     expect(isThinkingMismatch(new Error('500 overloaded'))).toBe(false);
   });
 
-  it('stops for the day after the daily cap', () => {
+  it('says the budget is used up when the spend limit is reached, without the raw error', async () => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    const create = vi.fn().mockRejectedValue(new Error('400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified workspace API usage limits."}}'));
+    const handler = createHandler(() => ({ messages: { create } }) as never);
+    const res = fakeRes();
+    await handler({ method: 'POST', headers: {}, body: { messages: [{ role: 'user', content: 'hi' }], context: {} } } as never, res as never);
+    expect(res.code).toBe(429);
+    expect(res.body).toEqual({ type: 'error', error: 'rate_limited', message: BUDGET_MESSAGE });
+    expect(isOverBudget(new Error('Your credit balance is too low to access the Anthropic API.'))).toBe(true);
+    expect(isOverBudget(new Error('529 overloaded'))).toBe(false);
+  });
+
+    it('stops for the day after the daily cap', () => {
     const t = Date.UTC(2030, 0, 1, 12);
     expect(overDailyCap(t, 2)).toBe(false);
     expect(overDailyCap(t, 2)).toBe(false);
