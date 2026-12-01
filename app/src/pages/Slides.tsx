@@ -76,7 +76,7 @@ function Lines({ items }: { items: ReactNode[] }) {
   return (
     <>
       {items.map((t, i) => (
-        <span key={i} className={cx('flex gap-2.5 text-[clamp(13px,min(1.15vw,2.1vh),17px)]', i > 0 && 'mt-0.5')}>
+        <span key={i} className={cx('flex gap-2.5 text-[clamp(13px,min(1.15vw,1.95vh),17px)]', i > 0 && 'mt-px')}>
           <span className="mt-[.6em] size-1.5 shrink-0 rounded-full bg-current opacity-50" />
           <span>{t}</span>
         </span>
@@ -102,8 +102,8 @@ function MethodBody() {
       left={
         <>
           <p className={KICK}>Method</p>
-          <h2 className={cx(H, 'mt-4')}>Three steps</h2>
-          <ul className="mt-[clamp(14px,3vh,32px)] grid gap-[clamp(10px,2.2vh,22px)]">
+          <h2 className="serif mt-2 text-[clamp(30px,min(3.6vw,5.6vh),60px)] leading-[1.02] text-[#141414]">Three steps</h2>
+          <ul className="mt-[clamp(10px,2vh,28px)] grid gap-[clamp(8px,1.5vh,20px)]">
             <Point n="1" title="Read the aerial photo" on={step === 0} onPick={pick(0)}>
               <Lines items={['U-Net (pretrained ResNet-34) on NAIP 2022, RGB + near-infrared', 'Trained on Chesapeake labels. Random Forest baseline', 'Each pixel: building, tree or open ground', 'Split by county, ~70 / 15 / 15 train, val, test']} />
             </Point>
@@ -114,6 +114,19 @@ function MethodBody() {
               <Lines items={['Lot lines labeled front, side, rear from the streets', 'Setbacks cut off, buildings taken out with a clearance', 'Largest rectangle left = room for the unit', 'Checked by hand: I labeled 250 lots from aerial photos']} />
             </Point>
           </ul>
+          {/* Results: the model on counties it never saw, the baseline, and the fit against the hand labels. */}
+          <div className="mt-[clamp(10px,1.8vh,24px)] grid grid-cols-3 gap-[clamp(12px,1.6vw,24px)] border-t border-black/10 pt-[clamp(8px,1.8vh,16px)]">
+            {[
+              [FACTS.miou, 'U-Net mIoU, unseen counties', true],
+              [FACTS.rfMiou, 'Random Forest baseline', false],
+              [`${FACTS.handPhilly} / ${FACTS.handPitt}`, 'Hand check, Phila. / Pgh.', true],
+            ].map(([v, l, violet]) => (
+              <div key={String(l)}>
+                <p className={cx('text-[clamp(20px,min(2vw,3.4vh),34px)] leading-none font-medium tracking-[-.03em] tabular-nums', violet ? 'text-violet-600' : 'text-[#141414]')}>{v}</p>
+                <p className="mt-1 text-[clamp(11px,min(1vw,1.8vh),14px)] leading-snug text-[#5e5a6e]">{l}</p>
+              </div>
+            ))}
+          </div>
         </>
       }
       right={
