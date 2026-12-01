@@ -95,10 +95,6 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="../../index.html"> 
 <span class="menu-text">Home</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../../tool.html"> 
-<span class="menu-text">Tool</span></a>
-  </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-musa-6950-(room-on-the-lot" role="link" data-bs-toggle="dropdown" aria-expanded="false">
  <span class="menu-text">MUSA 6950 (room on the lot)</span>
@@ -124,6 +120,11 @@ ul.task-list li input[type="checkbox"] {
   </li>
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://pa-adu.vercel.app/"> <i class="bi bi-arrow-left" role="img">
+</i> 
+<span class="menu-text">Back to the website</span></a>
+  </li>  
   <li class="nav-item compact">
     <a class="nav-link" href="https://github.com/yezhanggg/YZ-MUSA-FINAL"> <i class="bi bi-github" role="img">
 </i> 
@@ -322,7 +323,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="hand-label-check" class="level2">
 <h2 class="anchored" data-anchor-id="hand-label-check">10. Hand-label check</h2>
-<p>A sample of 250 lots (125 per city), stratified by lot type and shape, with corner and irregular lots oversampled (<code>pipeline/validation/</code>). A person looks at half-foot imagery and answers the same fit question. Sheets and chips are built. No lot has been labeled yet, so this check has no result.</p>
+<p>A sample of 250 lots (125 per city), stratified by lot type and shape, with corner and irregular lots oversampled (<code>pipeline/validation/</code>). A person looks at half-foot imagery and answers the same fit question (<code>~/musa-drive/validation/PROTOCOL.md</code>), on a labeling page with the questions in English and Chinese. All 250 were labeled on Nov 28. <code>pipeline/validation/score.py</code> compares the answers with the product’s (Wilson 95% intervals, and weights for the oversampling), and <code>protocol_fit.py</code> rebuilds the product’s answer on the protocol’s terms to sort disagreements into definitions, label misses and data errors. Results: <a href="../../musa6950/docs/results.html">results.md</a> section 7.</p>
 
 
 </section>

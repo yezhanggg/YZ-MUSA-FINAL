@@ -122,7 +122,7 @@ const P: Record<string, Passage> = {
       'A town with a rule file but no lot records gets its rules, not a lot test. Lot tests (fit, setbacks, money) exist only in the lot places.',
       'Outside the lot places the map still shows the ADU rule for every county, town, census tract and ZIP code in Pennsylvania.',
     ],
-    source: 'docs/LIMITS.md "What works today", README.md "Where it works", docs/ARCHITECTURE.md "Three tiers of zoning knowledge"',
+    source: 'docs/LIMITS.md "What works today", README.md "Results", docs/ARCHITECTURE.md "Three tiers of zoning knowledge"',
     for_one_place: 'get_place_answer for a town, list_rule_places for the towns with files, list_text_places for text search',
     words: ['cover', 'coverage', 'how many', 'which towns', 'which places', 'lots', 'data', 'what data', 'rule file', 'towns with', 'every town', 'statewide', 'my town is not'],
   },
@@ -570,7 +570,7 @@ const P: Record<string, Passage> = {
       'The last full live run (Nov 18, 2026) scored 118 of 120 questions, and the score moves by a few questions from run to run. Since then no live run was made (no API key). The eval now has 244 questions, 36 of them about the tool itself, and the offline dry run passes 244 of 244 (Nov 27).',
       'Bills are not law, and it says so. It is not legal advice and not a zoning determination. Ask the zoning officer before you design or build.',
     ],
-    source: 'README.md "Ask ParcelIQ", docs/METHODS.md section 6 and 6.1, docs/CHANGELOG.md 2026-11-27, 2026-11-18 and 2026-11-26, docs/HANDOFF.md "The assistant (Ask)"',
+    source: 'README.md "What it does", docs/METHODS.md section 6 and 6.1, docs/CHANGELOG.md 2026-11-27, 2026-11-18 and 2026-11-26, docs/HANDOFF.md "The assistant (Ask)"',
     words: ['parceliq', 'assistant', 'chatbot', 'chat', 'ask box', 'ai', 'claude', 'haiku', 'what tools', 'what can you do', 'who are you', 'language model', 'ai model', 'eval', 'evaluation', 'hallucinate', 'can you be wrong', 'are you'],
   },
   data_sources: {

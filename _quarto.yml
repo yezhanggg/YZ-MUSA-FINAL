@@ -3,7 +3,6 @@ project:
   output-dir: site
   render:
     - index.qmd
-    - tool.qmd
     - musa6950/docs/proposal.md
     - musa6950/docs/data.md
     - musa6950/docs/methods.md
@@ -15,8 +14,6 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - href: tool.qmd
-        text: Tool
       - text: MUSA 6950 (room on the lot)
         menu:
           - href: musa6950/docs/proposal.md
@@ -28,6 +25,9 @@ website:
           - href: musa6950/docs/results.md
             text: Results
     right:
+      - href: https://pa-adu.vercel.app/
+        text: Back to the website
+        icon: arrow-left
       - icon: github
         href: https://github.com/yezhanggg/YZ-MUSA-FINAL
 

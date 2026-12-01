@@ -10,6 +10,7 @@ import RightPanel from './RightPanel';
 import BottomSheet from './BottomSheet';
 import MapControls from './MapControls';
 import AskDock, { DOCK_BAR_H } from './AskDock';
+import Tour from './Tour';
 import { aduFromHash, useTool } from './store';
 import { clearSpot, clearTract, openLot, takeCarrySpot, testSpot } from './actions';
 import { testFromHash } from './testState';
@@ -259,6 +260,7 @@ export default function ToolPage() {
           </div>
         ))}
       {!isNarrow && <AskDock maxW={dockMaxW} vh={vh} />}
+      <Tour narrow={isNarrow} />
     </div>
   );
 }

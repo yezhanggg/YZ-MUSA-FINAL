@@ -3,11 +3,12 @@
 // label when the open map is narrow), a column above the sheet's peek on tablet and phone.
 import { useEffect, useState, type CSSProperties } from 'react';
 import { motion } from 'motion/react';
-import { Compass, Image, Minus, Plus } from 'lucide-react';
+import { CircleHelp, Compass, Image, Minus, Plus } from 'lucide-react';
 import { cx } from '../lib/cx';
 import { SPRING_TAB } from '../components/primitives';
 import { reduced, setView3d } from './actions';
 import { mapRef, useTool } from './store';
+import { startTour } from './Tour';
 
 const SHELL = 'bg-white/95 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.35)] ring-1 ring-black/5 backdrop-blur';
 const BTN = 'tap grid h-9 w-10 place-items-center text-slate-700 transition-colors hover:bg-stone-100 hover:text-slate-900';
@@ -32,7 +33,7 @@ export default function MapControls({ style, size = 'full', row, tight }: { styl
 
   // No style: in the flow under the right panel (desktop, laptop with the results open), right-aligned.
   return (
-    <div className={cx('z-20 flex gap-2', style ? 'absolute' : 'shrink-0 self-end', row ? 'flex-row items-center' : 'flex-col items-end')} style={style}>
+    <div data-tour="map-controls" className={cx('z-20 flex gap-2', style ? 'absolute' : 'shrink-0 self-end', row ? 'flex-row items-center' : 'flex-col items-end')} style={style}>
       <div role="radiogroup" aria-label="Map view" className={cx('relative flex rounded-xl p-1', SHELL)}>
         {(['2D', '3D'] as const).map((v) => {
           const on = (v === '3D') === view3d;
@@ -67,6 +68,11 @@ export default function MapControls({ style, size = 'full', row, tight }: { styl
           <Compass className="h-4 w-4 transition-transform" style={{ transform: `rotate(${-bearing - 45}deg)` }} />
         </button>
       </div>
+      )}
+      {size !== 'switch' && (
+        <button type="button" onClick={startTour} aria-label="Tour of the tool" title="Tour of the tool" className={cx('tap grid h-10 w-10 place-items-center rounded-xl text-slate-600 transition-colors hover:text-slate-900', SHELL)}>
+          <CircleHelp className="h-4 w-4" />
+        </button>
       )}
     </div>
   );
