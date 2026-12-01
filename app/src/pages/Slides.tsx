@@ -71,19 +71,16 @@ function Split({ left, right, wide = 'right' }: { left: ReactNode; right: ReactN
 
 const METHOD_STEPS = 3;
 
-/** A method step as two labeled lines: what was done, and what came out. Spans, since Point puts them in a <p>. */
-function MR({ method, result }: { method: ReactNode; result: ReactNode }) {
-  const tag = 'w-[5.6em] shrink-0 pt-[.3em] text-[.72em] font-semibold tracking-[.08em] uppercase';
+/** A method step as a few short lines, each with a small dot. Spans, since Point puts them in a <p>. */
+function Lines({ items }: { items: ReactNode[] }) {
   return (
     <>
-      <span className="flex">
-        <span className={cx(tag, 'text-[#8a8796]')}>Method</span>
-        <span>{method}</span>
-      </span>
-      <span className="mt-1 flex font-medium text-[#141414]">
-        <span className={cx(tag, 'text-violet-700')}>Result</span>
-        <span>{result}</span>
-      </span>
+      {items.map((t, i) => (
+        <span key={i} className={cx('flex gap-2.5 text-[clamp(13px,min(1.15vw,2.1vh),17px)]', i > 0 && 'mt-0.5')}>
+          <span className="mt-[.6em] size-1.5 shrink-0 rounded-full bg-current opacity-50" />
+          <span>{t}</span>
+        </span>
+      ))}
     </>
   );
 }
@@ -101,19 +98,20 @@ function MethodBody() {
   const fig = (k: number) => cx('relative overflow-hidden rounded-xl transition-all duration-700', step === k ? 'opacity-100 shadow-[0_24px_50px_-28px_rgba(50,40,110,.6)] ring-2 ring-violet-500/70' : 'opacity-40 saturate-50');
   return (
     <Split
+      wide="left"
       left={
         <>
           <p className={KICK}>Method</p>
           <h2 className={cx(H, 'mt-4')}>Three steps</h2>
-          <ul className="mt-[clamp(18px,4vh,40px)] grid gap-[clamp(14px,3vh,28px)]">
+          <ul className="mt-[clamp(14px,3vh,32px)] grid gap-[clamp(10px,2.2vh,22px)]">
             <Point n="1" title="Read the aerial photo" on={step === 0} onPick={pick(0)}>
-              <MR method="U-Net labels each pixel of 2022 NAIP photos: building, tree, open ground" result={`${FACTS.miou} mIoU on held-out counties, vs ${FACTS.rfMiou} for a Random Forest`} />
+              <Lines items={['U-Net (pretrained ResNet-34) on NAIP 2022, RGB + near-infrared', 'Trained on Chesapeake labels, tested on unseen counties', 'Each pixel: building, tree or open. Random Forest baseline']} />
             </Point>
             <Point n="2" title="Read the zoning codes" on={step === 1} onPick={pick(1)}>
-              <MR method="Each town's rules into a file, with the code section and date checked" result={`Rules for ${FACTS.towns} towns, today and under HB 2186`} />
+              <Lines items={['A rule file per town: where allowed, approval, size, setbacks', 'Every value cited: code section + date checked', 'Three scenarios: today, the local bill, HB 2186']} />
             </Point>
             <Point n="3" title="Fit test on every lot" on={step === 2} onPick={pick(2)}>
-              <MR method="Setbacks off the lot lines, buildings out, largest rectangle left" result={`${FACTS.lots} lots tested. Agrees with a hand check on ${FACTS.handPhilly} (Phila.) and ${FACTS.handPitt} (Pgh.)`} />
+              <Lines items={['Lot lines labeled front, side, rear from the streets', 'Setbacks cut off, buildings taken out with a clearance', 'Largest rectangle left = room for the unit']} />
             </Point>
           </ul>
         </>
