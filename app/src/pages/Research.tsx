@@ -1,8 +1,8 @@
-// The Method page (MUSA 6950, #/method). Three short sections: Purpose, Data, Methods.
+// The Method page (MUSA 6950, #/method). Purpose with Quarto buttons, Data, Methods, the lot figure, a Quarto call-out.
 // Written from musa*/docs/proposal.md, data.md and methods.md. Scores and totals come from lib/numbers.ts.
 import { useEffect, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { BookOpen } from 'lucide-react';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
 import figLots from '../../../musa6950/docs/figures/09_pittsburgh_lot_sheet.png';
 import { NUMBERS } from '../lib/numbers';
 import { QUARTO_URL, type Course } from '../lib/router';
@@ -26,11 +26,6 @@ const PAGES: Record<Course, Page> = {
       'On a given lot in Philadelphia or Pittsburgh, can a backyard home go up, where, and how big?',
       'Aerial images answer part of it: trees, open ground, paving and small buildings.',
       'Lot lines, building outlines and zoning answer the rest, under three scenarios: today, the local bill and the state bill (bills are not law).',
-      <>
-        Full methods and results are on the class site:{' '}
-        <a className="font-semibold text-violet-700 underline-offset-2 hover:underline" href={`${QUARTO_URL}musa6950/docs/methods.html`}>methods</a>,{' '}
-        <a className="font-semibold text-violet-700 underline-offset-2 hover:underline" href={`${QUARTO_URL}musa6950/docs/results.html`}>results</a>.
-      </>,
     ],
     data: [
       ['NAIP aerial images (USDA)', 'Red, green, blue, near-infrared', '2022', '0.6 m. 173 boxes of 1 km'],
@@ -74,14 +69,17 @@ export default function Research({ course = '6950' }: { course?: Course }) {
             <p className={KICK}>Method · {p.name}</p>
             <h1 className="bh-serif mt-4 text-[clamp(48px,7vw,112px)] leading-[.95]">{p.title}</h1>
           </div>
-          <ul className="grid gap-3">
-            {p.purpose.map((b, i) => (
-              <li key={i} className="flex gap-3 text-[clamp(15px,1.25vw,18px)] leading-relaxed text-[#2e2b3a]">
-                <span className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-violet-600" />
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
+          <div>
+            <ul className="grid gap-3">
+              {p.purpose.map((b, i) => (
+                <li key={i} className="flex gap-3 text-[clamp(15px,1.25vw,18px)] leading-relaxed text-[#2e2b3a]">
+                  <span className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-violet-600" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+            <QuartoButtons className="mt-8" />
+          </div>
         </motion.div>
       </section>
 
@@ -114,14 +112,14 @@ export default function Research({ course = '6950' }: { course?: Course }) {
 
       <section className={PANEL}>
         <Heading n="02" title="Methods" />
-        <ol className="mt-8 grid gap-x-[clamp(24px,4vw,72px)] gap-y-8 md:grid-cols-2">
+        <ol className="mt-6 divide-y divide-black/[.07] border-t border-black/10">
           {steps.map((m, i) => (
-            <li key={m.title} className="flex gap-4">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#141414] text-[13px] font-semibold text-white tabular-nums">{i + 1}</span>
-              <div>
-                <p className="text-[clamp(17px,1.4vw,20px)] font-semibold">{m.title}</p>
-                <p className="mt-1.5 text-[clamp(14px,1.1vw,16px)] leading-relaxed text-[#4a4658]">{m.body}</p>
-              </div>
+            <li key={m.title} className="grid gap-2 py-5 md:grid-cols-[minmax(180px,260px)_1fr] md:gap-8">
+              <p className="flex items-baseline gap-3 text-[clamp(16px,1.3vw,19px)] font-semibold">
+                <span className="w-6 shrink-0 text-[13px] font-medium text-[#8a8796] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                {m.title}
+              </p>
+              <p className="max-w-[72ch] text-[clamp(14px,1.1vw,16px)] leading-relaxed text-[#4a4658]">{m.body}</p>
             </li>
           ))}
         </ol>
@@ -136,6 +134,15 @@ export default function Research({ course = '6950' }: { course?: Course }) {
         </div>
       </section>
 
+      <section className="flex flex-col items-start justify-between gap-6 rounded-[34px] bg-[#141414] px-[clamp(20px,5vw,88px)] py-[clamp(28px,5vh,56px)] text-white md:flex-row md:items-center">
+        <div>
+          <p className="text-[clamp(12px,1vw,14px)] font-semibold uppercase tracking-[.08em] text-violet-300">Class version</p>
+          <p className="bh-serif mt-2 text-[clamp(28px,3vw,44px)] leading-[1.05]">The full report is on Quarto</p>
+          <p className="mt-2 text-[clamp(14px,1.1vw,16px)] text-white/70">Every step, figure and score, with the notebook code.</p>
+        </div>
+        <QuartoButtons dark />
+      </section>
+
       <Credits />
     </main>
   );
@@ -143,6 +150,22 @@ export default function Research({ course = '6950' }: { course?: Course }) {
 
 const KICK = 'text-[clamp(12px,1vw,14px)] font-semibold uppercase tracking-[.08em] text-violet-700';
 const PANEL = 'rounded-[34px] bg-[#f4f3f1] px-[clamp(20px,5vw,88px)] py-[clamp(28px,6vh,64px)]';
+
+/** The Quarto links as real buttons: a filled pill for the report, outline pills for methods and results. */
+function QuartoButtons({ dark = false, className = '' }: { dark?: boolean; className?: string }) {
+  const base = 'inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold transition-colors';
+  const primary = dark ? 'bg-white text-[#141414] hover:bg-violet-100' : 'bg-[#141414] text-white shadow-[0_12px_30px_-12px_rgba(50,40,110,.6)] hover:bg-violet-700';
+  const ghost = dark ? 'border border-white/25 text-white hover:bg-white/10' : 'border border-black/15 bg-white/60 text-[#141414] hover:bg-white';
+  return (
+    <div className={`flex flex-wrap gap-3 ${className}`}>
+      <a href={QUARTO_URL} className={`${base} ${primary}`}>
+        <BookOpen className="h-4 w-4" /> Open the Quarto report <ArrowUpRight className="h-4 w-4" />
+      </a>
+      <a href={`${QUARTO_URL}musa6950/docs/methods.html`} className={`${base} ${ghost}`}>Methods</a>
+      <a href={`${QUARTO_URL}musa6950/docs/results.html`} className={`${base} ${ghost}`}>Results</a>
+    </div>
+  );
+}
 
 function Heading({ n, title }: { n: string; title: string }) {
   return (
@@ -161,12 +184,7 @@ function Credits() {
         Map data © <a className={A} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors (ODbL). Basemap <a className={A} href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a>. Search <a className={A} href="https://photon.komoot.io/" target="_blank" rel="noreferrer">Photon</a> by komoot. Building outlines © Microsoft (ODbL). Parcels: City of Philadelphia, Allegheny County. Aerial imagery: PEMA, via PASDA. Map by <a className={A} href="https://maplibre.org/" target="_blank" rel="noreferrer">MapLibre</a>.
       </p>
       <p>AI use: Claude Code wrote the scripts, tool, docs, and notebook code at my request. I set the question, design, and checks.</p>
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span>Ye Zhang · MUSA 6950 · Fall 2026 · Apache-2.0</span>
-        <a href={QUARTO_URL} className="inline-flex items-center gap-1 font-semibold text-violet-700 hover:text-violet-900">
-          <BookOpen className="h-3.5 w-3.5" /> Class version (Quarto)
-        </a>
-      </p>
+      <p>Ye Zhang · MUSA 6950 · Fall 2026 · Apache-2.0</p>
     </footer>
   );
 }
