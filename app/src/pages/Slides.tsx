@@ -108,10 +108,10 @@ function MethodBody() {
               <Lines items={['U-Net (pretrained ResNet-34) on NAIP 2022, RGB + near-infrared', 'Trained on Chesapeake labels, tested on unseen counties', 'Each pixel: building, tree or open. Random Forest baseline']} />
             </Point>
             <Point n="2" title="Read the zoning codes" on={step === 1} onPick={pick(1)}>
-              <Lines items={['A rule file per town: where allowed, approval, size, setbacks', 'Every value cited: code section + date checked', 'Three scenarios: today, the local bill, HB 2186']} />
+              <Lines items={[`${FACTS.ruleFiles} zoning codes: Philadelphia, Pittsburgh + ${FACTS.ruleTowns} towns`, 'A rule file each: where allowed, approval, size, setbacks', 'Every value cited: code section + date checked', 'Three scenarios: today, the local bill, HB 2186']} />
             </Point>
             <Point n="3" title="Fit test on every lot" on={step === 2} onPick={pick(2)}>
-              <Lines items={['Lot lines labeled front, side, rear from the streets', 'Setbacks cut off, buildings taken out with a clearance', 'Largest rectangle left = room for the unit']} />
+              <Lines items={['Lot lines labeled front, side, rear from the streets', 'Setbacks cut off, buildings taken out with a clearance', 'Largest rectangle left = room for the unit', 'Checked by hand: I labeled 250 lots from aerial photos']} />
             </Point>
           </ul>
         </>
@@ -123,7 +123,7 @@ function MethodBody() {
               <img src={figModel} alt="An aerial photo next to the label, the Random Forest and two U-Net results: buildings red, trees green, open ground yellow" className={cx('w-full transition-transform duration-[4000ms] ease-out', step === 0 && 'scale-[1.04]')} />
               {step === 0 && <div className="sl-scan" aria-hidden />}
             </div>
-            <figcaption className={cx(SMALL, 'mt-2')}>Step 1: the NAIP image, the reference label, a Random Forest and the U-Net.</figcaption>
+            <figcaption className={cx(SMALL, 'mt-2')}>Step 1, a test box in Cumberland County. Image: NAIP 2022 (USDA). Label: Chesapeake Bay Program land cover. Then a Random Forest and two U-Nets.</figcaption>
           </figure>
           <figure className="flex min-h-0 flex-col max-lg:h-[50vh]">
             <div className={cx(fig(2), 'flex min-h-0 flex-1')}>
@@ -142,7 +142,7 @@ function MethodBody() {
               >
                 <p className={KICK}>Step 2 · rule files</p>
                 <p className="mt-2 text-[clamp(32px,min(3.4vw,6.4vh),58px)] leading-none font-medium tracking-[-.04em] tabular-nums">
-                  <CountText value={String(FACTS.towns)} ms={900} delay={100} /> <span className="text-[.45em] font-semibold tracking-normal text-[#5e5a6e]">towns</span>
+                  <CountText value={String(FACTS.ruleFiles)} ms={900} delay={100} /> <span className="text-[.45em] font-semibold tracking-normal text-[#5e5a6e]">zoning codes</span>
                 </p>
                 <ul className="mt-3 grid gap-1.5 text-[clamp(13px,min(1.2vw,2.2vh),17px)] text-[#3a3648]">
                   {['Where an ADU is allowed, and how it is approved', 'Its size cap and setbacks', 'Each rule with its code section and the date it was checked'].map((t, i) => (

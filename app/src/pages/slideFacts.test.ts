@@ -24,6 +24,9 @@ describe('slide numbers match the docs', () => {
     expect(limits).toContain(`${FACTS.handPitt} of Pittsburgh lots`);
     expect(limits).toContain(`and ${FACTS.handDataErrors} are product data errors`);
   });
+  it('the zoning rule files', () => {
+    expect(limits).toContain(`${FACTS.ruleFiles} places have a rule file: Philadelphia, Pittsburgh and ${FACTS.ruleTowns} towns`);
+  });
   it('the bill facts', () => {
     expect(rules).toContain(`Passed House ${FACTS.billVote}`);
     expect(rules).toMatch(/Maximum size \(sq ft\) \| 850 \| town may not go under/);

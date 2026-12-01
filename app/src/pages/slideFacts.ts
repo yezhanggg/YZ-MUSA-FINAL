@@ -8,6 +8,9 @@ export const FACTS = {
   lots: '1,405,132',
   places: 17,
   towns: 146,
+  /** Places with a cited zoning rule file: Philadelphia, Pittsburgh and 223 towns (docs/LIMITS.md "Town rules"). */
+  ruleFiles: 225,
+  ruleTowns: 223,
   legalToday: '35.0%',
   detachedToday: '13.7%',
   detachedBill: '54.3%',
