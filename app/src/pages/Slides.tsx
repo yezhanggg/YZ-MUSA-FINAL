@@ -105,7 +105,7 @@ function MethodBody() {
           <h2 className={cx(H, 'mt-4')}>Three steps</h2>
           <ul className="mt-[clamp(14px,3vh,32px)] grid gap-[clamp(10px,2.2vh,22px)]">
             <Point n="1" title="Read the aerial photo" on={step === 0} onPick={pick(0)}>
-              <Lines items={['U-Net (pretrained ResNet-34) on NAIP 2022, RGB + near-infrared', 'Trained on Chesapeake labels, tested on unseen counties', 'Each pixel: building, tree or open. Random Forest baseline']} />
+              <Lines items={['U-Net (pretrained ResNet-34) on NAIP 2022, RGB + near-infrared', 'Trained on Chesapeake labels. Random Forest baseline', 'Each pixel: building, tree or open ground', 'Split by county, ~70 / 15 / 15 train, val, test']} />
             </Point>
             <Point n="2" title="Read the zoning codes" on={step === 1} onPick={pick(1)}>
               <Lines items={[`${FACTS.ruleFiles} zoning codes: Philadelphia, Pittsburgh + ${FACTS.ruleTowns} towns`, 'A rule file each: where allowed, approval, size, setbacks', 'Every value cited: code section + date checked', 'Three scenarios: today, the local bill, HB 2186']} />
