@@ -67,6 +67,36 @@ function valid(body: unknown): body is { messages: MessageParam[]; context: Agen
   return !!b && Array.isArray(b.messages) && b.messages.length > 0 && b.messages.length <= 60 && typeof b.context === 'object' && JSON.stringify(b).length < 200_000;
 }
 
+const THINKING = new Set(['thinking', 'redacted_thinking']);
+
+/** Claude's thinking blocks are tied to the exact conversation they came from, and that includes the context in the
+ *  system prompt, which changes as the user moves the map. A block sent back after that change fails with a 400
+ *  ("Invalid `signature` in `thinking` block. The block is bound to a different conversation"). Blocks from earlier,
+ *  finished questions are not needed, so they are taken out. `all` also takes out the ones of the current question
+ *  (the tool rounds since the last question), for a retry. */
+export function dropThinking(messages: MessageParam[], all = false): MessageParam[] {
+  let lastQuestion = -1;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const c = messages[i].content;
+    if (messages[i].role === 'user' && !(Array.isArray(c) && c.some((b) => (b as { type?: string }).type === 'tool_result'))) {
+      lastQuestion = i;
+      break;
+    }
+  }
+  return messages.map((m, i) => {
+    if (m.role !== 'assistant' || !Array.isArray(m.content) || (!all && i > lastQuestion)) return m;
+    if (!m.content.some((b) => THINKING.has((b as { type?: string }).type ?? ''))) return m;
+    const kept = m.content.filter((b) => !THINKING.has((b as { type?: string }).type ?? ''));
+    return { ...m, content: kept.length ? kept : [{ type: 'text' as const, text: '(no text)' }] };
+  });
+}
+
+/** The API's 400 for a thinking block bound to a different conversation. */
+export function isThinkingMismatch(e: unknown) {
+  const m = String((e as Error)?.message ?? '');
+  return /thinking/i.test(m) && /signature|bound to a different conversation/i.test(m);
+}
+
 // Tools and the main system prompt are cached (they never change). The context block comes after the breakpoint.
 const CACHED_TOOLS: Tool[] = TOOLS.map((t, i) => ({ ...(t as unknown as Tool), ...(i === TOOLS.length - 1 ? { cache_control: { type: 'ephemeral' as const } } : {}) }));
 
@@ -87,8 +117,9 @@ export function createHandler(makeClient: (key: string) => Client = (key) => new
 
     const rounds = roundsSoFar(body.messages);
     const lastRound = rounds >= MAX_ROUNDS;
-    try {
-      const msg = await makeClient(key).messages.create({
+    const client = makeClient(key);
+    const call = (messages: MessageParam[]) =>
+      client.messages.create({
         model: process.env.AGENT_MODEL || DEFAULT_MODEL,
         max_tokens: MAX_OUTPUT_TOKENS,
         system: [
@@ -97,8 +128,17 @@ export function createHandler(makeClient: (key: string) => Client = (key) => new
         ],
         tools: CACHED_TOOLS,
         ...(lastRound ? { tool_choice: { type: 'none' as const } } : {}),
-        messages: body.messages,
+        messages,
       });
+    try {
+      let msg;
+      try {
+        msg = await call(dropThinking(body.messages));
+      } catch (e) {
+        // A thinking block of the current question can still fail (the map moved between tool rounds): ask again without any.
+        if (!isThinkingMismatch(e)) throw e;
+        msg = await call(dropThinking(body.messages, true));
+      }
       const calls = msg.content.filter((b): b is ToolUseBlock => b.type === 'tool_use');
       if (msg.stop_reason === 'tool_use' && calls.length && !lastRound) {
         return send(200, { type: 'tool_use', content: msg.content, calls: calls.map((c) => ({ id: c.id, name: c.name, input: c.input as Record<string, unknown> })) });

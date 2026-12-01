@@ -1,7 +1,7 @@
 // One full agent round with the Anthropic client mocked: question -> tool_use -> tool_result (run in "the browser")
 // -> final answer.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_DAILY_CAP, MAX_OUTPUT_TOKENS, createHandler, overDailyCap, roundsSoFar } from './agent';
+import { DEFAULT_DAILY_CAP, MAX_OUTPUT_TOKENS, createHandler, dropThinking, isThinkingMismatch, overDailyCap, roundsSoFar } from './agent';
 import { ask } from '../app/src/agent/client';
 import { nodeProvider } from '../agent/nodeProvider';
 import { MAX_ROUNDS } from '../agent/schema';
@@ -96,6 +96,40 @@ describe('api/agent', () => {
     // Thinking counts toward the limit: 2048 cut a text-search answer before its next step (eval ladder-14).
     expect(MAX_OUTPUT_TOKENS).toBeGreaterThanOrEqual(4096);
     expect(req.system[0].cache_control).toEqual({ type: 'ephemeral' });
+  });
+
+  it('takes thinking blocks of earlier questions out, keeps the ones of the current question', () => {
+    const think = { type: 'thinking' as const, thinking: 't', signature: 's' };
+    const msgs = [
+      { role: 'user' as const, content: 'first question' },
+      { role: 'assistant' as const, content: [think, { type: 'text' as const, text: 'first answer' }] },
+      { role: 'user' as const, content: 'Explain more' },
+      { role: 'assistant' as const, content: [think, { type: 'tool_use' as const, id: 'tu', name: 'get_rules', input: {} }] },
+      { role: 'user' as const, content: [{ type: 'tool_result' as const, tool_use_id: 'tu', content: '{}' }] },
+    ];
+    const out = dropThinking(msgs as never);
+    expect(out[1].content).toEqual([{ type: 'text', text: 'first answer' }]);
+    expect(out[3].content).toEqual(msgs[3].content);
+    expect(dropThinking(msgs as never, true)[3].content).toEqual([{ type: 'tool_use', id: 'tu', name: 'get_rules', input: {} }]);
+  });
+
+  it('asks again without thinking blocks when one is bound to a different conversation', async () => {
+    const think = { type: 'thinking', thinking: 't', signature: 's' };
+    create
+      .mockRejectedValueOnce(new Error('400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.1.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation."}}'))
+      .mockResolvedValueOnce({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'More detail.' }] });
+    const res = fakeRes();
+    const messages = [
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: [think, { type: 'tool_use', id: 'tu', name: 'get_rules', input: {} }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tu', content: '{}' }] },
+    ];
+    await handler({ method: 'POST', body: { messages, context }, headers: { 'x-forwarded-for': '10.0.0.7' } }, res);
+    expect(res.code).toBe(200);
+    expect(res.body).toMatchObject({ type: 'final', text: 'More detail.' });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(create.mock.calls[1][0].messages)).not.toContain('"thinking"');
+    expect(isThinkingMismatch(new Error('500 overloaded'))).toBe(false);
   });
 
   it('stops for the day after the daily cap', () => {
