@@ -71,6 +71,23 @@ function Split({ left, right, wide = 'right' }: { left: ReactNode; right: ReactN
 
 const METHOD_STEPS = 3;
 
+/** A method step as two labeled lines: what was done, and what came out. Spans, since Point puts them in a <p>. */
+function MR({ method, result }: { method: ReactNode; result: ReactNode }) {
+  const tag = 'w-[5.6em] shrink-0 pt-[.3em] text-[.72em] font-semibold tracking-[.08em] uppercase';
+  return (
+    <>
+      <span className="flex">
+        <span className={cx(tag, 'text-[#8a8796]')}>Method</span>
+        <span>{method}</span>
+      </span>
+      <span className="mt-1 flex font-medium text-[#141414]">
+        <span className={cx(tag, 'text-violet-700')}>Result</span>
+        <span>{result}</span>
+      </span>
+    </>
+  );
+}
+
 /** The method slide: the three steps take turns (every 4 s, or the one under the mouse), and the figure of the step lights up. */
 function MethodBody() {
   const [step, setStep] = useState(0);
@@ -90,13 +107,13 @@ function MethodBody() {
           <h2 className={cx(H, 'mt-4')}>Three steps</h2>
           <ul className="mt-[clamp(18px,4vh,40px)] grid gap-[clamp(14px,3vh,28px)]">
             <Point n="1" title="Read the aerial photo" on={step === 0} onPick={pick(0)}>
-              Semantic segmentation of NAIP imagery: a U-Net labels each pixel building, tree or open ground. {FACTS.miou} mIoU vs {FACTS.rfMiou} for a Random Forest.
+              <MR method="U-Net labels each pixel of 2022 NAIP photos: building, tree, open ground" result={`${FACTS.miou} mIoU on held-out counties, vs ${FACTS.rfMiou} for a Random Forest`} />
             </Point>
-            <Point n="2" title={`Rules from ${FACTS.towns} towns`} on={step === 1} onPick={pick(1)}>
-              Each rule with its code section and the date checked.
+            <Point n="2" title="Read the zoning codes" on={step === 1} onPick={pick(1)}>
+              <MR method="Each town's rules into a file, with the code section and date checked" result={`Rules for ${FACTS.towns} towns, today and under HB 2186`} />
             </Point>
             <Point n="3" title="Fit test on every lot" on={step === 2} onPick={pick(2)}>
-              Setbacks off, buildings out, find the largest spot left.
+              <MR method="Setbacks off the lot lines, buildings out, largest rectangle left" result={`${FACTS.lots} lots tested. Agrees with a hand check on ${FACTS.handPhilly} (Phila.) and ${FACTS.handPitt} (Pgh.)`} />
             </Point>
           </ul>
         </>
