@@ -1,0 +1,377 @@
+/* The analysis notebook on the Code page (pages/Research.tsx), styled like the course's Quarto lab pages: readable prose,
+   code in soft grey blocks with Quarto's own colours, and each output right under its cell. The body HTML comes from
+   app/render_notebooks.py. Every rule is scoped to .nb-doc, so nothing here reaches the rest of the site. */
+
+.nb-doc {
+  --nb-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --nb-text: #24303f;
+  --nb-head: #0f172a;
+  --nb-rule: #dee2e6;
+  --nb-code-bg: rgb(233 236 239 / 0.65);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--nb-text);
+  overflow-wrap: break-word;
+}
+
+/* Headings. The parts are the top level. */
+.nb-doc section[id] {
+  scroll-margin-top: 140px;
+}
+@media (min-width: 1280px) {
+  .nb-doc section[id] {
+    scroll-margin-top: 88px;
+  }
+}
+.nb-doc h1,
+.nb-doc h2,
+.nb-doc h3,
+.nb-doc h4 {
+  color: var(--nb-head);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.nb-doc h1 {
+  margin: 3.25rem 0 1.1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--nb-rule);
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.2;
+}
+.nb-doc h2 {
+  margin: 2.4rem 0 0.7rem;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.nb-doc h3 {
+  margin: 1.9rem 0 0.6rem;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.nb-doc h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 16px;
+}
+
+/* Prose */
+.nb-doc p {
+  margin: 0 0 1rem;
+}
+.nb-doc strong {
+  font-weight: 700;
+  color: var(--nb-head);
+}
+.nb-doc a {
+  color: #1f5e5a;
+  text-decoration: underline;
+  text-decoration-color: #7fb2ad;
+  text-underline-offset: 2px;
+}
+.nb-doc a:hover {
+  color: #112f31;
+}
+.nb-doc ul,
+.nb-doc ol {
+  margin: 0 0 1rem;
+  padding-left: 1.6rem;
+}
+.nb-doc ul {
+  list-style: disc;
+}
+.nb-doc ol {
+  list-style: decimal;
+}
+.nb-doc li + li {
+  margin-top: 0.25rem;
+}
+.nb-doc li > ul,
+.nb-doc li > ol {
+  margin: 0.25rem 0 0;
+}
+.nb-doc blockquote {
+  margin: 0 0 1rem;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid var(--nb-rule);
+  color: #5b6473;
+}
+.nb-doc :not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: #f1f5f4;
+  color: #1f5e5a;
+  font-family: var(--nb-mono);
+  font-size: 0.86em;
+}
+
+/* Code cells: a soft grey block, Quarto's highlight colours, a copy button in the corner. */
+.nb-doc .cell {
+  margin: 1.1rem 0 1.4rem;
+}
+.nb-doc .code-copy-outer-scaffold {
+  position: relative;
+}
+.nb-doc div.sourceCode {
+  margin: 0;
+  overflow: auto;
+  border-radius: 4px;
+  background: var(--nb-code-bg);
+}
+.nb-doc pre.sourceCode {
+  margin: 0;
+  padding: 0.65rem 2.6rem 0.65rem 0.85rem;
+  font-family: var(--nb-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #003b4f;
+  white-space: pre;
+  tab-size: 4;
+}
+.nb-doc pre.sourceCode code {
+  font: inherit;
+  white-space: inherit;
+}
+.nb-doc code span.kw,
+.nb-doc code span.cf {
+  color: #003b4f;
+  font-weight: 700;
+}
+.nb-doc code span.im {
+  color: #00769e;
+}
+.nb-doc code span.st,
+.nb-doc code span.ss,
+.nb-doc code span.vs,
+.nb-doc code span.ch {
+  color: #20794d;
+}
+.nb-doc code span.dv,
+.nb-doc code span.fl,
+.nb-doc code span.bn,
+.nb-doc code span.dt,
+.nb-doc code span.al,
+.nb-doc code span.er,
+.nb-doc code span.pp {
+  color: #ad0000;
+}
+.nb-doc code span.co,
+.nb-doc code span.op,
+.nb-doc code span.sc,
+.nb-doc code span.an,
+.nb-doc code span.in,
+.nb-doc code span.do {
+  color: #5e5e5e;
+}
+.nb-doc code span.cv,
+.nb-doc code span.wa {
+  color: #5e5e5e;
+  font-style: italic;
+}
+.nb-doc code span.fu {
+  color: #4758ab;
+}
+.nb-doc code span.at {
+  color: #657422;
+}
+.nb-doc code span.cn {
+  color: #8f5902;
+}
+.nb-doc code span.va {
+  color: #111111;
+}
+
+.nb-doc .nb-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: #5e6b78;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+.nb-doc .code-copy-outer-scaffold:hover .nb-copy,
+.nb-doc .nb-copy:focus-visible,
+.nb-doc .nb-copy.is-done {
+  opacity: 1;
+}
+.nb-doc .nb-copy:hover {
+  background: rgb(255 255 255 / 0.85);
+  color: #0f172a;
+}
+.nb-doc .nb-copy:focus-visible {
+  outline: 2px solid #2f746f;
+  outline-offset: 1px;
+}
+.nb-doc .nb-copy.is-done {
+  color: #1f5e5a;
+}
+.nb-doc .nb-copy.is-done::after {
+  content: 'Copied';
+  position: absolute;
+  right: 32px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #fff;
+  font: 600 11px/1.5 var(--font-sans);
+  white-space: nowrap;
+}
+@media (hover: none) {
+  .nb-doc .nb-copy {
+    opacity: 0.7;
+  }
+}
+
+/* Outputs, right below the code. */
+.nb-doc .cell-output {
+  margin-top: 0.6rem;
+}
+.nb-doc .cell-output-display {
+  overflow-x: auto;
+}
+.nb-doc .cell-output pre {
+  margin: 0;
+  padding: 0.1rem 0.15rem;
+  overflow-x: auto;
+  font-family: var(--nb-mono);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #111827;
+  white-space: pre;
+}
+.nb-doc .cell-output pre code {
+  font: inherit;
+  white-space: inherit;
+}
+.nb-doc .cell-output-stdout pre,
+.nb-doc .cell-output-stderr pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nb-doc .cell-output-stderr pre {
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  background: #fbf8f1;
+  color: #6b6252;
+  font-size: 12.5px;
+}
+
+/* Tables (pandas) */
+.nb-doc .cell-output-display table {
+  margin: 0.25rem 0 0.5rem;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.nb-doc .cell-output-display th,
+.nb-doc .cell-output-display td {
+  padding: 0.32rem 0.65rem;
+  border-bottom: 1px solid var(--nb-rule);
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.nb-doc .cell-output-display thead th {
+  border-bottom: 1px solid #9aa5b1;
+  color: var(--nb-head);
+  font-weight: 600;
+}
+.nb-doc .cell-output-display tbody th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--nb-head);
+}
+.nb-doc .cell-output-display tbody tr:nth-child(odd) {
+  background: rgb(0 0 0 / 0.035);
+}
+
+/* Figures */
+.nb-doc figure {
+  margin: 0.25rem 0 0.5rem;
+}
+.nb-doc figure p {
+  margin: 0;
+}
+.nb-doc img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Maps and charts: a placeholder until it scrolls near, then the page in a frame. */
+.nb-doc .nb-embed {
+  position: relative;
+  width: 100%;
+  margin: 0.25rem 0 0.5rem;
+  border-radius: 4px;
+  background: #f5f6f7;
+}
+.nb-doc .nb-embed[data-kind='map'] {
+  aspect-ratio: 5 / 3;
+  min-height: 300px;
+  overflow: hidden;
+  outline: 1px solid #e5e7eb;
+}
+.nb-doc .nb-embed[data-kind='chart'] {
+  min-height: 160px;
+  transition: height 0.25s ease;
+}
+.nb-doc .nb-embed.is-ready[data-kind='chart'] {
+  background: transparent;
+}
+.nb-doc .nb-embed-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #8a94a2;
+  font-size: 13px;
+  font-weight: 500;
+}
+.nb-doc .nb-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+.nb-doc .nb-wide {
+  margin: 0 0 0.5rem;
+  color: #6b7280;
+  font-size: 13px;
+}
+.nb-doc .nb-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+.nb-doc .nb-shield span {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(15 23 42 / 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-doc .nb-embed[data-kind='chart'] {
+    transition: none;
+  }
+}

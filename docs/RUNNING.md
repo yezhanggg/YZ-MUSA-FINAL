@@ -271,7 +271,8 @@ The draft step calls the Claude API and needs `ANTHROPIC_API_KEY`.
 ```bash
 npm install
 npm run dev                  # http://localhost:5173, lot files from LOT_DATA_DIR
-npm run build                # typecheck, build to dist/, copy site/ to dist/quarto/
+npm run build                # typecheck, build to dist/
+python app/render_notebooks.py   # after a musa6950 notebook changes: re-render the Method page (needs Quarto locally)
 npm run eval:agent:make      # agent/eval/questions.json from the lot files
 npm run eval:agent           # the assistant on every question (needs ANTHROPIC_API_KEY, model from EVAL_MODEL)
 npm run eval:agent -- --dry-run   # a scripted fake model, no key and no network

@@ -1,35 +1,15 @@
-// Vite builds the site (app/) into dist/. The Quarto class version (rendered into site/) is copied to dist/quarto/.
+// Vite builds the site (app/) into dist/. The Method page shows the notebooks rendered by app/render_notebooks.py.
 import { defineConfig } from "vitest/config";
 import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { cpSync, createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { lotDataDir } from "./app/devData";
 import { resolve, sep } from "node:path";
 
 const ROOT = import.meta.dirname;
-
-function copyQuarto(): Plugin {
-  let outDir = resolve(ROOT, "dist");
-  return {
-    name: "copy-quarto-site",
-    apply: "build",
-    configResolved(c) {
-      outDir = c.build.outDir;
-    },
-    closeBundle() {
-      const site = resolve(ROOT, "site");
-      if (!existsSync(site)) throw new Error("site/ missing. Run `quarto render` first.");
-      // Skip site/app: Quarto copies the raw app folder there. It is not part of the class site.
-      const skip = resolve(site, "app");
-      // Also skip sync-conflict copies ("site_libs 2", "index 2.html") that cloud folders can leave behind.
-      const dupe = /\/[^/]+ [2-9](\.[^/.]+)?$/;
-      cpSync(site, resolve(outDir, "quarto"), { recursive: true, filter: (src) => !src.startsWith(skip) && !dupe.test(src) });
-    },
-  };
-}
 
 /** `virtual:lot-index`: which tracts have lot files (public/data/lots), so the tool never asks for a missing file. */
 function lotIndex(): Plugin {
@@ -182,7 +162,7 @@ export default defineConfig({
   root: resolve(ROOT, "app"),
   base: "/",
   publicDir: "public",
-  plugins: [react(), tailwindcss(), lotIndex(), devLotData(), devApi(), devJsonImports(), copyQuarto()],
+  plugins: [react(), tailwindcss(), lotIndex(), devLotData(), devApi(), devJsonImports()],
   // The docs (musa*/docs/*.md) and figures live outside app/, so dev needs to read the repo root.
   server: { fs: { allow: [ROOT] } },
   build: { outDir: resolve(ROOT, "dist"), emptyOutDir: true, target: "es2022", chunkSizeWarningLimit: 1500 },

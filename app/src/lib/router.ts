@@ -47,9 +47,6 @@ export function openView(v: ToolView) {
   window.location.hash = `#/?${q.toString()}`;
 }
 
-/** The Quarto class version, copied into dist/quarto/ at build time. */
-export const QUARTO_URL = '/quarto/';
-
 /** Which page the hash shows. Old tool links (#/?view=..., #/research/6950) keep opening the tool. */
 export type Page = 'home' | 'slides' | 'tool' | 'method';
 

@@ -2,7 +2,7 @@
 
 Can I build a backyard home on my lot? This tool answers that for 1.4 million lots in Pennsylvania.
 
-**[Live site](https://pa-adu.vercel.app)** · **[Slides](https://pa-adu.vercel.app/#/slides)** · **[Class report (Quarto)](https://pa-adu.vercel.app/quarto/)**
+**[Live site](https://pa-adu.vercel.app)** · **[Slides](https://pa-adu.vercel.app/#/slides)** · **[Method and notebooks](https://pa-adu.vercel.app/#/method)**
 
 ![A Pittsburgh lot open in the tool: the map on the left, the verdict "Yes, with approval" and the rule checks on the right](docs/img/test-site.jpg)
 
