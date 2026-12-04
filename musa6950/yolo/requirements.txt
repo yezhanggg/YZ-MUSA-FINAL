@@ -6,7 +6,7 @@ ultralytics==8.4.170
 torch>=2.4
 pillow>=10
 pyyaml>=6
-requests>=2.31
+requests>=2.34.2
 # Geo steps (sample_areas.py, fetch_imagery.py, osm_pools.py, build_labels.py, review_pack.py, detect_lots.py join):
 geopandas>=1.0
 shapely>=2.0
