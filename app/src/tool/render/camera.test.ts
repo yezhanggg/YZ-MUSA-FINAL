@@ -65,6 +65,14 @@ describe('default camera', () => {
     expect(inView(nearer, cam.target, corners, 38, 1.6)).toBe(false);
   });
 
+  it('keeps the main building in view at its height', () => {
+    const base = defaultCamera(DEFAULT_VIEW, lot, cot, flat, 1.6, { main });
+    const house: P3[] = [[-4, 6, 13], [4, 6, 13], [4, 14, 13], [-4, 14, 13]];
+    const cam = defaultCamera(DEFAULT_VIEW, lot, cot, flat, 1.6, { main, keep: house });
+    expect(cam.distance).toBeGreaterThanOrEqual(base.distance);
+    expect(inView(cam.eye, cam.target, house, 38, 1.6)).toBe(true);
+  });
+
   it('a narrow screen moves the camera back; a wide one keeps the stills distance', () => {
     const wide = defaultCamera(DEFAULT_VIEW, lot, cot, flat, 2.4, { main });
     const still = defaultCamera(DEFAULT_VIEW, lot, cot, flat, 1.6, { main });

@@ -19,7 +19,7 @@ import { SITE_FIT, SITE_MISS } from '../siteLayers';
 import { gridMesh, INNER_HALF, INNER_STEP, mosaicUV, OUTER_HALF, OUTER_STEP, SKIRT, type Mosaic, type P2 } from './ground';
 import { buildingGeometry } from './buildings';
 import { DEFAULT_VIEW, defaultCamera, minAreaRect, type CameraPose, type ViewSpec } from './camera';
-import { groundFn, lotPoints, mainCentroid, unitCorners, useLotScene, type LotScene } from './sceneData';
+import { groundFn, lotPoints, mainBuilding, unitCorners, useLotScene, type LotScene } from './sceneData';
 import { buildCottage } from './cottageKit';
 import type { LotRecord } from '../../lib/lot/types';
 
@@ -302,18 +302,27 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   useEffect(() => () => void (blds.walls.dispose(), blds.roofs.dispose()), [blds]);
   const wallMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, envMapIntensity: 0.9 }), []);
 
-  const cottage = useMemo(() => {
-    if (!unit || !scene.kitDone) return null;
-    return buildCottage({ unit, drop: ground.drop, kit: scene.kit });
-  }, [unit, ground.drop, scene.kit, scene.kitDone]);
-  const cottagePos = useMemo(() => (cottage ? frame.toLocal(cottage.origin) : null), [cottage, frame]);
-  useEffect(() => () => cottage?.dispose(), [cottage]);
 
-  // Default camera (view.json), and back to it on reset.
+  // Default camera (view.json), and back to it on reset. The main building, whole, stays in view.
+  const keep = useMemo(() => {
+    const mb = mainBuilding(record, frame);
+    if (!mb) return { main: null, pts: [] as [number, number, number][] };
+    const low = Math.min(...mb.ring.map(([x, y]) => ground.at(x, y)));
+    return { main: mb.centroid, pts: mb.ring.map(([x, y]) => [x, y, low + mb.heightM] as [number, number, number]) };
+  }, [record, frame, ground]);
   const pose = useMemo<CameraPose | null>(() => {
     if (!scene.view) return null;
-    return defaultCamera(scene.view, lotPoints(record, frame), corners, ([x, y]) => ground.at(x, y), size.width / Math.max(1, size.height), { main: mainCentroid(record, frame), sunDir: scene.view.sun.dir });
-  }, [scene.view, record, frame, corners, ground, size.width, size.height]);
+    return defaultCamera(scene.view, lotPoints(record, frame), corners, ([x, y]) => ground.at(x, y), size.width / Math.max(1, size.height), { main: keep.main, sunDir: scene.view.sun.dir, keep: keep.pts });
+  }, [scene.view, record, frame, corners, ground, keep, size.width, size.height]);
+  // The cottage's door faces the default camera's side.
+  const facing = useMemo<[number, number] | null>(() => (pose ? [pose.eye[0] - pose.target[0], pose.eye[1] - pose.target[1]] : null), [pose]);
+  const facingKey = facing ? Math.round(Math.atan2(facing[1], facing[0]) * 8) : null;
+  const cottage = useMemo(() => {
+    if (!unit || !scene.kitDone || !scene.view) return null;
+    return buildCottage({ unit, drop: ground.drop, kit: scene.kit, facing });
+  }, [unit, ground.drop, scene.kit, scene.kitDone, scene.view, facingKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cottagePos = useMemo(() => (cottage ? frame.toLocal(cottage.origin) : null), [cottage, frame]);
+  useEffect(() => () => cottage?.dispose(), [cottage]);
   const placed = useRef<string>('');
   const userMoved = useRef(false);
   useEffect(() => {

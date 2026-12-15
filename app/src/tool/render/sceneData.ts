@@ -11,7 +11,7 @@ import { boxOf, INNER_HALF, INNER_Z, loadHeights, makeFrame, OUTER_HALF, OUTER_Z
 import type { ViewSpec } from './camera';
 import { loadView } from './view';
 import { loadKit, type LoadedKit } from './kit';
-import { footprintsOf, neighbourBuildings, type Footprint } from './buildings';
+import { footprintsOf, heightOf, neighbourBuildings, type Footprint } from './buildings';
 
 /** Plan points of every outer ring of the lot. */
 export function lotPoints(lot: LotRecord, f: Frame): P2[] {
@@ -122,12 +122,12 @@ export function unitCorners(ring: Pt[] | null | undefined, f: Frame): P2[] {
   return r.slice(0, 4).map((p) => f.toLocal(p));
 }
 
-/** Plan centroid of the lot's largest 'main' building (view.json's backyard rule), or null. */
-export function mainCentroid(lot: LotRecord, f: Frame): P2 | null {
-  const mains = (lot.buildings ?? []).filter((b) => b.role === 'main').sort((a, b) => b.area_sqft - a.area_sqft);
-  const g = mains[0]?.polygon;
+/** The lot's largest 'main' building: its outline in plan metres and its height (view.json's framing rules). */
+export function mainBuilding(lot: LotRecord, f: Frame): { ring: P2[]; centroid: P2; heightM: number } | null {
+  const b = (lot.buildings ?? []).filter((x) => x.role === 'main').sort((x, y) => y.area_sqft - x.area_sqft)[0];
+  const g = b?.polygon;
   if (!g) return null;
-  const ring = (g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0]) as number[][];
-  const pts = ring.slice(0, ring.length > 1 ? -1 : undefined).map((p) => f.toLocal(p));
-  return [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+  const r = (g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0]) as number[][];
+  const ring = r.slice(0, r.length > 1 ? -1 : undefined).map((p) => f.toLocal(p));
+  return { ring, centroid: [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length], heightM: heightOf(b) };
 }

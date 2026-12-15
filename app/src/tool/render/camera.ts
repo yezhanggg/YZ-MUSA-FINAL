@@ -8,7 +8,7 @@
 //   3. The camera's plan direction from T: the long side turned by +/- azimuthFromLongSideDeg, whichever is nearer
 //      the sun's plan direction (lit walls); elevationDeg above the horizontal, looking at T.
 //   4. Distance: the smallest that keeps the four corners of the lot's rectangle grown by marginM (each at the
-//      ground under it) inside the vertical field of view vFovDeg and the horizontal one for view.json's aspect
+//      ground under it) and the main building's outline at its recorded height inside the vertical field of view vFovDeg and the horizontal one for view.json's aspect
 //      1.6 (the screen's own when that is narrower). Closed form, see defaultCamera.
 
 export interface ViewSpec {
@@ -158,6 +158,9 @@ export interface FrameHints {
   cottage?: P2 | null;
   /** Unit vector toward the sun in three.js axes (+X east, +Y up, -Z north); view.json's sun when left out. */
   sunDir?: readonly number[];
+  /** More points that must stay in view (plan metres, z in the scene's datum): the main building's outline at its
+   *  recorded height, so the whole house shows. */
+  keep?: P3[];
 }
 
 /** Turn a plan direction counter-clockwise by deg (seen from above). */
@@ -204,8 +207,9 @@ export function defaultCamera(spec: ViewSpec, lot: P2[], cottage: P2[], groundAt
   const tv = Math.tan((spec.camera.vFovDeg * Math.PI) / 360);
   const th = tv * Math.min(aspect, spec.camera.aspect ?? 1.6);
   let d = 0;
-  for (const [x, y] of growRect(rect, spec.camera.marginM)) {
-    const v = sub([x, y, groundAt([x, y])], target);
+  const pts: P3[] = [...growRect(rect, spec.camera.marginM).map(([x, y]) => [x, y, groundAt([x, y])] as P3), ...(hints.keep ?? [])];
+  for (const p of pts) {
+    const v = sub(p, target);
     d = Math.max(d, Math.max(Math.abs(dot(v, r)) / th, Math.abs(dot(v, u)) / tv) - dot(v, f));
   }
   d = Math.max(d, 1);
