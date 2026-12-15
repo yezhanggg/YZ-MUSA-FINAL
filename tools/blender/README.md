@@ -94,11 +94,19 @@ Inputs, all read from disk except the photo tiles:
   Imagery for any tile PEMA does not give. Four requests at a time; tiles and mosaics are cached in
   `~/musa-drive/cache/render_tiles/`.
 - Camera and sun: `app/public/render/view.json` (shared with the live 3D view; its `notes` define the camera).
+- Neighbour buildings: walls to the eave with a plain facade shader (muted brick and siding colours, a dark band at
+  the ground, recessed windows with frames and sills, dirt at the foot). Roof form from the footprint: a house that
+  fills at least 85 % of its minimum rectangle gets a gable along the long side (30 degrees), other houses a low hip
+  (22 degrees), garages and sheds a low gable (14 degrees, at most 0.6 m rise) or flat, large or non-residential
+  footprints flat. Roofs are not the projected photo (it smears on slopes): each takes the median photo colour
+  inside its footprint, held to roofing greys and browns, under a fine procedural shingle pattern.
+- The cottage door goes on the long wall that faces the camera (`view.json` notes, "door").
 
 Light and finish (settings after Pixel Axon's real look): physical sky without the sun disc at the kit's strength;
-sun 4 from the south-west at 35 degrees. The photo already shows real shadows, so the ground and the roofs get
-two suns of their own through light linking: 62 % shadowed only by the cottage and the extruded walls, 38 %
-without shadows, so new shadows read softened. Exposure puts a white surface in full sun at 0.92 under Khronos
+sun 4 from the south-west at 35 degrees. The photo already shows real shadows, so the ground gets two suns of
+its own through light linking: 62 % shadowed only by the cottage and the extruded buildings, 38 % without
+shadows, so new shadows read softened. The ground photo uses linear filtering (Cycles' cubic filter is a B-spline
+and softens it); no depth of field. Exposure puts a white surface in full sun at 0.92 under Khronos
 PBR Neutral. Cycles on the Metal GPU, 128 samples, adaptive 0.01, OIDN (prefilter accurate, quality high), light
 tree, 8 bounces. Compositor: haze from the mist pass and a very light vignette, no grade.
 
