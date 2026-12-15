@@ -36,11 +36,11 @@ const MAX_PITCH = 70;
 const ZOOM_OUT = 3;
 const ZOOM_IN = 3;
 /**
- * The site view's light and sky: a warm sun from the south-south-west, high enough for short shadows (the same sun
- * lights the three.js cottage, siteLayers SUN), a pale blue sky with a warm haze at the horizon, fog in the distance.
+ * The site view's light: a warm sun from the south-south-west, high enough for short shadows (the same sun lights
+ * the three.js cottage, siteLayers SUN). No sky: at these pitches it only showed as a pale patch where the terrain
+ * tiles end.
  */
 const SITE_LIGHT = { anchor: 'map', position: [1.4, SUN.azimuth, 90 - SUN.altitude], color: '#fffaf3', intensity: 0.3 } as const;
-const SITE_SKY = { 'sky-color': '#9cc2e6', 'horizon-color': '#f3ead9', 'fog-color': '#e9e4da', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.55, 'fog-ground-blend': 1, 'atmosphere-blend': 0 } as const;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** A lot whose ground slope shows: steep site, or a moderate or steep slope class. */
@@ -143,7 +143,6 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
       style: {
         version: 8,
         light: { ...SITE_LIGHT, position: [...SITE_LIGHT.position] },
-        sky: SITE_SKY,
         sources: { aerial: aerialSource() },
         layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e7e5e4' } }, { id: 'aerial', type: 'raster', source: 'aerial', paint: { 'raster-saturation': -0.08, 'raster-contrast': 0.04 } }],
       },
@@ -293,7 +292,7 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
         return;
       }
       slopeTurn.current = acrossSlopeBearing(plane.downhill, longSideBearing(lot));
-      if (!moved.current) frameLot(map, lot, pitchOf(true), reducedMotion() ? 0 : 700, slopeTurn.current);
+      if (!moved.current) frameLot(map, lot, pitchOf(true), reducedMotion() ? 0 : 700, slopeTurn.current, unitRing());
     };
     map.once('idle', read);
     return () => void map.off('idle', read);
