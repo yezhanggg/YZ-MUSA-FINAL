@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "camera": {
+    "azimuthFromLongSideDeg": 35,
+    "elevationDeg": 35,
+    "vFovDeg": 38,
+    "marginM": 12,
+    "aspect": 1.6
+  },
+  "sun": {
+    "dir": [-0.579, 0.574, 0.579],
+    "azimuthDeg": 225,
+    "elevationDeg": 35,
+    "intensity": 4,
+    "skyIntensity": 1
+  },
+  "exposure": {
+    "ev": 0.0,
+    "toneMapping": "Khronos PBR Neutral (three.js NeutralToneMapping, Blender view transform 'Khronos PBR Neutral')",
+    "target": "a sunlit white wall (albedo about 0.85) lands near 0.92 after tone mapping"
+  },
+  "notes": {
+    "axes": "three.js / glTF axes: +Y up, east = +X, north = -Z, metres. sun.dir points from the ground TO the sun (same as cottage_kit.json sun.direction_to_sun_threejs): sun in the south-west, 35 deg up. In Blender (Z up, north = +Y) the same vector is (x, -z, y).",
+    "target": "Camera looks at T = centroid of (lot polygon vertices plus the four cottage corners), averaged in plan, at the ground height under that point (terrain height, not the cottage roof).",
+    "azimuth": "Long side bearing = bearing of the longest edge of the lot's minimum-area bounding rectangle, taken in the direction that points more toward the south (so the view comes from the sunny side). The camera sits on the bearing rotated azimuthFromLongSideDeg clockwise (seen from above) from that long-side direction, looking back at T, i.e. camera plan offset = -(cos a, sin a) of the look direction.",
+    "elevation": "Camera is elevationDeg above the horizontal as seen from T (looking down at T).",
+    "distance": "Take the lot's rotated bounding rectangle grown by marginM on every side, at ground height. Project its 4 corners onto the camera's view plane; choose the smallest distance d so that all corners fit inside the vertical FOV vFovDeg and the horizontal FOV implied by aspect 16:10 (hFov = 2*atan(tan(vFov/2)*1.6)). Use the same rule in the live view so the Blender still and the 3D panel match.",
+    "lens": "Perspective, no shift. Blender uses sensor fit VERTICAL with the same vFovDeg.",
+    "kept_in_step_with": "app/public/render/cottage_kit.json (sun). Change both together."
+  }
+}
