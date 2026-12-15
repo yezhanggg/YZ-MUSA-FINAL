@@ -139,6 +139,7 @@ The code in this repository is under the Apache License 2.0 (`LICENSE`). The det
 | react, react-dom | 19.3.1 | MIT | Screens |
 | maplibre-gl | 6.17.0 | BSD-3-Clause | Map |
 | pmtiles | 4.5.0 | BSD-3-Clause | Parcel tiles |
+| three, @types/three | 0.187.0 | MIT | The 3D cottage in the site view |
 | zustand | 5.1.0 | MIT | App state |
 | motion | 14.12.0 | MIT | Animation |
 | lucide-react | 1.71.0 | ISC | Icons |

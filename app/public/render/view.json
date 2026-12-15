@@ -8,7 +8,11 @@
     "aspect": 1.6
   },
   "sun": {
-    "dir": [-0.579, 0.574, 0.579],
+    "dir": [
+      -0.579,
+      0.574,
+      0.579
+    ],
     "azimuthDeg": 225,
     "elevationDeg": 35,
     "intensity": 4,
@@ -17,14 +21,15 @@
   "exposure": {
     "ev": 0.0,
     "toneMapping": "Khronos PBR Neutral (three.js NeutralToneMapping, Blender view transform 'Khronos PBR Neutral')",
-    "target": "a sunlit white wall (albedo about 0.85) lands near 0.92 after tone mapping"
+    "target": "a sunlit white wall (albedo about 0.85) lands near 0.92 after tone mapping",
+    "rule": "Blender sets exposure = log2(0.92 / L_white) + ev, L_white = radiance of a white horizontal surface in full sun and sky (about 0.97 here, so about -0.08 EV)."
   },
   "notes": {
     "axes": "three.js / glTF axes: +Y up, east = +X, north = -Z, metres. sun.dir points from the ground TO the sun (same as cottage_kit.json sun.direction_to_sun_threejs): sun in the south-west, 35 deg up. In Blender (Z up, north = +Y) the same vector is (x, -z, y).",
     "target": "Camera looks at T = centroid of (lot polygon vertices plus the four cottage corners), averaged in plan, at the ground height under that point (terrain height, not the cottage roof).",
-    "azimuth": "Long side bearing = bearing of the longest edge of the lot's minimum-area bounding rectangle, taken in the direction that points more toward the south (so the view comes from the sunny side). The camera sits on the bearing rotated azimuthFromLongSideDeg clockwise (seen from above) from that long-side direction, looking back at T, i.e. camera plan offset = -(cos a, sin a) of the look direction.",
+    "azimuth": "Long side = direction of the longer side of the lot's minimum-area bounding rectangle, signed to point from the lot's main building (largest role 'main' footprint centroid; lot rectangle centre if none) toward the cottage centre, so the camera stands at the backyard end and the house does not hide the cottage. Turn that direction by +azimuthFromLongSideDeg or -azimuthFromLongSideDeg, whichever plan direction is closer to the sun's plan direction (more lit walls seen); that is the plan direction from T to the camera.",
     "elevation": "Camera is elevationDeg above the horizontal as seen from T (looking down at T).",
-    "distance": "Take the lot's rotated bounding rectangle grown by marginM on every side, at ground height. Project its 4 corners onto the camera's view plane; choose the smallest distance d so that all corners fit inside the vertical FOV vFovDeg and the horizontal FOV implied by aspect 16:10 (hFov = 2*atan(tan(vFov/2)*1.6)). Use the same rule in the live view so the Blender still and the 3D panel match.",
+    "distance": "Take the lot's minimum-area rectangle grown by marginM on every side; its 4 corners at the terrain height under each corner. With the camera on the ray from T (elevationDeg up, plan direction above), choose the smallest distance d so that every corner fits inside the vertical FOV vFovDeg and the horizontal FOV of aspect 16:10 (tan(hFov/2) = 1.6 tan(vFov/2)): d = max over corners of max(|x|/tan(hFov/2), |y|/tan(vFov/2)) - z, with (x, y, z) the corner minus T in camera right/up/forward axes.",
     "lens": "Perspective, no shift. Blender uses sensor fit VERTICAL with the same vFovDeg.",
     "kept_in_step_with": "app/public/render/cottage_kit.json (sun). Change both together."
   }
