@@ -87,6 +87,9 @@ interface ToolState {
   aerial: boolean;
   /** Test Project: every lot with a record on the map, coloured by its answer (testable.ts). Not in the link, like aerial. */
   lotsLayer: boolean;
+  /** The full-screen 3D view of the tested lot is open (opened from the site view's Expand button). */
+  renderOpen: boolean;
+  setRenderOpen: (on: boolean) => void;
   set: (p: Partial<ToolState>) => void;
   setAdu: (p: Partial<Adu>) => void;
   /** Change the testing state and mirror it in the address (view, scenario, unit, lot). */
@@ -159,6 +162,8 @@ export const useTool = create<ToolState>((set, get) => ({
   resultsOpen: false,
   aerial: false,
   lotsLayer: false,
+  renderOpen: false,
+  setRenderOpen: (on) => set({ renderOpen: on }),
   adu: typeof window === 'undefined' ? BASE : aduFromHash(window.location.hash),
   set: (p) => set(p),
   setAdu: (p) =>

@@ -13,16 +13,18 @@
 // sloping lot is turned to look across the slope once the ground has loaded, so the hill shows side-on.
 import { useEffect, useRef, useState } from 'react';
 import { Map as MLMap } from 'maplibre-gl';
-import { Crosshair, LocateFixed, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react';
-import { Segmented } from '../../components/primitives';
+import { Crosshair, LocateFixed, Maximize2, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react';
+import { GLASS, GLASS_GROUP, GlassButton, Segmented } from '../../components/primitives';
 import { aerialSource, watchAerial } from '../aerial';
-import { addSiteLayers, lotBounds, updateSite, FIT_COLOR, MISS_COLOR, PARTY_COLOR } from '../siteLayers';
+import { addSiteLayers, lotBounds, updateSite, PARTY_COLOR, SITE_BUILDABLE, SITE_FIT, SITE_MISS, SUN } from '../siteLayers';
+import type { CottageLayer } from '../render/cottageLayer';
 import { useTool } from '../store';
 import { attachBoxDrag } from '../boxDrag';
 import type { LotResult } from './useLotResult';
 import type { LotRecord } from '../../lib/lot/types';
+import type { Pt } from '../../lib/fitBox';
 import { areaFeet, frameOf, longSideAngle } from '../../lib/lot/geometry';
-import { acrossSlopeBearing, applyTerrain, fitScale, groundPlane, placeOfLot, sampleGround, terrainInfo, type TerrainInfo } from '../terrain';
+import { acrossSlopeBearing, applyTerrain, fitScale, groundPlane, HILLSHADE_LAYER, placeOfLot, sampleGround, terrainInfo, type TerrainInfo } from '../terrain';
 
 const PITCH_3D = 50;
 /** A sloping lot, turned to look across its slope: a little lower, so the hill shows in profile. */
@@ -31,6 +33,12 @@ const MAX_PITCH = 70;
 /** How far the view may zoom out from and in on the framed lot. */
 const ZOOM_OUT = 3;
 const ZOOM_IN = 3;
+/**
+ * The site view's light and sky: a warm sun from the south-south-west, high enough for short shadows (the same sun
+ * lights the three.js cottage, siteLayers SUN), a pale blue sky with a warm haze at the horizon, fog in the distance.
+ */
+const SITE_LIGHT = { anchor: 'map', position: [1.4, SUN.azimuth, 90 - SUN.altitude], color: '#fffaf3', intensity: 0.3 } as const;
+const SITE_SKY = { 'sky-color': '#9cc2e6', 'horizon-color': '#f3ead9', 'fog-color': '#e9e4da', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.55, 'fog-ground-blend': 1, 'atmosphere-blend': 0 } as const;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** A lot whose ground slope shows: steep site, or a moderate or steep slope class. */
@@ -40,11 +48,32 @@ export const slopedLot = (lot: LotRecord) => !!lot.terrain && (lot.terrain.steep
 const longSideBearing = (lot: LotRecord) => -longSideAngle(areaFeet(lot.lot.polygon, frameOf(lot))[0][0]);
 
 /**
+ * A bearing `b`, or `b` turned half round when that shows the unit better: the camera looks along the bearing, so the
+ * unit should stand nearer the camera than the main house's near side (opaque buildings would hide it). Each way is
+ * scored by how far the house's nearest point lies beyond the unit's farthest; the turn needs to win by a metre.
+ */
+function viewBearing(lot: LotRecord, unit: Pt[] | null, b = longSideBearing(lot)): number {
+  const main = lot.buildings.find((x) => x.role === 'main');
+  if (!unit || unit.length < 3 || !main) return b;
+  const g = main.polygon;
+  const house = (g.type === 'Polygon' ? g.coordinates[0] : g.coordinates.flatMap((p) => p[0])) as Pt[];
+  const o = unit[0];
+  const kx = 111320 * Math.cos((o[1] * Math.PI) / 180), ky = 110540;
+  const score = (deg: number) => {
+    const r = (deg * Math.PI) / 180;
+    const along = (p: Pt) => (p[0] - o[0]) * kx * Math.sin(r) + (p[1] - o[1]) * ky * Math.cos(r);
+    return Math.min(...house.map(along)) - Math.max(...unit.map(along));
+  };
+  const turned = b > 0 ? b - 180 : b + 180;
+  return score(turned) > score(b) + 1 ? turned : b;
+}
+
+/**
  * Turn the view so the lot's long side runs across the wide card (or to `turn`, the across-slope bearing of a
  * sloping lot), then fit the lot with some room around it.
  */
-function frameLot(map: MLMap, lot: LotRecord, pitch: number, duration = 0, turn: number | null = null) {
-  const bearing = turn ?? longSideBearing(lot);
+function frameLot(map: MLMap, lot: LotRecord, pitch: number, duration = 0, turn: number | null = null, unit: Pt[] | null = null) {
+  const bearing = viewBearing(lot, unit, turn ?? longSideBearing(lot));
   const cam = map.cameraForBounds(lotBounds(lot), { padding: 28, bearing });
   if (!cam) return;
   let zoom = cam.zoom ?? map.getZoom();
@@ -92,11 +121,14 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
   // The latest answer, for the drag handlers registered once.
   const live = useRef({ record, r });
   live.current = { record, r };
+  /** The unit's rectangle as now drawn (for turning the view so the house does not hide it). */
+  const unitRing = () => live.current.r.site.unit?.ring ?? null;
   /** The user panned, zoomed or turned the map since it was last framed. */
   const moved = useRef(false);
   /** Across-slope bearing of a sloping lot, once its ground has been read; null keeps the usual framing. */
   const slopeTurn = useRef<number | null>(null);
   const threeDR = useRef(true);
+  const cottageR = useRef<CottageLayer | null>(null);
   threeDR.current = threeD;
   const pitchOf = (on: boolean) => (on ? (slopeTurn.current !== null ? PITCH_SLOPE : PITCH_3D) : 0);
   const [ground, setGround] = useState<TerrainInfo | null>(null);
@@ -106,19 +138,36 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     if (!container) return;
     const map = new MLMap({
       container,
-      style: { version: 8, sources: { aerial: aerialSource() }, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e7e5e4' } }, { id: 'aerial', type: 'raster', source: 'aerial' }] },
+      style: {
+        version: 8,
+        light: { ...SITE_LIGHT, position: [...SITE_LIGHT.position] },
+        sky: SITE_SKY,
+        sources: { aerial: aerialSource() },
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e7e5e4' } }, { id: 'aerial', type: 'raster', source: 'aerial', paint: { 'raster-saturation': -0.08, 'raster-contrast': 0.04 } }],
+      },
       center: [0, 0],
       zoom: 17,
       maxPitch: 70,
+      canvasContextAttributes: { antialias: true },
       attributionControl: { compact: true },
     });
     mapR.current = map;
-    frameLot(map, live.current.record, PITCH_3D);
+    frameLot(map, live.current.record, PITCH_3D, 0, null, unitRing());
     const unwatch = watchAerial(map);
+    let cottage: CottageLayer | null = null;
+    let gone = false;
     map.on('load', () => {
       addSiteLayers(map, true);
       setReady(true);
       foldCredits(container);
+      // The cottage drawn by three.js (its own chunk), over the invisible picking boxes.
+      void import('../render/cottageLayer').then(({ cottageLayer }) => {
+        if (gone || !map.getLayer('site-model-ridge')) return;
+        cottage = cottageLayer();
+        cottage.setVisible(threeDR.current);
+        cottageR.current = cottage;
+        map.addLayer(cottage, 'site-model-ridge');
+      });
     });
     // The credits arrive with the imagery source and open themselves; keep them folded until someone opens them.
     let creditsOpened = false;
@@ -176,12 +225,14 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     });
     const ro = new ResizeObserver(() => {
       map.resize();
-      if (!moved.current) frameLot(map, live.current.record, pitchOf(threeDR.current), 0, slopeTurn.current);
+      if (!moved.current) frameLot(map, live.current.record, pitchOf(threeDR.current), 0, slopeTurn.current, unitRing());
     });
     ro.observe(container);
 
     const detachDrag = attachBoxDrag(map, ['site-unit-fill', 'site-unit-3d', 'site-model-3d']);
     return () => {
+      gone = true;
+      cottageR.current = null;
       ro.disconnect();
       container.removeEventListener('wheel', hold);
       container.removeEventListener('pointerdown', orbitStart, { capture: true });
@@ -201,7 +252,7 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     if (map && ready) {
       moved.current = false;
       slopeTurn.current = null;
-      frameLot(map, record, pitchOf(threeD));
+      frameLot(map, record, pitchOf(threeD), 0, null, unitRing());
     }
   }, [record, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -219,6 +270,12 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     const map = mapR.current;
     if (!map || !ready) return;
     applyTerrain(map, threeD ? ground : null, 'site-buildable-fill');
+    // The hill lit from the same sun as the buildings, and softer than on the main map so the photo stays true.
+    if (threeD && ground && map.getLayer(HILLSHADE_LAYER)) {
+      map.setPaintProperty(HILLSHADE_LAYER, 'hillshade-illumination-direction', SUN.azimuth);
+      map.setPaintProperty(HILLSHADE_LAYER, 'hillshade-illumination-anchor', 'map');
+      map.setPaintProperty(HILLSHADE_LAYER, 'hillshade-exaggeration', 0.22);
+    }
   }, [ground, threeD, ready]);
 
   // A sloping lot: once the ground under it has loaded, turn to look across the slope (unless the user has moved).
@@ -247,6 +304,8 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
 
   useEffect(() => {
     mapR.current?.easeTo({ pitch: pitchOf(threeD), duration: 400 });
+    // Top view: the footprint and ridge line only.
+    cottageR.current?.setVisible(threeD);
   }, [threeD]);
 
   const setUnit = useTool((s) => s.setUnit);
@@ -263,13 +322,14 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
   const recentre = () => {
     if (!mapR.current) return;
     moved.current = false;
-    frameLot(mapR.current, record, pitchOf(threeD), reducedMotion() ? 0 : 500, slopeTurn.current);
+    frameLot(mapR.current, record, pitchOf(threeD), reducedMotion() ? 0 : 500, slopeTurn.current, unitRing());
   };
-  const ZBTN = 'tap grid h-8 w-8 place-items-center text-slate-700 transition-colors hover:bg-stone-100 hover:text-slate-900 disabled:opacity-35';
   const fitsNow = r.site.unit?.fits;
+  const openRender = useTool((s) => s.setRenderOpen);
+  const TURN = 'tap grid h-9 w-9 place-items-center rounded-lg bg-white text-slate-600 shadow-sm ring-1 ring-stone-200 transition-colors hover:bg-stone-50 hover:text-slate-900';
 
   return (
-    <section aria-label="Aerial and site view" data-zoom={zoom ? zoom.z.toFixed(2) : undefined} className="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80">
+    <section aria-label="Aerial and site view" data-zoom={zoom ? zoom.z.toFixed(2) : undefined} className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-stone-200/80">
       <div className="bh-site relative">
         <div
           ref={el}
@@ -277,46 +337,57 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
           title={cottage ? 'Drag the box to move it. Scroll to zoom.' : 'Scroll to zoom.'}
           aria-label={`Aerial view of the lot.${cottage ? ' Drag the box to move the unit.' : ''}`}
         />
-        <div className="absolute right-2 top-2 z-10 flex flex-col overflow-hidden rounded-lg bg-white/95 shadow-sm ring-1 ring-black/10" role="group" aria-label="Site view zoom" title={`${/Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd' : 'Ctrl'} + drag to turn the view`}>
-          <button type="button" className={ZBTN} onClick={() => zoomBy(1)} disabled={!!zoom && zoom.z >= zoom.max - 0.01} aria-label="Zoom in on the site" title="Zoom in (or scroll)">
-            <Plus className="h-4 w-4" />
-          </button>
-          <span className="mx-1.5 h-px bg-stone-200" />
-          <button type="button" className={ZBTN} onClick={() => zoomBy(-1)} disabled={!!zoom && zoom.z <= zoom.min + 0.01} aria-label="Zoom out on the site" title="Zoom out">
-            <Minus className="h-4 w-4" />
-          </button>
-          <span className="mx-1.5 h-px bg-stone-200" />
-          <button type="button" className={ZBTN} onClick={recentre} aria-label="Recentre on the lot" title="Recentre on the lot (also resets the turn and tilt)">
-            <LocateFixed className="h-4 w-4" />
-          </button>
+        <div className="absolute right-2.5 top-2.5 z-10 flex flex-col items-end gap-2">
+          <GlassButton onClick={() => openRender(true)} aria-label="Open full-screen 3D" title="Open full screen">
+            <Maximize2 className="h-4 w-4" />
+          </GlassButton>
+          <div className={GLASS_GROUP} role="group" aria-label="Site view zoom" title={`${/Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd' : 'Ctrl'} + drag to turn the view`}>
+            <GlassButton bare onClick={() => zoomBy(1)} disabled={!!zoom && zoom.z >= zoom.max - 0.01} aria-label="Zoom in on the site" title="Zoom in (or scroll)">
+              <Plus className="h-4 w-4" />
+            </GlassButton>
+            <span className="mx-2 h-px bg-slate-900/10" />
+            <GlassButton bare onClick={() => zoomBy(-1)} disabled={!!zoom && zoom.z <= zoom.min + 0.01} aria-label="Zoom out on the site" title="Zoom out">
+              <Minus className="h-4 w-4" />
+            </GlassButton>
+            <span className="mx-2 h-px bg-slate-900/10" />
+            <GlassButton bare onClick={recentre} aria-label="Recentre on the lot" title="Recentre on the lot (also resets the turn and tilt)">
+              <LocateFixed className="h-4 w-4" />
+            </GlassButton>
+          </div>
         </div>
+        {cottage && fitsNow !== undefined && (
+          <div className={`pointer-events-none absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold text-slate-800 ${GLASS}`}>
+            <span className="h-2 w-2 rounded-full" style={{ background: fitsNow ? SITE_FIT : SITE_MISS }} />
+            {fitsNow ? 'Fits here' : 'Does not fit here'}
+          </div>
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
         <Segmented<'top' | '3d'> label="Site view" value={threeD ? '3d' : 'top'} onChange={(v) => setThreeD(v === '3d')} options={[{ value: 'top', label: 'Top' }, { value: '3d', label: '3D' }]} />
         {cottage && (
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => turn(-15)} className="tap grid h-9 w-9 place-items-center rounded-lg text-slate-600 ring-1 ring-stone-200 hover:bg-stone-100" aria-label="Turn the unit left 15 degrees" title="Turn left">
+            <button type="button" onClick={() => turn(-15)} className={TURN} aria-label="Turn the unit left 15 degrees" title="Turn left">
               <RotateCcw className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => turn(15)} className="tap grid h-9 w-9 place-items-center rounded-lg text-slate-600 ring-1 ring-stone-200 hover:bg-stone-100" aria-label="Turn the unit right 15 degrees" title="Turn right">
+            <button type="button" onClick={() => turn(15)} className={TURN} aria-label="Turn the unit right 15 degrees" title="Turn right">
               <RotateCw className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => setUnit({ at: null, angle: null })} disabled={!r.unit.at && r.unit.angle === null} title="Let the tool find a spot that fits" className="tap inline-flex h-9 items-center gap-1 rounded-lg px-2 text-caption font-semibold text-violet-700 ring-1 ring-stone-200 hover:bg-violet-50 disabled:opacity-40">
+            <button type="button" onClick={() => setUnit({ at: null, angle: null })} disabled={!r.unit.at && r.unit.angle === null} title="Let the tool find a spot that fits" className="tap inline-flex h-9 items-center gap-1 rounded-lg bg-white px-2.5 text-caption font-semibold text-violet-700 shadow-sm ring-1 ring-stone-200 transition-colors hover:bg-violet-50 disabled:opacity-40">
               <Crosshair className="h-3.5 w-3.5" /> Best spot
             </button>
           </div>
         )}
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-1 px-3 pb-2.5 text-caption text-slate-600" title="Buildings stand at their height on file.">
-        <Key color="#22c55e" fill>Buildable</Key>
+        <Key color={SITE_BUILDABLE} fill dashed>Buildable</Key>
         {cottage ? (
           <>
-            {fitsNow === true && <Key color={FIT_COLOR}>Fits</Key>}
-            {fitsNow === false && <Key color={MISS_COLOR}>Does not fit</Key>}
-            {r.site.best && <Key color={FIT_COLOR} dashed>Spot that fits</Key>}
+            {fitsNow === true && <Key color={SITE_FIT}>Fits</Key>}
+            {fitsNow === false && <Key color={SITE_MISS}>Does not fit</Key>}
+            {r.site.best && <Key color={SITE_FIT} dashed>Spot that fits</Key>}
           </>
         ) : (
-          <Key color="#a78bfa" fill>{r.unit.type === 'internal' ? 'House' : 'Garage'}</Key>
+          <Key color="#8b7fc4" fill>{r.unit.type === 'internal' ? 'House' : 'Garage'}</Key>
         )}
         {record.lot.edges?.some((e) => e.party_wall) && <Key color={PARTY_COLOR}>Shared wall</Key>}
       </div>
@@ -327,7 +398,7 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
 function Key({ color, fill, dashed, children }: { color: string; fill?: boolean; dashed?: boolean; children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="h-3 w-3 shrink-0 rounded-[3px] border-2" style={{ borderColor: color, borderStyle: dashed ? 'dashed' : 'solid', background: fill ? `${color}55` : 'transparent' }} />
+      <span className="h-3 w-3 shrink-0 rounded-[4px] border-[1.5px]" style={{ borderColor: color, borderStyle: dashed ? 'dashed' : 'solid', background: fill ? `${color}40` : 'transparent', boxShadow: fill ? undefined : `0 0 6px ${color}66` }} />
       {children}
     </span>
   );

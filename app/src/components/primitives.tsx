@@ -1,6 +1,6 @@
 // Shared UI pieces. Motion follows VisionPitts (springy panels, sliding pills). The sliding segmented control
 // borrows from 21st.dev (micka_design/tabs-base), built here with no 21st dependency.
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { cx } from '../lib/cx';
 
@@ -27,6 +27,28 @@ export function Segmented<T extends string>({ value, options, onChange, label, f
         );
       })}
     </div>
+  );
+}
+
+/** Frosted glass over a map or photo: translucent white, blurred behind, a hairline white edge and a soft shadow. */
+export const GLASS = 'bg-white/72 backdrop-blur-md backdrop-saturate-150 ring-1 ring-white/60 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.35),0_1px_2px_rgba(15,23,42,0.12)]';
+/** A column of glass buttons. */
+export const GLASS_GROUP = cx('flex flex-col overflow-hidden rounded-xl', GLASS);
+
+/** A square icon button on glass (alone, or inside GLASS_GROUP with `bare`). */
+export function GlassButton({ bare, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { bare?: boolean }) {
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={cx(
+        'tap grid h-8 w-8 place-items-center text-slate-700 transition-colors hover:bg-white/70 hover:text-slate-950 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-500 disabled:opacity-35',
+        bare ? '' : cx('rounded-xl', GLASS),
+        className,
+      )}
+    >
+      {children}
+    </button>
   );
 }
 
