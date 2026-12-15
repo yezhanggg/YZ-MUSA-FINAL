@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import type { AreaGeom, Building, LotRecord } from '../../lib/lot/types';
 import { cleanArea } from './footprint';
 import type { Frame, P2 } from './ground';
+import { minAreaRect } from './camera';
 
 export const FT = 0.3048;
 /** Height used for a building with no height on file, by role (ft), as siteLayers.ts. */
@@ -18,7 +19,10 @@ export const SINK = 1.2;
 /** A building's top stays at least this far above the highest ground under it. */
 const MIN_ABOVE_HIGH = 2.6;
 /** Warm neutrals (linear-ish sRGB hex), chosen per building. */
-const WALLS = ['#d9d0c2', '#cbbfae', '#e1d9cc', '#c3b39f', '#b9a792', '#d3c7b6', '#a89480', '#cfc9bf'];
+const WALLS = ['#d9d0c2', '#cbbfae', '#e1d9cc', '#c3b39f', '#bcae9e', '#d3c7b6', '#a9938a', '#cfc9bf', '#a08a80', '#b8a99a'];
+/** Roof pitch of the hip roofs, and the most it rises. */
+const PITCH = Math.tan((28 * Math.PI) / 180);
+const MAX_RISE = 3.4;
 
 export interface Footprint {
   /** Outer ring then holes, plan metres, each open (no repeated first point). */
@@ -27,6 +31,7 @@ export interface Footprint {
   lonlat: P2[][];
   heightM: number;
   key: string;
+  role?: string;
 }
 
 export interface Extruded {
@@ -58,7 +63,7 @@ export function footprintsOf(buildings: Building[], f: Frame, reach = Infinity, 
       const rings = lonlat.map((r) => r.map((p) => f.toLocal(p)));
       const c = rings[0].reduce((s, p) => [s[0] + p[0] / rings[0].length, s[1] + p[1] / rings[0].length], [0, 0]);
       if (Math.hypot(c[0], c[1]) > reach) return;
-      out.push({ rings, lonlat, heightM: heightOf(b), key: `${tag}${b.id ?? bi}:${pi}:${c[0].toFixed(1)},${c[1].toFixed(1)}` });
+      out.push({ rings, lonlat, heightM: heightOf(b), role: b.role, key: `${tag}${b.id ?? bi}:${pi}:${c[0].toFixed(1)},${c[1].toFixed(1)}` });
     });
   });
   return out;
@@ -111,6 +116,31 @@ function hash(s: string) {
   return (h >>> 0) / 4294967295;
 }
 
+/**
+ * A hip roof for a house or garage whose outline is close to a rectangle (at least 85 % of its minimum-area
+ * rectangle, 4 to 16 m wide): the rectangle's eaves at `rise` under the top, a ridge along the long side (a point
+ * for a square). Null for other outlines (they keep a flat roof). Faces counter-clockwise from outside.
+ */
+export function hipRoof(fp: Footprint, topZ: number): { eaveZ: number; tris: [number, number, number][][] } | null {
+  if (fp.rings.length !== 1 || (fp.role !== 'main' && fp.role !== 'garage')) return null;
+  const r = minAreaRect(fp.rings[0]);
+  if (r.width < 4 || r.width > 16 || Math.abs(signedArea(fp.rings[0])) < 0.85 * r.length * r.width) return null;
+  const rise = Math.min(MAX_RISE, (r.width / 2) * PITCH);
+  const eaveZ = topZ - rise;
+  const u = r.long, v: P2 = [-u[1], u[0]];
+  const at = (s: number, t: number, z: number): [number, number, number] => [r.center[0] + u[0] * s + v[0] * t, r.center[1] + u[1] * s + v[1] * t, z];
+  const hl = r.length / 2, hw = r.width / 2, rl = Math.max(0, hl - hw);
+  const e = [at(-hl, -hw, eaveZ), at(hl, -hw, eaveZ), at(hl, hw, eaveZ), at(-hl, hw, eaveZ)];
+  const k0 = at(-rl, 0, topZ), k1 = at(rl, 0, topZ);
+  const tris: [number, number, number][][] = [
+    [e[0], e[1], k1], [e[0], k1, k0], // side -v
+    [e[2], e[3], k0], [e[2], k0, k1], // side +v
+    [e[1], e[2], k1], // end +u
+    [e[3], e[0], k0], // end -u
+  ];
+  return { eaveZ, tris };
+}
+
 export interface BuildingGeometry {
   walls: THREE.BufferGeometry;
   roofs: THREE.BufferGeometry;
@@ -121,7 +151,7 @@ export interface BuildingGeometry {
  * Walls (positions, normals, colours) and roofs (positions, normals, photo coordinates from `uvOf(lon, lat)`) of
  * every footprint, each in one geometry.
  */
-export function buildingGeometry(fps: Footprint[], groundAt: (x: number, y: number) => number, uvOf: (lon: number, lat: number) => P2): BuildingGeometry {
+export function buildingGeometry(fps: Footprint[], groundAt: (x: number, y: number) => number, uvAt: (x: number, y: number) => P2): BuildingGeometry {
   const wp: number[] = [], wn: number[] = [], wc: number[] = [];
   const rp: number[] = [], rn: number[] = [], ru: number[] = [];
   const bounds: Extruded[] = [];
@@ -129,6 +159,8 @@ export function buildingGeometry(fps: Footprint[], groundAt: (x: number, y: numb
   for (const fp of fps) {
     const e = extrudeBounds(fp, groundAt);
     bounds.push(e);
+    const hip = hipRoof(fp, e.topZ);
+    const wallTop = hip ? hip.eaveZ : e.topZ;
     const t = hash(fp.key);
     col.set(WALLS[Math.floor(t * WALLS.length) % WALLS.length]);
     const jitter = 0.94 + 0.08 * hash(fp.key + '#');
@@ -143,29 +175,41 @@ export function buildingGeometry(fps: Footprint[], groundAt: (x: number, y: numb
         const l = Math.hypot(dx, dy);
         if (l < 1e-6) continue;
         const n = [dy / l, -dx / l, 0];
-        const quad = [[a[0], a[1], e.baseZ], [b[0], b[1], e.baseZ], [b[0], b[1], e.topZ], [a[0], a[1], e.topZ]];
+        const quad = [[a[0], a[1], e.baseZ], [b[0], b[1], e.baseZ], [b[0], b[1], wallTop], [a[0], a[1], wallTop]];
         for (const k of [0, 1, 2, 0, 2, 3]) {
           wp.push(...quad[k]);
           wn.push(...n);
           wc.push(...(k === 0 || k === 1 ? low : top));
         }
       }
-    // Roof: the outline triangulated, at the top.
+    if (hip) {
+      // The rectangle's eaves sit a little out from the walls where the outline is smaller: a natural overhang.
+      for (const t of hip.tris) {
+        const n = new THREE.Vector3().subVectors(new THREE.Vector3(...t[1]), new THREE.Vector3(...t[0])).cross(new THREE.Vector3().subVectors(new THREE.Vector3(...t[2]), new THREE.Vector3(...t[0])));
+        if (n.lengthSq() < 1e-12) continue;
+        const pts = n.z < 0 ? [t[0], t[2], t[1]] : t;
+        n.normalize();
+        if (n.z < 0) n.negate();
+        for (const q of pts) {
+          rp.push(q[0], q[1], q[2]);
+          rn.push(n.x, n.y, n.z);
+          ru.push(...uvAt(q[0], q[1]));
+        }
+      }
+      continue;
+    }
+    // Flat roof: the outline triangulated, at the top.
     const contour = rings[0].map((p) => new THREE.Vector2(p[0], p[1]));
     const holes = rings.slice(1).map((r) => r.map((p) => new THREE.Vector2(p[0], p[1])));
     const flat = [contour, ...holes].flat();
-    const ll = (() => {
-      const lr = fp.lonlat.map((r, i) => ((signedArea(fp.rings[i]) > 0) === (i === 0) ? r : [...r].reverse()));
-      return lr.flat();
-    })();
     for (const tri of THREE.ShapeUtils.triangulateShape(contour, holes)) {
       // Counter-clockwise seen from above, facing up.
       const [i, j, k] = tri;
-      const s = (flat[j].x - flat[i].x) * (flat[k].y - flat[i].y) - (flat[k].x - flat[i].x) * (flat[j].y - flat[i].y);
-      for (const v of s >= 0 ? [i, j, k] : [i, k, j]) {
+      const sgn = (flat[j].x - flat[i].x) * (flat[k].y - flat[i].y) - (flat[k].x - flat[i].x) * (flat[j].y - flat[i].y);
+      for (const v of sgn >= 0 ? [i, j, k] : [i, k, j]) {
         rp.push(flat[v].x, flat[v].y, e.topZ);
         rn.push(0, 0, 1);
-        ru.push(...uvOf(ll[v][0], ll[v][1]));
+        ru.push(...uvAt(flat[v].x, flat[v].y));
       }
     }
   }

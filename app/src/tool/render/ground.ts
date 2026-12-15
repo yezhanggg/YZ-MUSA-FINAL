@@ -10,7 +10,7 @@
 import type { TerrainInfo } from '../terrain';
 import { AERIAL_TILES, FALLBACK_TILES } from '../aerial';
 
-export const INNER_HALF = 80;
+export const INNER_HALF = 120;
 export const INNER_STEP = 2;
 export const OUTER_HALF = 600;
 export const OUTER_STEP = 20;

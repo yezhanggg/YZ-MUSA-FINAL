@@ -34,17 +34,21 @@ describe('building extrusion', () => {
     const g = buildingGeometry(fps, () => 50, () => [0.5, 0.5]);
     const bb = g.walls.boundingBox!;
     expect(bb.min.z).toBeCloseTo(50 - SINK, 3);
-    expect(bb.max.z).toBeCloseTo(50 + 20 * 0.3048, 3);
+    expect(bb.max.z).toBeLessThan(50 + 20 * 0.3048 - 1);
     expect(bb.min.x).toBeCloseTo(0, 1);
     expect(bb.max.x).toBeCloseTo(24, 1);
     const rn = g.roofs.getAttribute('normal');
-    for (let i = 0; i < rn.count; i++) expect(rn.getZ(i)).toBe(1);
+    for (let i = 0; i < rn.count; i++) expect(rn.getZ(i)).toBeGreaterThan(0.5);
+    // The house gets a hip roof: walls stop at the eaves, the ridge is the top.
+    expect(g.roofs.boundingBox!.max.z).toBeCloseTo(50 + 20 * 0.3048, 3);
     // Every roof triangle winds counter-clockwise seen from above.
     const p = g.roofs.getAttribute('position');
     for (let i = 0; i < p.count; i += 3) {
       const s = (p.getX(i + 1) - p.getX(i)) * (p.getY(i + 2) - p.getY(i)) - (p.getX(i + 2) - p.getX(i)) * (p.getY(i + 1) - p.getY(i));
       expect(s).toBeGreaterThan(0);
     }
+    // The shed (not a house or garage) keeps a flat roof at its full height.
+    expect(rn.count).toBeGreaterThan(6 * 3);
     // The south wall of the first building faces south.
     const n = g.walls.getAttribute('normal');
     const pos = g.walls.getAttribute('position');
