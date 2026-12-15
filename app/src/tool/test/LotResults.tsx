@@ -25,6 +25,7 @@ import Compare from './Compare';
 import { FactsBody, NextStepList, MoneyBody, WhyText, ZoningRules } from './cards';
 import LotReport from './LotReport';
 import SiteView from './SiteView';
+import RenderMount from '../render/RenderMount';
 import { CityStory, CoverBody, SpotCoverLine, WhyNot } from './story';
 import { useLotResult } from './useLotResult';
 import { AreaAnswer, TownAnswer, TractFoldBody } from './TractRules';
@@ -121,6 +122,7 @@ function WithRecord({ record, builtAt, tab }: { record: LotRecord; builtAt: stri
       <AnswerCard v={r.verdict} lot={record} />
       <RuleChecklist lot={record} v={r.verdict} />
       <SiteView record={record} r={r} />
+      <RenderMount record={record} r={r} />
       <Folds>
         <Fold title="Why">
           <WhyText v={r.verdict} lot={record} />

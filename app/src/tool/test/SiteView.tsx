@@ -19,6 +19,8 @@ import { aerialSource, watchAerial } from '../aerial';
 import { addSiteLayers, lotBounds, updateSite, PARTY_COLOR, SITE_BUILDABLE, SITE_FIT, SITE_MISS, SUN } from '../siteLayers';
 import type { CottageLayer } from '../render/cottageLayer';
 import { useTool } from '../store';
+import { useMode } from '../layout';
+import { useStill } from '../render/still';
 import { attachBoxDrag } from '../boxDrag';
 import type { LotResult } from './useLotResult';
 import type { LotRecord } from '../../lib/lot/types';
@@ -326,6 +328,10 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
   };
   const fitsNow = r.site.unit?.fits;
   const openRender = useTool((s) => s.setRenderOpen);
+  // Phones get no live 3D: Expand only shows the Blender still, so it is offered only when one exists.
+  const phone = useMode() === 'phone';
+  const still = useStill(phone ? record.lot.id : null);
+  const canExpand = !phone || !!still;
   const TURN = 'tap grid h-9 w-9 place-items-center rounded-lg bg-white text-slate-600 shadow-sm ring-1 ring-stone-200 transition-colors hover:bg-stone-50 hover:text-slate-900';
 
   return (
@@ -338,9 +344,11 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
           aria-label={`Aerial view of the lot.${cottage ? ' Drag the box to move the unit.' : ''}`}
         />
         <div className="absolute right-2.5 top-2.5 z-10 flex flex-col items-end gap-2">
-          <GlassButton onClick={() => openRender(true)} aria-label="Open full-screen 3D" title="Open full screen">
-            <Maximize2 className="h-4 w-4" />
-          </GlassButton>
+          {canExpand && (
+            <GlassButton onClick={() => openRender(true)} aria-label="Open full-screen 3D" title="Open full screen">
+              <Maximize2 className="h-4 w-4" />
+            </GlassButton>
+          )}
           <div className={GLASS_GROUP} role="group" aria-label="Site view zoom" title={`${/Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd' : 'Ctrl'} + drag to turn the view`}>
             <GlassButton bare onClick={() => zoomBy(1)} disabled={!!zoom && zoom.z >= zoom.max - 0.01} aria-label="Zoom in on the site" title="Zoom in (or scroll)">
               <Plus className="h-4 w-4" />
