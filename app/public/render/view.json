@@ -2,9 +2,9 @@
   "version": 1,
   "camera": {
     "azimuthFromLongSideDeg": 35,
-    "elevationDeg": 35,
+    "elevationDeg": 42,
     "vFovDeg": 38,
-    "marginM": 12,
+    "marginM": 6,
     "aspect": 1.6
   },
   "sun": {
@@ -29,8 +29,10 @@
     "target": "Camera looks at T = centroid of (lot polygon vertices plus the four cottage corners), averaged in plan, at the ground height under that point (terrain height, not the cottage roof).",
     "azimuth": "Long side = direction of the longer side of the lot's minimum-area bounding rectangle, signed to point from the lot's main building (largest role 'main' footprint centroid; lot rectangle centre if none) toward the cottage centre, so the camera stands at the backyard end and the house does not hide the cottage. Turn that direction by +azimuthFromLongSideDeg or -azimuthFromLongSideDeg, whichever plan direction is closer to the sun's plan direction (more lit walls seen); that is the plan direction from T to the camera.",
     "elevation": "Camera is elevationDeg above the horizontal as seen from T (looking down at T).",
-    "distance": "Take the lot's minimum-area rectangle grown by marginM on every side; its 4 corners at the terrain height under each corner. With the camera on the ray from T (elevationDeg up, plan direction above), choose the smallest distance d so that every corner fits inside the vertical FOV vFovDeg and the horizontal FOV of aspect 16:10 (tan(hFov/2) = 1.6 tan(vFov/2)): d = max over corners of max(|x|/tan(hFov/2), |y|/tan(vFov/2)) - z, with (x, y, z) the corner minus T in camera right/up/forward axes.",
+    "distance": "Take the lot's minimum-area rectangle grown by marginM on the sides and the far end, and by marginM / 3 at the end nearest the camera (the backyard end), its 4 corners at the terrain height under each corner but never lower than the ground at T (so a lot falling away from the camera's target does not pull in empty slope), plus the outline of the lot's main building at its recorded height (so the whole house shows). With the camera on the ray from T (elevationDeg up, plan direction above), choose the smallest distance d so that every corner fits inside the vertical FOV vFovDeg and the horizontal FOV of aspect 16:10 (tan(hFov/2) = 1.6 tan(vFov/2)): d = max over corners of max(|x|/tan(hFov/2), |y|/tan(vFov/2)) - z, with (x, y, z) the corner minus T in camera right/up/forward axes.",
     "lens": "Perspective, no shift. Blender uses sensor fit VERTICAL with the same vFovDeg.",
-    "kept_in_step_with": "app/public/render/cottage_kit.json (sun). Change both together."
+    "kept_in_step_with": "app/public/render/cottage_kit.json (sun). Change both together.",
+    "door": "The cottage door (with stoop and lamp) goes on the long wall whose outward normal points closer to the camera's plan direction (from T to the camera), so the door is always seen. Windows follow cottageMesh.ts relative to that wall.",
+    "aim": "After that, tighten: keep the camera on the same ray from T (same azimuth and elevation) and find the smallest distance at which those corners fit within 97 % of both FOVs when the view is turned (yaw and pitch only, no roll) so the corners' projected bounding box is centred left to right and its lowest corner sits at the bottom edge (3 % in); any spare height goes to the top of the frame. The camera then looks a little off T; the lot, the main house and the cottage fill the frame without empty foreground."
   }
 }
