@@ -29,33 +29,46 @@ describe('minimum-area rectangle', () => {
 });
 
 describe('default camera', () => {
+  // A north-south lot, house at the north end, cottage in the south backyard.
   const lot: P2[] = [[-5, -15], [5, -15], [5, 15], [-5, 15]];
   const flat = () => 3;
+  const cot: P2[] = [[-2, -12], [2, -12], [2, -8], [-2, -8]];
+  const main: P2 = [0, 9];
 
-  it('stands south-west of a north-south lot, 35 degrees up, looking at the ground', () => {
-    const cam = defaultCamera(DEFAULT_VIEW, lot, [], flat);
+  it('stands at the backyard end, on the sun side, 35 degrees up, looking at the ground', () => {
+    const cam = defaultCamera(DEFAULT_VIEW, lot, cot, flat, 1.6, { main });
+    // Long side signed from the house toward the cottage: south.
     expect(cam.longBearingDeg).toBeCloseTo(180);
+    // South turned 35 degrees toward the south-west sun.
     expect(cam.cameraBearingDeg).toBeCloseTo(215);
-    expect(cam.target).toEqual([0, 0, 3]);
     const [dx, dy, dz] = [cam.eye[0] - cam.target[0], cam.eye[1] - cam.target[1], cam.eye[2] - cam.target[2]];
     expect(dx).toBeLessThan(0);
     expect(dy).toBeLessThan(0);
     expect((Math.atan2(dz, Math.hypot(dx, dy)) * 180) / Math.PI).toBeCloseTo(35, 6);
+    expect(cam.target[2]).toBe(3);
+  });
+
+  it('a cottage at the north end puts the camera at the north end; a morning sun turns it east', () => {
+    const north: P2[] = cot.map(([x, y]) => [x, -y]);
+    const cam = defaultCamera(DEFAULT_VIEW, lot, north, flat, 1.6, { main: [0, -9], sunDir: [0.6, 0.5, -0.6] });
+    expect(cam.longBearingDeg).toBeCloseTo(0);
+    expect(cam.cameraBearingDeg).toBeCloseTo(35);
   });
 
   it('is the closest camera that keeps the grown rectangle in view', () => {
-    const cam = defaultCamera(DEFAULT_VIEW, lot, [], flat);
-    const corners: P3[] = growRect(minAreaRect(lot), 12).map(([x, y]) => [x, y, 3]);
+    const slope = ([, y]: P2) => 0.2 * y;
+    const cam = defaultCamera(DEFAULT_VIEW, lot, cot, slope, 1.6, { main });
+    const corners: P3[] = growRect(minAreaRect(lot), 12).map(([x, y]) => [x, y, 0.2 * y]);
     expect(inView(cam.eye, cam.target, corners, 38, 1.6)).toBe(true);
-    const k = (cam.distance - 0.5) / cam.distance;
+    const k = (cam.distance - 0.05) / cam.distance;
     const nearer: P3 = [cam.target[0] + (cam.eye[0] - cam.target[0]) * k, cam.target[1] + (cam.eye[1] - cam.target[1]) * k, cam.target[2] + (cam.eye[2] - cam.target[2]) * k];
     expect(inView(nearer, cam.target, corners, 38, 1.6)).toBe(false);
   });
 
   it('a narrow screen moves the camera back; a wide one keeps the stills distance', () => {
-    const wide = defaultCamera(DEFAULT_VIEW, lot, [], flat, 2.4);
-    const still = defaultCamera(DEFAULT_VIEW, lot, [], flat, 1.6);
-    const tall = defaultCamera(DEFAULT_VIEW, lot, [], flat, 0.8);
+    const wide = defaultCamera(DEFAULT_VIEW, lot, cot, flat, 2.4, { main });
+    const still = defaultCamera(DEFAULT_VIEW, lot, cot, flat, 1.6, { main });
+    const tall = defaultCamera(DEFAULT_VIEW, lot, cot, flat, 0.8, { main });
     expect(wide.distance).toBeCloseTo(still.distance, 6);
     expect(tall.distance).toBeGreaterThan(still.distance);
   });
