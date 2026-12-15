@@ -176,14 +176,15 @@ function gridGeometry(g: ReturnType<typeof gridMesh>, m: Mosaic | null): THREE.B
 const shadeMaterial = () =>
   new THREE.ShadowMaterial({ color: new THREE.Color('#1b2130'), opacity: 0.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 
-function Photo({ geo, tex, fallback, cast }: { geo: THREE.BufferGeometry; tex: THREE.Texture | null; fallback: string; cast?: boolean }) {
+/** `light`: the live sun's strength against the default one (1); the photo dims toward dusk with it. */
+function Photo({ geo, tex, fallback, cast, light = 1 }: { geo: THREE.BufferGeometry; tex: THREE.Texture | null; fallback: string; cast?: boolean; light?: number }) {
   const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: fallback }), [fallback]);
   const shade = useMemo(shadeMaterial, []);
   useEffect(() => {
     mat.map = tex;
-    mat.color.set(tex ? '#ffffff' : fallback);
+    mat.color.set(tex ? '#ffffff' : fallback).multiplyScalar(0.4 + 0.6 * Math.min(1, light));
     mat.needsUpdate = true;
-  }, [mat, tex, fallback]);
+  }, [mat, tex, fallback, light]);
   useEffect(() => () => void (mat.dispose(), shade.dispose()), [mat, shade]);
   return (
     <>
@@ -382,6 +383,7 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   }, [gl, invalidate, innerGeo, blds, cottage, skyTex]);
 
   const shadowSize = small ? 2048 : 4096;
+  const photoLight = sun.intensity / Math.max(0.01, scene.view?.sun.intensity ?? 4);
   return (
     <>
       <Sky tex={skyTex} strength={scene.view?.sun.skyIntensity ?? 1} />
@@ -390,10 +392,10 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
       <directionalLight ref={light} castShadow shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0002} shadow-normalBias={0.03} shadow-radius={2} color="#fff6ea" />
       <primitive object={target} />
       <group rotation={[-Math.PI / 2, 0, 0]}>
-        <Photo geo={outerGeo} tex={outerTex} fallback="#8e8b80" />
-        <Photo geo={innerGeo} tex={innerTex} fallback="#8e8b80" />
+        <Photo geo={outerGeo} tex={outerTex} fallback="#8e8b80" light={photoLight} />
+        <Photo geo={innerGeo} tex={innerTex} fallback="#8e8b80" light={photoLight} />
         <mesh geometry={blds.walls} material={wallMat} castShadow receiveShadow />
-        <Photo geo={blds.roofs} tex={innerTex} fallback="#77756e" cast />
+        <Photo geo={blds.roofs} tex={innerTex} fallback="#77756e" cast light={photoLight} />
         {cottage && cottagePos && (
           <>
             <primitive object={cottage.group} position={[cottagePos[0], cottagePos[1], 0]} />
