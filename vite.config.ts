@@ -113,7 +113,7 @@ function devApi(): Plugin {
  */
 function devLotData(): Plugin {
   const MOUNT = "/data/lots2/";
-  const TYPES: Record<string, string> = { ".json": "application/json", ".gz": "application/octet-stream", ".pmtiles": "application/octet-stream" };
+  const TYPES: Record<string, string> = { ".json": "application/json", ".gz": "application/octet-stream", ".pmtiles": "application/octet-stream", ".webp": "image/webp" };
   const root = lotDataDir();
   console.log(`lot records: ${root}`);
   const serve = (req: IncomingMessage, res: ServerResponse, next: () => void) => {

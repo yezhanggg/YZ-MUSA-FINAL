@@ -4,10 +4,14 @@
 // (unlit: it carries its own light) with the live sun's shadows laid over it. Drawn on demand only: the frame loop
 // sleeps until the camera, the sun or the data change. The shadow map is redrawn only when the sun or the scene
 // changes.
+// The stills' trees (renders/<lot>.trees.json) stand instanced in two levels of detail; they shade the buildings and
+// the cottage but not the photo, which already shows their winter shadows: the photo's shade layer reads a second,
+// unlit copy of the sun whose shadow map leaves the trees out (they live on their own layer). The photo has the
+// stills' de-purple, and the lot and a 15 m band around it the stills' winter ground (winterGround.ts).
 //
 // Plan metres (x east, y north, z up) inside one group turned to three.js axes (+Y up, north -Z).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
 import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
 import { BlendFunction, Effect, ToneMappingMode } from 'postprocessing';
@@ -16,11 +20,16 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import type { OrbitControls as OrbitImpl } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { SiteData } from '../siteLayers';
 import { SITE_FIT, SITE_MISS } from '../siteLayers';
-import { gridMesh, INNER_HALF, INNER_STEP, mosaicUV, OUTER_HALF, OUTER_STEP, SKIRT, type Mosaic, type P2 } from './ground';
+import { gridMesh, INNER_HALF, INNER_STEP, mosaicUV, OUTER_HALF, OUTER_STEP, SKIRT, type Frame, type Mosaic, type P2 } from './ground';
 import { buildingGeometry } from './buildings';
+import { facadeMaterial, roofingMaterial } from './buildingLook';
 import { DEFAULT_VIEW, defaultCamera, minAreaRect, type CameraPose, type ViewSpec } from './camera';
 import { groundFn, lotPoints, mainBuilding, unitCorners, useLotScene, type LotScene } from './sceneData';
 import { buildCottage } from './cottageKit';
+import { eaveFt } from '../cottage';
+import { averageTexture, bandMask, photoLook } from './winterGround';
+import { dropInSight, placeTrees, sightTargets } from './trees';
+import { barkMaterial, TreeField } from './treeMesh';
 import type { LotRecord } from '../../lib/lot/types';
 
 export const SKY_URL = `${import.meta.env.BASE_URL}render/sky_env.hdr`;
@@ -160,6 +169,25 @@ function canvasTexture(m: Mosaic | null, gl: THREE.WebGLRenderer): THREE.Texture
   return t;
 }
 
+/** sRGB colour of the photo at a plan point (0..1), or null off the mosaic. */
+function photoSampler(m: Mosaic | null, f: Frame): ((x: number, y: number) => [number, number, number] | null) | null {
+  if (!m) return null;
+  const c = m.canvas as HTMLCanvasElement;
+  let data: Uint8ClampedArray;
+  try {
+    data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+  } catch {
+    return null;
+  }
+  return (x, y) => {
+    const [u, v] = mosaicUV(m, ...f.toLonLat([x, y]));
+    const px = Math.floor(u * c.width), py = Math.floor((1 - v) * c.height);
+    if (px < 0 || py < 0 || px >= c.width || py >= c.height) return null;
+    const i = (py * c.width + px) * 4;
+    return [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255];
+  };
+}
+
 function gridGeometry(g: ReturnType<typeof gridMesh>, m: Mosaic | null): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(g.positions, 3));
@@ -173,25 +201,126 @@ function gridGeometry(g: ReturnType<typeof gridMesh>, m: Mosaic | null): THREE.B
 }
 
 /** The live sun's shadows over the photo: a second copy of a surface drawing only the shade. */
-const shadeMaterial = () =>
-  new THREE.ShadowMaterial({ color: new THREE.Color('#1b2130'), opacity: 0.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+// Multiplies what is under it (the photo) by SHADE where the live sun is blocked, and leaves it untouched elsewhere:
+// shade on a sunlit surface keeps only the sky's light, about 40 % in the red to 50 % in the blue on a clear day.
+// (A normal blend toward a dark colour would also lift the photo's own dark areas into a translucent grey.)
+const SHADE = new THREE.Color(0.42, 0.45, 0.52);
 
-/** `light`: the live sun's strength against the default one (1); the photo dims toward dusk with it. */
-function Photo({ geo, tex, fallback, cast, light = 1 }: { geo: THREE.BufferGeometry; tex: THREE.Texture | null; fallback: string; cast?: boolean; light?: number }) {
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: fallback }), [fallback]);
+/** Layer of the trees: drawn by the camera and the sun, left out of the ground's sun (GROUND_SUN_LAYER). */
+const TREE_LAYER = 3;
+/** The ground's sun draws layers 0 and this one: everything but the trees. */
+const GROUND_SUN_LAYER = 2;
+
+// The ground's shade reads only the second sun's shadow (directionalShadowMap[1]: the shadow-casting lights come
+// first, in scene order, and the ground's sun is the second): the same sun without the trees.
+const shadeMaterial = () => {
+  const m = new THREE.ShadowMaterial({ color: SHADE, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  m.blending = THREE.MultiplyBlending;
+  m.premultipliedAlpha = true;
+  m.fog = false;
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <shadowmask_pars_fragment>',
+        `#include <shadowmask_pars_fragment>
+float groundShadowMask() {
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+  DirectionalLightShadow gl1 = directionalLightShadows[ 1 ];
+  return receiveShadow ? getShadow( directionalShadowMap[ 1 ], gl1.shadowMapSize, gl1.shadowIntensity, gl1.shadowBias, gl1.shadowRadius, vDirectionalShadowCoord[ 1 ] ) : 1.0;
+#else
+  return getShadowMask();
+#endif
+}`,
+      )
+      .replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );', 'gl_FragColor = vec4( mix( vec3( 1.0 ), color, ( 1.0 - groundShadowMask() ) * opacity ), 1.0 );')
+      .replace('#include <tonemapping_fragment>', '')
+      .replace('#include <colorspace_fragment>', '')
+      .replace('#include <premultiplied_alpha_fragment>', '');
+  };
+  m.customProgramCacheKey = () => 'bh-shade-multiply-ground-sun';
+  return m;
+};
+
+/** `light`: the live sun's strength against the default one (1); the photo dims toward dusk with it. `winter`: the
+ * lot band and the photo's box mean for the winter ground (inner photo only). */
+function Photo({ geo, tex, fallback, cast, light = 1, winter }: { geo: THREE.BufferGeometry; tex: THREE.Texture | null; fallback: string; cast?: boolean; light?: number; winter?: { band: ReturnType<typeof bandMask>; avg: THREE.Texture | null } }) {
+  const look = useMemo(() => photoLook(fallback, !!winter), [fallback, !!winter]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mat = look.material;
   const shade = useMemo(shadeMaterial, []);
   useEffect(() => {
     mat.map = tex;
     mat.color.set(tex ? '#ffffff' : fallback).multiplyScalar(0.4 + 0.6 * Math.min(1, light));
     mat.needsUpdate = true;
   }, [mat, tex, fallback, light]);
-  useEffect(() => () => void (mat.dispose(), shade.dispose()), [mat, shade]);
+  useEffect(() => look.setWinter(winter?.band ?? null, winter?.avg ?? null), [look, winter?.band, winter?.avg]);
+  useEffect(() => () => void (look.dispose(), shade.dispose()), [look, shade]);
   return (
     <>
       <mesh geometry={geo} material={mat} castShadow={cast} />
       <mesh geometry={geo} material={shade} receiveShadow renderOrder={1} />
     </>
   );
+}
+
+// ------------------------------------------------------------------ trees
+
+/** The stills' trees, instanced; each frame they take the level of detail their distance from the camera asks. */
+function Trees({ field }: { field: TreeField }) {
+  const { invalidate } = useThree();
+  const eye = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera }) => {
+    eye.copy(camera.position);
+    // three.js (x, y up, z south) to plan (x, y north, z up)
+    if (field.update([eye.x, -eye.z, eye.y])) invalidate();
+  });
+  return <primitive object={field.group} />;
+}
+
+// ------------------------------------------------------------------ the lot line
+
+/** A thin light ribbon along the lot line, following the ground (as the stills' lot_line). */
+function LotLine({ rings, ground }: { rings: P2[][]; ground: (x: number, y: number) => number }) {
+  const geo = useMemo(() => {
+    const pos: number[] = [];
+    const width = 0.12, lift = 0.04;
+    for (const ring0 of rings) {
+      let ring = ring0;
+      const area = ring.reduce((s, p, i) => s + p[0] * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * p[1], 0);
+      if (area < 0) ring = [...ring].reverse();
+      const pts: P2[] = [];
+      for (let i = 0; i < ring.length; i++) {
+        const p = ring[i], q = ring[(i + 1) % ring.length];
+        const k = Math.max(1, Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.4));
+        for (let j = 0; j < k; j++) pts.push([p[0] + ((q[0] - p[0]) * j) / k, p[1] + ((q[1] - p[1]) * j) / k]);
+      }
+      const side: [number, number, number][][] = [];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[(i - 1 + pts.length) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
+        const n1 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n2 = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
+        const d1 = [(b[0] - a[0]) / n1, (b[1] - a[1]) / n1], d2 = [(c[0] - b[0]) / n2, (c[1] - b[1]) / n2];
+        let t = [d1[0] + d2[0], d1[1] + d2[1]];
+        const tl = Math.hypot(t[0], t[1]);
+        t = tl > 1e-6 ? [t[0] / tl, t[1] / tl] : d1;
+        const nrm = [t[1], -t[0]];
+        const off = width / 2 / Math.max(0.35, nrm[0] * d1[1] - nrm[1] * d1[0]);
+        side.push([-1, 1].map((sg) => {
+          const x = b[0] + nrm[0] * off * sg, y = b[1] + nrm[1] * off * sg;
+          return [x, y, ground(x, y) + lift] as [number, number, number];
+        }));
+      }
+      for (let i = 0; i < side.length; i++) {
+        const j = (i + 1) % side.length;
+        const [a0, a1] = side[i], [b0, b1] = side[j];
+        pos.push(...a0, ...b0, ...b1, ...a0, ...b1, ...a1);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    return g;
+  }, [rings, ground]);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(1.02, 1.02, 1.0), transparent: true, opacity: 0.68, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), []);
+  useEffect(() => () => void (geo.dispose(), mat.dispose()), [geo, mat]);
+  return <mesh geometry={geo} material={mat} renderOrder={3} />;
 }
 
 // ------------------------------------------------------------------ the fit ring
@@ -270,6 +399,7 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   const { gl, camera, invalidate, size } = useThree();
   const controls = useRef<OrbitImpl | null>(null);
   const light = useRef<THREE.DirectionalLight>(null);
+  const groundSun = useRef<THREE.DirectionalLight>(null);
   const [skyTex, setSkyTex] = useState<THREE.Texture | null>(null);
   useSkyMap(setSkyTex);
   const { frame, heights, inner, outer } = scene;
@@ -299,9 +429,22 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   useEffect(() => () => innerGeo.dispose(), [innerGeo]);
   useEffect(() => () => outerGeo.dispose(), [outerGeo]);
 
-  const blds = useMemo(() => buildingGeometry([...scene.own, ...scene.neighbours], ground.at, (x, y) => (inner ? mosaicUV(inner, ...frame.toLonLat([x, y])) : [0, 0])), [scene.own, scene.neighbours, ground, inner, frame]);
+  const lotRings = useMemo(() => {
+    const g = record.lot.polygon;
+    const rings = (g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((p) => p[0])) as number[][][];
+    return rings.map((r) => r.slice(0, r.length > 1 ? -1 : undefined).map((p) => frame.toLocal(p)));
+  }, [record, frame]);
+  // The winter ground: the lot band and the inner photo's box mean.
+  const band = useMemo(() => bandMask(lotRings), [lotRings]);
+  const avgTex = useMemo(() => (inner ? averageTexture(inner.canvas) : null), [inner]);
+  useEffect(() => () => avgTex?.dispose(), [avgTex]);
+  const winter = useMemo(() => ({ band, avg: avgTex }), [band, avgTex]);
+  // Roof colours from the photo (the stills' roofColour): the inner mosaic read once.
+  const sample = useMemo(() => photoSampler(inner, frame), [inner, frame]);
+  const blds = useMemo(() => buildingGeometry([...scene.own, ...scene.neighbours], ground.at, undefined, { sample }), [scene.own, scene.neighbours, ground, sample]);
   useEffect(() => () => void (blds.walls.dispose(), blds.roofs.dispose()), [blds]);
-  const wallMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, envMapIntensity: 0.9 }), []);
+  const wallMat = useMemo(facadeMaterial, []);
+  const roofMat = useMemo(roofingMaterial, []);
 
 
   // Default camera (view.json), and back to it on reset. The main building, whole, stays in view.
@@ -320,10 +463,31 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   const facingKey = facing ? Math.round(Math.atan2(facing[1], facing[0]) * 8) : null;
   const cottage = useMemo(() => {
     if (!unit || !scene.kitDone || !scene.view) return null;
-    return buildCottage({ unit, drop: ground.drop, kit: scene.kit, facing });
-  }, [unit, ground.drop, scene.kit, scene.kitDone, scene.view, facingKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Each corner's ground below the highest: the walk-out on a slope.
+    const cornerDrop = corners.length === 4 ? corners.map(([x, y]) => -ground.at(x, y)) : null;
+    return buildCottage({ unit, drop: ground.drop, kit: scene.kit, facing, cornerDrop });
+  }, [unit, ground, corners, scene.kit, scene.kitDone, scene.view, facingKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const cottagePos = useMemo(() => (cottage ? frame.toLocal(cottage.origin) : null), [cottage, frame]);
   useEffect(() => () => cottage?.dispose(), [cottage]);
+
+  // Trees: on the ground, then the stills' camera rule against the default camera (cottage and main house in sight).
+  const barkMat = useMemo(barkMaterial, []);
+  useEffect(() => () => barkMat.dispose(), [barkMat]);
+  const field = useMemo(() => {
+    if (!scene.trees.length || !pose) return null;
+    const placed = placeTrees(scene.trees, frame.toLocal, ground.at);
+    const mb = mainBuilding(record, frame);
+    const hFt = unit?.heightFt ?? 15;
+    const targets = sightTargets(
+      corners.length === 4 ? { corners, base: 0, eave: eaveFt(hFt, unit?.stories ?? 1) * 0.3048, ridge: hFt * 0.3048 } : null,
+      mb ? { ring: mb.ring, base: Math.min(...mb.ring.map(([x, y]) => ground.at(x, y))), height: mb.heightM } : null,
+    );
+    const kept = dropInSight(placed, pose.eye, targets);
+    const f = new TreeField(kept, barkMat, TREE_LAYER);
+    f.update(pose.eye);
+    return f;
+  }, [scene.trees, pose, frame, ground, record, unit, corners, barkMat]);
+  useEffect(() => () => field?.dispose(), [field]);
   const placed = useRef<string>('');
   const userMoved = useRef(false);
   useEffect(() => {
@@ -349,28 +513,39 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
     invalidate();
   }, [pose, reset, record.lot.id, camera, invalidate]);
 
-  // Sun: direction and strength; its shadow box follows the lot.
+  useEffect(() => {
+    camera.layers.enable(TREE_LAYER);
+    invalidate();
+  }, [camera, invalidate]);
+
+  // Sun: direction and strength; its shadow box follows the lot. The ground's sun (no light, a shadow map without
+  // the trees) stands in the same place.
   const target = useMemo(() => new THREE.Object3D(), []);
   useEffect(() => {
-    const l = light.current;
-    if (!l || !pose) return;
+    const l = light.current, g = groundSun.current;
+    if (!l || !g || !pose) return;
     const t = toThree(pose.target);
     target.position.set(...t);
     target.updateMatrixWorld();
-    l.target = target;
     const d = new THREE.Vector3(...sun.dir).normalize();
-    l.position.set(t[0] + d.x * 300, t[1] + d.y * 300, t[2] + d.z * 300);
-    l.intensity = sun.intensity;
     const half = Math.min(INNER_HALF, Math.max(45, pose.distance * 0.9));
-    const sc = l.shadow.camera;
-    sc.left = -half;
-    sc.right = half;
-    sc.top = half;
-    sc.bottom = -half;
-    sc.near = 10;
-    sc.far = 700;
-    sc.updateProjectionMatrix();
-    l.shadow.needsUpdate = true;
+    for (const x of [l, g]) {
+      x.target = target;
+      x.position.set(t[0] + d.x * 300, t[1] + d.y * 300, t[2] + d.z * 300);
+      const sc = x.shadow.camera;
+      sc.left = -half;
+      sc.right = half;
+      sc.top = half;
+      sc.bottom = -half;
+      sc.near = 10;
+      sc.far = 700;
+      sc.updateProjectionMatrix();
+      x.shadow.needsUpdate = true;
+    }
+    l.intensity = sun.intensity;
+    g.intensity = 0;
+    g.shadow.camera.layers.set(0);
+    g.shadow.camera.layers.enable(GROUND_SUN_LAYER);
     gl.shadowMap.needsUpdate = true;
     invalidate();
   }, [sun, pose, target, gl, invalidate]);
@@ -380,7 +555,7 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
     invalidate();
-  }, [gl, invalidate, innerGeo, blds, cottage, skyTex]);
+  }, [gl, invalidate, innerGeo, blds, cottage, skyTex, field]);
 
   const shadowSize = small ? 2048 : 4096;
   const photoLight = sun.intensity / Math.max(0.01, scene.view?.sun.intensity ?? 4);
@@ -389,13 +564,16 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
       <Sky tex={skyTex} strength={scene.view?.sun.skyIntensity ?? 1} />
       <fog attach="fog" args={[HAZE.clone().convertLinearToSRGB(), FOG_NEAR, FOG_FAR]} />
       <hemisphereLight args={['#dfe8f2', '#6d6658', 0.25]} />
-      <directionalLight ref={light} castShadow shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0002} shadow-normalBias={0.03} shadow-radius={2} color="#fff6ea" />
+      <directionalLight ref={light} castShadow shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0002} shadow-normalBias={0.03} shadow-radius={4} shadow-blurSamples={12} color="#fff6ea" />
+      <directionalLight ref={groundSun} castShadow intensity={0} shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0002} shadow-normalBias={0.03} shadow-radius={4} shadow-blurSamples={12} />
       <primitive object={target} />
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <Photo geo={outerGeo} tex={outerTex} fallback="#8e8b80" light={photoLight} />
-        <Photo geo={innerGeo} tex={innerTex} fallback="#8e8b80" light={photoLight} />
+        <Photo geo={innerGeo} tex={innerTex} fallback="#8e8b80" light={photoLight} winter={winter} />
         <mesh geometry={blds.walls} material={wallMat} castShadow receiveShadow />
-        <Photo geo={blds.roofs} tex={innerTex} fallback="#77756e" cast light={photoLight} />
+        <mesh geometry={blds.roofs} material={roofMat} castShadow receiveShadow />
+        <LotLine rings={lotRings} ground={ground.at} />
+        {field && <Trees field={field} />}
         {cottage && cottagePos && (
           <>
             <primitive object={cottage.group} position={[cottagePos[0], cottagePos[1], 0]} />

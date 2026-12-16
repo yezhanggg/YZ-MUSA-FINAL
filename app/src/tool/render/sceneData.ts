@@ -12,6 +12,7 @@ import type { ViewSpec } from './camera';
 import { loadView } from './view';
 import { loadKit, type LoadedKit } from './kit';
 import { footprintsOf, heightOf, neighbourBuildings, type Footprint } from './buildings';
+import { loadTreeList, type TreeRec } from './trees';
 
 /** Plan points of every outer ring of the lot. */
 export function lotPoints(lot: LotRecord, f: Frame): P2[] {
@@ -40,6 +41,8 @@ export interface LotScene {
   kitDone: boolean;
   own: Footprint[];
   neighbours: Footprint[];
+  /** The stills' trees for this lot (renders/<lot>.trees.json); [] when there is no list. */
+  trees: TreeRec[];
   credits: string[];
 }
 
@@ -53,6 +56,7 @@ export function useLotScene(record: LotRecord): LotScene {
   const [mos, setMos] = useState<{ id: string; inner: Mosaic | null; outer: Mosaic | null }>({ id: '', inner: null, outer: null });
   const [view, setView] = useState<ViewSpec | null>(null);
   const [kit, setKit] = useState<{ kit: LoadedKit | null } | null>(null);
+  const [trees, setTrees] = useState<{ id: string; list: TreeRec[] } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -65,6 +69,7 @@ export function useLotScene(record: LotRecord): LotScene {
     let alive = true;
     const ctl = new AbortController();
     setHeights(null);
+    void loadTreeList(id, record.lot.place ?? placeOfLot(id)).then((list) => alive && setTrees({ id, list }));
     void terrainInfo(record.lot.place ?? placeOfLot(id))
       .then((info) => (info ? info : terrainInfo(placeOfLot(id))))
       .then((info) => loadHeights(info, boxOf(frame, OUTER_HALF + 40)))
@@ -91,6 +96,7 @@ export function useLotScene(record: LotRecord): LotScene {
   if (used.has('pema')) credits.push('Aerial PEMA via PASDA');
   if (used.has('fallback')) credits.push(FALLBACK_CREDIT.replace(/ \(PEMA did not load\)/, ''));
   if (heights?.hf) credits.push('Ground USGS 3DEP');
+  if (trees?.id === id && trees.list.length) credits.push('Trees approx. from land cover');
   return {
     frame,
     heights: heights?.id === id ? heights.hf : null,
@@ -102,6 +108,7 @@ export function useLotScene(record: LotRecord): LotScene {
     kitDone: kit !== null,
     own,
     neighbours,
+    trees: trees?.id === id ? trees.list : [],
     credits,
   };
 }

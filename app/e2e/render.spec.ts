@@ -1,7 +1,7 @@
 // The full-screen 3D view (tool/render/RenderOverlay.tsx): the site view's Expand button opens it, the three.js
 // canvas draws the lot (not a blank canvas), Esc closes it and the focus goes back to Expand, and the Rendered tab
 // only shows for a lot with a Blender still. Screenshots of the three showcase lots go to
-// test-results/render-compare/phase2/ for a look by eye. Needs the lot records; skips when they are not there.
+// test-results/render-compare/phase2c/ for a look by eye. Needs the lot records; skips when they are not there.
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { lotDataDir } from '../devData';
@@ -12,7 +12,7 @@ const BEACON = { lot: '42003-0086N00208000000', tract: '42003141300', name: 'bea
 const STEEP = { lot: '42003-0116K00029000000', tract: '42003260700', name: 'venture-steep' }; // 405 Venture St
 const ALICE = { lot: '42003-0033F00236000000', tract: '42003300100', name: 'alice' }; // 305 Alice St
 const has = existsSync(resolve(LOTS, 'pittsburgh/detail', `${BEACON.tract}.json.gz`));
-const SHOTS = resolve(process.cwd(), 'test-results/render-compare/phase2');
+const SHOTS = resolve(process.cwd(), 'test-results/render-compare/phase2c');
 
 const expand = (page: Page) => page.getByRole('button', { name: 'Open full-screen 3D' });
 const overlay = (page: Page) => page.getByRole('dialog', { name: /Full-screen 3D view/ });
@@ -74,6 +74,18 @@ test.describe('full-screen 3D view', () => {
     await expect(overlay(page)).toBeVisible();
     await expect(overlay(page).getByRole('radio', { name: 'Rendered' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Close full-screen 3D' }).click();
+    await expect(overlay(page)).toHaveCount(0);
+  });
+
+  test('a lot whose still is listed in renders/index.json gets the Rendered tab', async ({ page }) => {
+    test.skip(!existsSync(resolve(LOTS, 'pittsburgh/renders/index.json')), 'no stills index');
+    await open(page, ALICE);
+    await expand(page).click();
+    const rendered = overlay(page).getByRole('radio', { name: 'Rendered' });
+    await expect(rendered).toBeVisible();
+    await rendered.click();
+    await expect(overlay(page).getByRole('img', { name: /Rendered view of/ })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(overlay(page)).toHaveCount(0);
   });
 
