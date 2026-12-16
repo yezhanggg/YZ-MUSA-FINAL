@@ -60,6 +60,15 @@ class Frame:
         return self.mx0 + x / self.k, self.my0 + y / self.k
 
 
+def write_render_index(web_dir: Path) -> None:
+    """renders/index.json: the lots that have a still (and a tree list for the live view) in this folder, so the app
+    asks once per place instead of probing each lot (app/src/tool/render/still.ts)."""
+    lots = sorted(p.stem for p in web_dir.glob("*.webp"))
+    trees = sorted(p.name[: -len(".trees.json")] for p in web_dir.glob("*.trees.json"))
+    (web_dir / "index.json").write_text(json.dumps({"version": 1, "stills": {k: f"{k}.webp" for k in lots},
+                                                    "trees": {k: f"{k}.trees.json" for k in trees}}, indent=2))
+
+
 # ------------------------------------------------------------------ lot records
 def _gz(path: Path):
     with gzip.open(path, "rt", encoding="utf-8") as f:
@@ -79,6 +88,7 @@ def _records_of_tract(place_dir: Path, tract: str) -> list[dict]:
             if not g:
                 continue
             r["lot"].update(g["lot"])
+            r["buildable_geom"] = g.get("buildable")
             for i, b in enumerate(r["buildings"]):
                 if i < len(g["buildings"]) and g["buildings"][i]:
                     b["polygon"] = g["buildings"][i]

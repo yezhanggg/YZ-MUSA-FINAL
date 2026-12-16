@@ -101,6 +101,30 @@ Inputs, all read from disk except the photo tiles:
   footprints flat. Roofs are not the projected photo (it smears on slopes): each takes the median photo colour
   inside its footprint, held to roofing greys and browns, under a fine procedural shingle pattern.
 - The cottage door goes on the long wall that faces the camera (`view.json` notes, "door").
+- Trees: `lot_trees.py` (system Python: rasterio, pyproj, scipy, geopandas) reads the tree class of the project's own
+  land cover model (`~/musa-drive/processed/<place>/cover_work/div7_3m_tta/tiles.vrt`, 0.6 m, NAIP imagery), removes
+  buildings, the cottage and a band around it, the lot's buildable area and 3 m either side of every street
+  centreline (`streets.parquet`), and places trunks at the deepest canopy points, crowns kept apart (crown radius
+  2.5-7 m, height 8-18 m). render_lot.py then drops any tree whose crown would reach within 2.5 m of the cottage or
+  stand in the camera's line of sight to it or to the main house. `trees_bpy.py` builds five leaf-off deciduous
+  variants (branches down to sixth-order twigs) and places linked copies. Trees are not photo-shadow casters: the
+  leaf-off photo already holds their shadows. Positions are approximate (the model maps canopy,
+  not stems); the sidecar JSON says so in `credits.trees`. Cached in `~/musa-drive/cache/render_trees/`.
+- Trees for the live 3D view: after each still, render_lot.py writes `<lots-dir>/<place>/renders/<lot>.trees.json`,
+  `{"version": 1, "lot_id", "trees": [{"lon", "lat", "height", "crown_r", "variant", "rot"}]}`: the same trees with
+  every rule applied except the camera's sight line (the browser applies it for its own default camera), and lists
+  it under `"trees"` in `renders/index.json` beside `"stills"`. To refresh the lists from the cache and the
+  sidecar JSON without rendering (system Python, no Blender):
+  `python3 tools/blender/lot_trees.py --web ~/musa-drive/lots/pittsburgh/renders <lot id> ...`. The app draws them
+  as four instanced leaf-off variants (`app/src/tool/render/trees.ts`, `treeMesh.ts`); no list, no trees.
+- A straight 0.9 m concrete path from in front of the cottage stoop to the nearest side of the main house, turning
+  once at the cottage's end if it would cross the cottage; left out when any part would leave the lot.
+- The ground photo gets fine procedural grain, a little more on grass, and a de-purple correction in its shadows
+  (the leaf-off PEMA cast). Inside the lot and a 15 m band around it (point attribute `lotband`), unpaved ground
+  blends to a procedural winter ground: matted dry grass and leaf litter whose colour is the photo's own local
+  average (a 1.8 m-pixel copy of the z20 mosaic), fading back to the photo outside. The live 3D view does the same
+  in its photo shader (`app/src/tool/render/winterGround.ts`: a band mask texture from the lot polygon, the
+  mosaic's 16-pixel box mean).
 
 Light and finish (settings after Pixel Axon's real look): physical sky without the sun disc at the kit's strength;
 sun 4 from the south-west at 35 degrees. The photo already shows real shadows, so the ground gets two suns of

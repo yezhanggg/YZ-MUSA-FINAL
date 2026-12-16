@@ -44,6 +44,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cottage_kit as K  # noqa: E402
 import lot_data as D  # noqa: E402
+import trees_bpy  # noqa: E402
+import lot_trees  # noqa: E402
 from pmtiles_read import PMTiles  # noqa: E402
 
 REPO = HERE.parent.parent
@@ -198,7 +200,7 @@ def srgb(h):
 
 
 # ------------------------------------------------------------------ materials
-def photo_material(name, layers, sat=1.04, gain=1.0):
+def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
     """The aerial photo straight down: a list of (image, (x0, x1, y0, y1)) from fine to coarse, each faded into the
     next over its outer 12 m. Faces that are not facing up get a plain stone colour (cut slopes, slab edges)."""
     m = bpy.data.materials.new(name)
@@ -226,6 +228,75 @@ def photo_material(name, layers, sat=1.04, gain=1.0):
     obj = tc.outputs["Object"]
     grain = g.smooth(0.3, 0.7, g.math("ADD", g.math("MULTIPLY", g.noise(obj, 9.0, 6.0, 0.65), 0.6), g.math("MULTIPLY", g.noise(obj, 38.0, 3.0, 0.6), 0.4)))
     col = g.mix(1.0, col, g.mix(grain, (0.86, 0.86, 0.86, 1), (1.12, 1.12, 1.1, 1)), "MULTIPLY")
+    sep = g.new("ShaderNodeSeparateColor")
+    g.put(sep.inputs[0], col)
+    green = g.smooth(0.0, 0.04, g.math("SUBTRACT", sep.outputs[1], g.math("MAXIMUM", sep.outputs[0], sep.outputs[2])))
+    blades = g.smooth(0.25, 0.75, g.noise(obj, 140.0, 2.0, 0.5))
+    lawn = g.mix(blades, (0.9, 0.93, 0.86, 1), (1.1, 1.12, 1.0, 1))
+    col = g.mix(g.math("MULTIPLY", green, 0.8), col, g.mix(1.0, col, lawn, "MULTIPLY"))
+    # de-purple: the leaf-off PEMA photo has a magenta cast in its shadows; pull it out there only
+    sp = g.new("ShaderNodeSeparateColor")
+    g.put(sp.inputs[0], col)
+    R_, G_, B_ = sp.outputs[0], sp.outputs[1], sp.outputs[2]
+    mag = g.math("MAXIMUM", g.math("SUBTRACT", g.math("MULTIPLY", g.math("ADD", R_, B_), 0.5), G_), 0.0)
+    lum0 = g.math("ADD", g.math("ADD", g.math("MULTIPLY", R_, 0.2126), g.math("MULTIPLY", G_, 0.7152)), g.math("MULTIPLY", B_, 0.0722))
+    shade = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smooth(0.03, 0.2, lum0)), mag)
+    cc = g.new("ShaderNodeCombineColor")
+    g.put(cc.inputs[0], g.math("SUBTRACT", R_, g.math("MULTIPLY", shade, 0.35)))
+    g.put(cc.inputs[1], g.math("ADD", G_, g.math("MULTIPLY", shade, 0.55)))
+    g.put(cc.inputs[2], g.math("SUBTRACT", B_, g.math("MULTIPLY", shade, 0.6)))
+    col = cc.outputs[0]
+    if avg is not None:
+        # winter ground in and around the lot (attribute 'lotband': 1 inside, fading to 0 at 15 m out): matted dry
+        # grass and leaf litter whose colour is the photo's own local average, on unpaved ground only
+        aimg, (ax0, ax1, ay0, ay1) = avg
+        atex = g.new("ShaderNodeTexImage", interpolation="Linear", extension="EXTEND")
+        atex.image = aimg
+        g.put(atex.inputs["Vector"], g.comb(g.math("DIVIDE", g.math("SUBTRACT", X, ax0), ax1 - ax0),
+                                            g.math("DIVIDE", g.math("SUBTRACT", Y, ay0), ay1 - ay0)))
+        acol = atex.outputs["Color"]
+        alum = g.new("ShaderNodeRGBToBW")
+        g.put(alum.inputs[0], acol)
+        paved = g.smooth(0.14, 0.24, alum.outputs[0])
+        vor = g.new("ShaderNodeTexVoronoi")
+        g.put(vor.inputs["Vector"], obj)
+        vor.inputs["Scale"].default_value = 22.0
+        ramp = g.new("ShaderNodeValToRGB")
+        els = ramp.color_ramp.elements
+        els[0].position, els[0].color = 0.0, (0.5, 0.42, 0.34, 1)
+        els[1].position, els[1].color = 1.0, (1.45, 1.25, 0.9, 1)
+        els.new(0.3).color = (0.85, 0.82, 0.66, 1)
+        els.new(0.55).color = (1.15, 1.0, 0.78, 1)
+        els.new(0.8).color = (0.95, 0.95, 0.85, 1)
+        cellv = g.new("ShaderNodeSeparateColor")
+        g.put(cellv.inputs[0], vor.outputs["Color"])
+        g.put(ramp.inputs["Fac"], cellv.outputs[0])
+        litter = ramp.outputs["Color"]
+        mp = g.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1.0, 7.0, 1.0)
+        mp.inputs["Rotation"].default_value = (0, 0, 0.6)
+        g.put(mp.inputs["Vector"], obj)
+        straw = g.mix(g.smooth(0.3, 0.7, g.noise(mp.outputs[0], 28.0, 4.0, 0.6)), (0.7, 0.72, 0.6, 1), (1.35, 1.3, 1.0, 1))
+        grassy = g.smooth(0.42, 0.62, g.noise(obj, 0.6, 3.0, 0.5))
+        pattern = g.mix(grassy, litter, straw)
+        # base: the photo's local average, lifted toward dry winter tones; patches of olive-grey matted grass,
+        # tan leaf litter and grey-brown bare soil at the 1-3 m scale
+        pn = g.noise(obj, 0.45, 4.0, 0.55)
+        tone = g.new("ShaderNodeValToRGB")
+        te = tone.color_ramp.elements
+        te[0].position, te[0].color = 0.3, srgb("#6c6152")
+        te[1].position, te[1].color = 0.7, srgb("#a3916f")
+        te.new(0.5).color = srgb("#7c7b62")
+        g.put(tone.inputs["Fac"], pn)
+        base_w = g.mix(0.55, acol, tone.outputs["Color"])
+        winter = g.mix(1.0, base_w, pattern, "MULTIPLY")
+        wh = g.new("ShaderNodeHueSaturation")
+        wh.inputs["Saturation"].default_value = 0.8
+        g.put(wh.inputs["Color"], winter)
+        winter = wh.outputs[0]
+        band, _ = g.attr("lotband")
+        w = g.math("MULTIPLY", g.math("MULTIPLY", band, g.math("SUBTRACT", 1.0, paved)), 0.68)
+        col = g.mix(w, col, winter)
     hsv = g.new("ShaderNodeHueSaturation")
     hsv.inputs["Saturation"].default_value = sat
     hsv.inputs["Value"].default_value = gain
@@ -296,8 +367,12 @@ def facade_material():
     hw = 0.17
     inx = g.math("MULTIPLY", g.math("GREATER_THAN", bay, 0.5 - hw), g.math("LESS_THAN", bay, 0.5 + hw))
     iny = g.math("MULTIPLY", g.math("GREATER_THAN", flo, 0.30), g.math("LESS_THAN", flo, 0.78))
-    band = g.math("MULTIPLY", g.math("GREATER_THAN", V, 1.0), g.math("LESS_THAN", V, g.math("SUBTRACT", hgt, 0.6)))
-    edge_ok = g.math("LESS_THAN", g.math("ABSOLUTE", U), g.math("SUBTRACT", g.math("DIVIDE", wl, 2.0), 0.7))
+    # whole windows only: test the window's own centre (bay centre along the wall, floor centre up), never the
+    # shading point, so a window is either drawn complete or not at all (no frame slivers at wall ends or eaves)
+    uc = g.math("ABSOLUTE", g.math("MULTIPLY", g.math("FLOOR", g.math("ADD", uu, 0.5)), bayw))
+    vc = g.math("ADD", g.math("MULTIPLY", g.math("ADD", g.math("FLOOR", vv), 0.54), 3.0), 0.35)
+    band = g.math("MULTIPLY", g.math("GREATER_THAN", vc, 1.8), g.math("LESS_THAN", g.math("ADD", vc, 0.9), g.math("SUBTRACT", hgt, 0.4)))
+    edge_ok = g.math("LESS_THAN", g.math("ADD", uc, 0.75), g.math("DIVIDE", wl, 2.0))
     ok = g.math("MULTIPLY", g.math("MULTIPLY", band, edge_ok), g.math("GREATER_THAN", wl, 2.4))
     win = g.math("MULTIPLY", g.math("MULTIPLY", inx, iny), ok)
     inx2 = g.math("MULTIPLY", g.math("GREATER_THAN", bay, 0.5 - hw - 0.025), g.math("LESS_THAN", bay, 0.5 + hw + 0.025))
@@ -392,6 +467,29 @@ def ground_mesh(H: D.Heights, mat):
     bpy.context.scene.collection.objects.link(ob)
     print(f"  ground: {n} x {n} vertices")
     return ob
+
+
+def lot_band(ob, ring, width):
+    """Point attribute 'lotband' on the ground: 1 inside the lot, falling smoothly to 0 at `width` metres out."""
+    me = ob.data
+    co = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    p = co.reshape(-1, 3)[:, :2].astype(np.float64)
+    r = np.array(ring, np.float64)
+    q = np.roll(r, -1, axis=0)
+    dmin = np.full(len(p), np.inf)
+    inside = np.zeros(len(p), bool)
+    for a_, b_ in zip(r, q):
+        d = b_ - a_
+        t = np.clip(((p - a_) @ d) / max(d @ d, 1e-9), 0, 1)
+        dmin = np.minimum(dmin, np.hypot(*(p - (a_ + t[:, None] * d)).T))
+        cond = (a_[1] > p[:, 1]) != (b_[1] > p[:, 1])
+        xint = (b_[0] - a_[0]) * (p[:, 1] - a_[1]) / np.where(b_[1] - a_[1] == 0, 1e-12, b_[1] - a_[1]) + a_[0]
+        inside ^= cond & (p[:, 0] < xint)
+    s = np.clip(1 - dmin / width, 0, 1)
+    val = np.where(inside, 1.0, s * s * (3 - 2 * s)).astype(np.float32)
+    at = me.attributes.new("lotband", "FLOAT", "POINT")
+    at.data.foreach_set("value", val)
 
 
 def signed_area(r):
@@ -806,19 +904,23 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
             return (along / tile, v[2] / tile)
         return f
 
-    # plinth (a little proud of the walls) from the footing to the floor
-    v, f = boxv(-0.04, L + 0.04, -0.04, W + 0.04, bottom, floor)
+    # walk-out rule, as cottageMesh.ts (WALK_OUT_M): on each wall the siding runs down to 0.3 m above the ground at
+    # that wall's corners (straight between them, never above the floor); concrete set 2 cm inside the walls runs
+    # from FOOTING below the lowest corner up to the floor
+    walk_out = 0.3
+    side_z = [max(bottom, min(floor, float(g_) - grade + walk_out)) for g_ in gc]  # corners (0,0) (L,0) (L,W) (0,W)
+    v, f = boxv(0.02, L - 0.02, 0.02, W - 0.02, bottom, floor)
     mesh("plinth", v, f, [mats["concrete"]], box_uv(K.TILE["concrete"]))
     # walls with gable ends
-    v = [(0, 0, floor), (L, 0, floor), (L, W, floor), (0, W, floor), (0, 0, eave), (L, 0, eave), (L, W, eave), (0, W, eave),
+    v = [(0, 0, side_z[0]), (L, 0, side_z[1]), (L, W, side_z[2]), (0, W, side_z[3]), (0, 0, eave), (L, 0, eave), (L, W, eave), (0, W, eave),
          (0, W / 2, gable_top), (L, W / 2, gable_top)]
     f = [(0, 1, 5, 4), (1, 2, 6, 9, 5), (2, 3, 7, 6), (3, 0, 4, 8, 7)]
     axis = ["b", "a", "b", "a"]
     mesh("walls", v, f, [mats["siding"]], side_uv(K.TILE["siding"], axis))
-    # corner boards
+    # corner boards, down to the siding bottom at that corner
     cb, cp = 0.11, 0.035
-    for (a, b, sa, sb) in ((0, 0, 1, 1), (L, 0, -1, 1), (L, W, -1, -1), (0, W, 1, -1)):
-        v, f = boxv(min(a - sa * cp, a + sa * cb), max(a - sa * cp, a + sa * cb), min(b - sb * cp, b + sb * cb), max(b - sb * cp, b + sb * cb), floor, eave)
+    for k_, (a, b, sa, sb) in enumerate(((0, 0, 1, 1), (L, 0, -1, 1), (L, W, -1, -1), (0, W, 1, -1))):
+        v, f = boxv(min(a - sa * cp, a + sa * cb), max(a - sa * cp, a + sa * cb), min(b - sb * cp, b + sb * cb), max(b - sb * cp, b + sb * cb), side_z[k_], eave)
         mesh("corner_board", v, f, [mats["trim_paint"]])
     # roof: two slabs, top = roof_seam (u along the eave, v down the slope from the ridge), other faces trim
     a0, a1 = -OVERHANG, L + OVERHANG
@@ -897,7 +999,8 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
         place_part(parts["gutter_profile"], "gutter", Mg, coll)
     facts = {"length_m": L, "width_m": W, "grade_m": grade, "low_m": low, "drop_m": grade - low, "eave_m": eave,
              "ridge_m": ridge, "floor_m": floor, "corners": [list(c) for c in corners],
-             "centre": list(base + A * (L / 2) + B * (W / 2))}
+             "centre": list(base + A * (L / 2) + B * (W / 2)),
+             "door_xy": list(W3(door_s, 0, 0))[:2], "out": [out.x, out.y], "A": [A.x, A.y]}
     return coll, facts
 
 
@@ -1169,6 +1272,172 @@ def write_web(master: Path, web: Path, size):
     raise RuntimeError("no WebP writer (install Pillow or cwebp)")
 
 
+# ------------------------------------------------------------------ path and trees
+COVER_VRT = DRIVE / "processed" / "{place}" / "cover_work" / "div7_3m_tta" / "tiles.vrt"
+STREETS = DRIVE / "processed" / "{place}" / "streets.parquet"
+
+
+def _in_ring(x, y, ring):
+    ins = False
+    n = len(ring)
+    for i in range(n):
+        x1, y1 = ring[i]
+        x2, y2 = ring[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            ins = not ins
+    return ins
+
+
+def garden_path(facts, house, lot_ring, H, mat, width=0.9):
+    """A straight concrete path, 0.9 m wide, from in front of the cottage stoop to the nearest point of the main
+    house. If the straight line would cross the cottage it turns once at the cottage's nearer end. Dropped when
+    any part would leave the lot."""
+    if not house:
+        return None
+    door = Vector(facts["door_xy"])
+    out = Vector(facts["out"])
+    A = Vector(facts["A"])
+    p0 = door + out * 1.9
+    best = None
+    for i in range(len(house)):
+        a_, b_ = Vector(house[i]), Vector(house[(i + 1) % len(house)])
+        d = b_ - a_
+        t = max(0.0, min(1.0, (p0 - a_).dot(d) / max(d.length_squared, 1e-9)))
+        q = a_ + d * t
+        if best is None or (q - p0).length < (best - p0).length:
+            best = q
+    ph = best
+    cx, cy = facts["centre"][:2]
+    cc = Vector((cx, cy))
+    half_l = facts["length_m"] / 2 + 0.5
+    half_w = facts["width_m"] / 2 + 0.5
+    B = Vector((-A.y, A.x))
+
+    def hits_cottage(p, q):
+        for k in range(41):
+            r = p + (q - p) * (k / 40)
+            v = r - cc
+            if abs(v.dot(A)) < half_l and abs(v.dot(B)) < half_w:
+                return True
+        return False
+    pts = [p0, ph]
+    if hits_cottage(p0, ph):
+        side = 1 if (ph - cc).dot(A) > 0 else -1
+        w = p0 + A * side * (facts["length_m"] / 2 + 1.0)
+        pts = [p0, w, ph]
+        if hits_cottage(w, ph):
+            return None
+    for p, q in zip(pts[:-1], pts[1:]):
+        for k in range(21):
+            r = p + (q - p) * (k / 20)
+            if not _in_ring(r.x, r.y, lot_ring):
+                return None
+    verts, faces, uvs = [], [], []
+    for p, q in zip(pts[:-1], pts[1:]):
+        d = q - p
+        Ls = d.length
+        if Ls < 0.3:
+            continue
+        d.normalize()
+        n = Vector((-d.y, d.x)) * (width / 2)
+        p_ext, q_ext = p - d * (width / 2), q
+        steps = max(2, int(Ls / 0.25))
+        base = len(verts)
+        for k in range(steps + 1):
+            c = p_ext + (q_ext - p_ext) * (k / steps)
+            for sgn in (-1, 1):
+                x, y = c.x + n.x * sgn, c.y + n.y * sgn
+                verts.append((x, y, float(H(x, y)) + 0.035))
+        for k in range(steps):
+            i0 = base + 2 * k
+            faces.append((i0, i0 + 2, i0 + 3, i0 + 1))
+    if not faces:
+        return None
+    ob = new_obj("garden_path", verts, faces, [mat])
+    uv = ob.data.uv_layers.new(name="UVMap")
+    for poly in ob.data.polygons:
+        for li in poly.loop_indices:
+            co = ob.data.vertices[ob.data.loops[li].vertex_index].co
+            uv.data[li].uv = (co.x / 2.0, co.y / 2.0)
+    print(f"  path: {len(pts) - 1} segment(s)")
+    return ob
+
+
+def trees_for(lot_id, rec, nb, facts, frame, lon0, lat0, H, cam_xyz):
+    """Trees from the land cover model (system Python helper lot_trees.py, cached), placed with trees_bpy."""
+    place = rec["lot"].get("place", "pittsburgh")
+    vrt = Path(str(COVER_VRT).format(place=place))
+    streets = Path(str(STREETS).format(place=place))
+    py = shutil.which("python3")
+    if not (vrt.exists() and streets.exists() and py):
+        print("  trees: no land cover model here, skipped")
+        return None, None
+    cache = DRIVE / "cache" / "render_trees"
+    cache.mkdir(parents=True, exist_ok=True)
+    out = cache / f"{lot_id}.json"
+    if not out.exists():
+        excl = [frame.ring(b["ring"]) for b in nb]
+        cor = facts["corners"]
+        cc = Vector(facts["centre"][:2])
+        excl.append([tuple(cc + (Vector(c[:2]) - cc) * 1.6) for c in cor])  # the cottage and a band around it
+        bg = rec.get("buildable_geom") or {}
+        keep = (bg.get("today") or {}).get("keep") or ((rec.get("buildable") or {}).get("today") or {}).get("keep")
+        if isinstance(keep, dict) and keep.get("type") in ("Polygon", "MultiPolygon"):
+            polys = [keep["coordinates"]] if keep["type"] == "Polygon" else keep["coordinates"]
+            for poly in polys:
+                excl.append(frame.ring(poly[0]))
+        inp = cache / f"{lot_id}_in.json"
+        inp.write_text(json.dumps({"lon0": lon0, "lat0": lat0, "half_m": INNER_HALF, "cover": str(vrt), "streets": str(streets),
+                                   "exclude": [[list(p) for p in e] for e in excl]}))
+        r = subprocess.run([py, str(HERE / "lot_trees.py"), str(inp), str(out)], capture_output=True, text=True)
+        if r.returncode != 0:
+            print("  trees failed:", r.stderr[-1500:])
+            return None, None
+    info = json.loads(out.read_text())
+    info["all_trees"] = list(info["trees"])  # before the cottage and camera rules (the web list applies its own)
+    # keep crowns off the cottage (trunk at least a crown radius + 2.5 m from its box) and out of the camera's
+    # line of sight to the cottage, so no tree stands on or in front of the subject
+    cc = Vector(facts["centre"][:2])
+    A_ = Vector(facts["A"])
+    B_ = Vector((-A_.y, A_.x))
+    hl_, hw_ = facts["length_m"] / 2, facts["width_m"] / 2
+    cam = cam_xyz
+    targets = [Vector((*(cc + A_ * sa * hl_ + B_ * sb * hw_), facts["grade_m"] + zz)) for sa in (-1, 0, 1) for sb in (-1, 0, 1)
+               for zz in (facts["eave_m"], facts["ridge_m"])]
+    mains_ = [b for b in rec["buildings"] if b.get("polygon") and b.get("role") == "main"]
+    if mains_:
+        mb = max(mains_, key=lambda b: abs(signed_area(frame.ring(D._outer(b["polygon"])))))
+        ring_ = frame.ring(D._outer(mb["polygon"]))
+        gz = float(np.median(H([p[0] for p in ring_], [p[1] for p in ring_])))
+        hz = D.building_height_ft(mb) * FT
+        targets += [Vector((p[0], p[1], gz + hz * f)) for p in ring_ for f in (0.5, 0.95)]
+    keep = []
+    for t in info["trees"]:
+        p = Vector((t["x"], t["y"]))
+        v = p - cc
+        dx = max(abs(v.dot(A_)) - hl_, 0.0)
+        dy = max(abs(v.dot(B_)) - hw_, 0.0)
+        if math.hypot(dx, dy) < t["crown_r"] + 2.5:
+            continue
+        z0 = float(H(t["x"], t["y"]))
+        centre = Vector((t["x"], t["y"], z0 + t["height"] * 0.62))
+        rad = t["crown_r"]
+        blocked = False
+        for q in targets:
+            d = q - cam
+            s_ = max(0.0, min(1.0, (centre - cam).dot(d) / d.length_squared))
+            if (cam + d * s_ - centre).length < rad:
+                blocked = True
+                break
+        if not blocked:
+            keep.append(t)
+    print(f"  trees: {len(keep)} of {len(info['trees'])} kept (off the cottage and its sight line)")
+    info["trees"] = keep
+    coll = trees_bpy.place_trees(keep, H)
+    print(f"  trees: {len(info['trees'])}")
+    return coll, info
+
+
 # ------------------------------------------------------------------ main
 def main():
     a = args()
@@ -1242,7 +1511,16 @@ def main():
         ntiles += n
         print(f"  aerial z{z}: {img.size[0]} x {img.size[1]} px, {n} tiles, {srcs}")
 
-    photo = photo_material("photo", layers, sat=1.08, gain=1.07)
+    avg_png = cache / "mosaics" / f"{a.lot}_avg.png"
+    if not avg_png.exists():
+        fa = fine[0].astype(np.float32)
+        k = 16
+        hh, ww = fa.shape[0] // k * k, fa.shape[1] // k * k
+        small = fa[:hh, :ww].reshape(hh // k, k, ww // k, k, 3).mean(axis=(1, 3))
+        bpy.data.images.remove(image_from_array("avg_tmp", small.astype(np.uint8), avg_png))
+    avg_img = bpy.data.images.load(str(avg_png))
+    avg_img.colorspace_settings.name = "sRGB"
+    photo = photo_material("photo", layers, sat=1.08, gain=1.07, avg=(avg_img, fine[1]))
 
     def sample(x, y):
         arr, (x0, x1, y0, y1) = fine
@@ -1251,6 +1529,7 @@ def main():
         r = np.clip(((y1 - np.asarray(y)) / (y1 - y0) * hh).astype(int), 0, hh - 1)
         return arr[r, c].astype(np.float64) / 255.0
     ground = ground_mesh(H, photo)
+    lot_band(ground, frame.ring(lot_ring_ll), 15.0)
 
     # buildings: the lot's own and its neighbours'
     nb = D.neighbour_buildings(place_dir, lon0, lat0, BUILDING_RADIUS + 40, DRIVE / "cache" / "render_buildings")
@@ -1301,13 +1580,19 @@ def main():
     parts, kmats, info = import_kit()
     ccoll, facts = cottage(unit, frame, H, parts, kmats, door_toward=cam_dir)
 
+    # path from the house to the stoop, then trees from the land cover model
+    path = garden_path(facts, hp if mains else None, lot_ring, H, kmats["concrete"])
+    tree_coll, tree_info = trees_for(a.lot, rec, nb, facts, frame, lon0, lat0, H, cam.location.copy())
+
     # lot line
     line = lot_line(lot_ring, H, line_material())
 
     # light
     sc.world = sky_world(info)
     cott_obs = [o for o in ccoll.objects]
-    d_sun, E = light(sc, view, [ground], cott_obs + [walls, roofs])
+    tree_obs = list(tree_coll.objects) if tree_coll else []
+    # trees stay out of the photo-sun blockers: the leaf-off photo already shows their shadows on the ground
+    d_sun, E = light(sc, view, [ground], cott_obs + [walls, roofs] + ([path] if path else []))
     sky_rad = calibrate_world(sc)
     full = E * max(d_sun.z, 0) / math.pi + sky_rad
     ev = math.log2(0.92 / full) + view.get("exposure", {}).get("ev", 0.0)
@@ -1383,14 +1668,27 @@ def main():
             "terrain": "USGS 3D Elevation Program (3DEP) 1 m DEM, public domain",
             "buildings": "City of Pittsburgh / Allegheny County building footprints, Microsoft building footprints (ODbL) where the city has none",
             "cottage": "procedural kit (tools/blender/cottage_kit.py)",
+            "trees": (f"{len(tree_info.get('trees', []))} procedural leaf-off trees placed from the tree class of the project's "
+                      "land cover model (0.6 m, NAIP imagery); positions and sizes are approximate. " + tree_info.get("method", ""))
+            if tree_info else None,
         },
         "aerial_tiles": ntiles,
     }
     side["credits"] = {k: v for k, v in side["credits"].items() if v}
     (web_dir / f"{a.lot}.json").write_text(json.dumps(side, indent=2))
+    if tree_info:
+        # the live 3D view's tree list: the same trees, the cottage rule applied, the camera's sight line left to it
+        n = lot_trees.export_web(tree_info["all_trees"], lon0, lat0, unit["ring"], a.lot, web_dir / f"{a.lot}.trees.json")
+        print(f"  web trees: {n} -> {a.lot}.trees.json")
+    write_index(web_dir)
     review.mkdir(parents=True, exist_ok=True)
     shutil.copy2(web_dir / f"{a.lot}.json", review / f"{a.lot}.json")
     print(f"  wrote {web} and {a.lot}.json; total {time.time() - t0:.0f} s")
+
+
+def write_index(web_dir: Path):
+    """renders/index.json: the lots with a still (and a tree list) in this folder (lot_data.write_render_index)."""
+    D.write_render_index(web_dir)
 
 
 if __name__ == "__main__":

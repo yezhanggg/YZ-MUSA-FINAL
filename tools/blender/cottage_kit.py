@@ -145,7 +145,7 @@ def roof_fields(n):
     wave = pnoise(n, 21, 2.0, 1.2)
     streak = pnoise(n, 22, 45, 1.5)
     mott = pnoise(n, 23, 4, 2)
-    height = 0.036 * seam + 0.002 * seam_top + 0.0012 * pencil + 0.0010 * wave * (1 - seam)
+    height = 0.036 * seam + 0.002 * seam_top + 0.0012 * pencil + 0.00025 * wave * (1 - seam)  # faint oil-canning only
     base = np.array(hexlin("#3a3d40"))
     shade = 1.0 + 0.035 * streak + 0.03 * mott + 0.10 * seam_top
     albedo = base[None, None, :] * shade[..., None]
