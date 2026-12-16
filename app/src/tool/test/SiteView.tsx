@@ -13,11 +13,14 @@
 // sloping lot is turned to look across the slope once the ground has loaded, so the hill shows side-on.
 import { useEffect, useRef, useState } from 'react';
 import { Map as MLMap } from 'maplibre-gl';
-import { Crosshair, LocateFixed, Maximize2, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react';
+import { Check, Crosshair, LocateFixed, Maximize2, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react';
 import { GLASS, GLASS_GROUP, GlassButton, Segmented } from '../../components/primitives';
 import { aerialSource, watchAerial } from '../aerial';
 import { addSiteLayers, lotBounds, updateSite, PARTY_COLOR, SITE_BUILDABLE, SITE_FIT, SITE_MISS, SUN } from '../siteLayers';
 import type { CottageLayer } from '../render/cottageLayer';
+import { defaultCamera, type ViewSpec } from '../render/camera';
+import { makeFrame } from '../render/ground';
+import { loadView } from '../render/view';
 import { useTool } from '../store';
 import { useMode } from '../layout';
 import { useStill } from '../render/still';
@@ -49,6 +52,33 @@ export const slopedLot = (lot: LotRecord) => !!lot.terrain && (lot.terrain.steep
 /** The usual bearing: the lot's long side across the wide card. */
 const longSideBearing = (lot: LotRecord) => -longSideAngle(areaFeet(lot.lot.polygon, frameOf(lot))[0][0]);
 
+/** view.json, once loaded: the full-screen view's and the stills' camera rule. */
+let viewSpec: ViewSpec | null = null;
+
+/**
+ * The bearing the full-screen view's default camera looks along (view.json: from the backyard end, the long side
+ * turned toward the sun), so the panel shows the lot from the same side. Null until view.json has loaded.
+ */
+function specBearing(lot: LotRecord, unit: Pt[] | null): number | null {
+  if (!viewSpec) return null;
+  const [w, s, e, n] = lotBounds(lot);
+  const f = makeFrame((w + e) / 2, (s + n) / 2);
+  const g = lot.lot.polygon;
+  const pts = ((g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((p) => p[0])) as number[][][]).flatMap((r) => r.slice(0, -1).map((p) => f.toLocal(p)));
+  const cottage = unit ? unit.slice(0, 4).map((p) => f.toLocal(p)) : [];
+  // The largest main building's centre (as the full-screen view's mainBuilding).
+  const main = lot.buildings.filter((x) => x.role === 'main').sort((x, y) => y.area_sqft - x.area_sqft)[0];
+  let centre: [number, number] | null = null;
+  if (main) {
+    const mg = main.polygon;
+    const ring = ((mg.type === 'Polygon' ? mg.coordinates[0] : mg.coordinates[0][0]) as number[][]).slice(0, -1).map((p) => f.toLocal(p));
+    centre = [ring.reduce((a, p) => a + p[0], 0) / ring.length, ring.reduce((a, p) => a + p[1], 0) / ring.length];
+  }
+  const pose = defaultCamera(viewSpec, pts, cottage, () => 0, 1.6, { main: centre });
+  const b = pose.cameraBearingDeg + 180;
+  return ((((b + 180) % 360) + 360) % 360) - 180;
+}
+
 /**
  * A bearing `b`, or `b` turned half round when that shows the unit better: the camera looks along the bearing, so the
  * unit should stand nearer the camera than the main house's near side (opaque buildings would hide it). Each way is
@@ -75,7 +105,10 @@ function viewBearing(lot: LotRecord, unit: Pt[] | null, b = longSideBearing(lot)
  * sloping lot), then fit the lot with some room around it.
  */
 function frameLot(map: MLMap, lot: LotRecord, pitch: number, duration = 0, turn: number | null = null, unit: Pt[] | null = null) {
-  const bearing = viewBearing(lot, unit, turn ?? longSideBearing(lot));
+  // The full-screen view's side when view.json is in (it already keeps the house off the cottage), else the long side
+  // with the unit kept in front of the house; a sloping lot's across-slope turn first.
+  const spec = turn === null ? specBearing(lot, unit) : null;
+  const bearing = spec ?? viewBearing(lot, unit, turn ?? longSideBearing(lot));
   const cam = map.cameraForBounds(lotBounds(lot), { padding: 28, bearing });
   if (!cam) return;
   let zoom = cam.zoom ?? map.getZoom();
@@ -247,6 +280,18 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     };
   }, []);
 
+  // view.json: once in, frame from the full-screen view's side (unless the user has moved the map).
+  useEffect(() => {
+    let alive = true;
+    void loadView().then((v) => {
+      const first = !viewSpec;
+      viewSpec = v;
+      const map = mapR.current;
+      if (alive && first && map && ready && !moved.current) frameLot(map, live.current.record, pitchOf(threeDR.current), 0, slopeTurn.current, unitRing());
+    });
+    return () => void (alive = false);
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // A new lot: frame it.
   useEffect(() => {
     const map = mapR.current;
@@ -291,7 +336,7 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
         if (++tries < 8) map.once('idle', read);
         return;
       }
-      slopeTurn.current = acrossSlopeBearing(plane.downhill, longSideBearing(lot));
+      slopeTurn.current = acrossSlopeBearing(plane.downhill, specBearing(lot, unitRing()) ?? longSideBearing(lot));
       if (!moved.current) frameLot(map, lot, pitchOf(true), reducedMotion() ? 0 : 700, slopeTurn.current, unitRing());
     };
     map.once('idle', read);
@@ -326,6 +371,7 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     frameLot(mapR.current, record, pitchOf(threeD), reducedMotion() ? 0 : 500, slopeTurn.current, unitRing());
   };
   const fitsNow = r.site.unit?.fits;
+  const atBest = !r.unit.at && r.unit.angle === null;
   const openRender = useTool((s) => s.setRenderOpen);
   // Phones get no live 3D: Expand only shows the Blender still, so it is offered only when one exists.
   const phone = useMode() === 'phone';
@@ -379,8 +425,16 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
             <button type="button" onClick={() => turn(15)} className={TURN} aria-label="Turn the unit right 15 degrees" title="Turn right">
               <RotateCw className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => setUnit({ at: null, angle: null })} disabled={!r.unit.at && r.unit.angle === null} title="Let the tool find a spot that fits" className="tap inline-flex h-9 items-center gap-1 rounded-lg bg-white px-2.5 text-caption font-semibold text-violet-700 shadow-sm ring-1 ring-stone-200 transition-colors hover:bg-violet-50 disabled:opacity-40">
-              <Crosshair className="h-3.5 w-3.5" /> Best spot
+            {/* Moved or turned by hand: a clear violet action back to the spot the tool found. At that spot already:
+                a quiet note that says so (the button does nothing then). */}
+            <button
+              type="button"
+              onClick={() => setUnit({ at: null, angle: null })}
+              disabled={atBest}
+              title={atBest ? 'The unit stands at the spot the tool found' : 'Let the tool find a spot that fits'}
+              className={atBest ? 'inline-flex h-9 items-center gap-1 rounded-lg px-2 text-caption font-semibold text-slate-500' : 'tap inline-flex h-9 items-center gap-1 rounded-lg bg-violet-600 px-2.5 text-caption font-semibold text-white shadow-sm ring-1 ring-violet-700/30 transition-colors hover:bg-violet-700'}
+            >
+              {atBest ? <Check className="h-3.5 w-3.5 text-violet-600" /> : <Crosshair className="h-3.5 w-3.5" />} Best spot
             </button>
           </div>
         )}

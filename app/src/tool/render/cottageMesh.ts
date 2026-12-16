@@ -27,6 +27,14 @@ export const ROOF_T = 0.17;
 export const CAP_H = 0.045;
 /** Plinth footing below the lowest corner. */
 const FOOTING = 0.25;
+/**
+ * Walk-out rule (cottageMesh, the full-screen view and the Blender stills alike): grade is the highest ground under
+ * the rectangle and the floor sits PLINTH_FT above it. On each wall the siding runs down to WALK_OUT_M above the
+ * ground at that wall's corners (straight between them, never above the floor), so a downhill side reads as a
+ * walk-out basement with a band of concrete at the ground; the uphill side keeps the floor-high plinth. The
+ * concrete (a touch inset from the walls) runs from FOOTING below the lowest corner up to the floor all round.
+ */
+export const WALK_OUT_M = 0.3;
 
 export type PartName = 'wall' | 'trim' | 'roof' | 'seam' | 'glass' | 'door' | 'concrete' | 'accent';
 
@@ -39,6 +47,12 @@ export interface CottageKit {
 export interface CottageMeshInput extends CottageInput {
   /** Ground under the highest corner minus ground under the lowest, feet (0 on flat ground). */
   dropFt?: number;
+  /**
+   * How far the ground under each corner of `ring` (in the ring's order) lies below grade, feet (each >= 0). With it
+   * the cottage is a walk-out on a slope: see WALK_OUT_M. Without it the walls stop at the floor and a concrete
+   * plinth shows down to the lowest corner.
+   */
+  cornerDropFt?: [number, number, number, number];
   kit?: CottageKit;
 }
 
@@ -204,8 +218,27 @@ export function cottageMesh(input: CottageMeshInput): CottageMesh {
   const top = (d: number) => under(d) + ROOF_T;
   const gableTop = under(W / 2);
 
-  // Plinth: a little proud of the walls, from below the lowest corner up to the floor.
-  bld.box('concrete', -0.04, L + 0.04, -0.04, W + 0.04, bottom, floor);
+  // Ground under the frame's corners (z, grade = 0), from the ring's corners nearest to each.
+  const ringLocal = r.slice(0, 4).map(loc);
+  const groundAt = (a: number, b: number): number => {
+    const cd = input.cornerDropFt;
+    if (!cd) return floor - WALK_OUT_M; // no corner ground: walls stop at the floor
+    const w = toWorld(a, b, 0);
+    let best = 0, bd = Infinity;
+    ringLocal.forEach((q, i) => {
+      const d = Math.hypot(q[0] - w.x, q[1] - w.y);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    return -Math.max(0, cd[best]) * FT;
+  };
+  /** Bottom of the siding at a frame corner: WALK_OUT_M above the ground there, never above the floor. */
+  const sidingAt = (a: number, b: number) => Math.max(bottom, Math.min(floor, groundAt(a, b) + WALK_OUT_M));
+
+  // Plinth: just inside the walls, from below the lowest corner up to the floor; shows where the siding stops.
+  bld.box('concrete', 0.02, L - 0.02, 0.02, W - 0.02, bottom, floor);
 
   // Openings.
   const ft = (x: number) => x * FT;
@@ -234,9 +267,12 @@ export function cottageMesh(input: CottageMeshInput): CottageMesh {
   };
   for (const id of ['front', 'back', 'left', 'right'] as WallId[]) {
     const w = wallMap[id];
+    // The siding's bottom edge: from one corner's siding bottom to the other's.
+    const c0 = w.at(0, 0, 0), c1 = w.at(w.len, 0, 0);
+    const z0 = sidingAt(c0[0], c0[1]), z1 = sidingAt(c1[0], c1[1]);
     const contour = id === 'left' || id === 'right'
-      ? [new THREE.Vector2(0, floor), new THREE.Vector2(W, floor), new THREE.Vector2(W, eave), new THREE.Vector2(W / 2, gableTop), new THREE.Vector2(0, eave)]
-      : [new THREE.Vector2(0, floor), new THREE.Vector2(L, floor), new THREE.Vector2(L, eave), new THREE.Vector2(0, eave)];
+      ? [new THREE.Vector2(0, z0), new THREE.Vector2(W, z1), new THREE.Vector2(W, eave), new THREE.Vector2(W / 2, gableTop), new THREE.Vector2(0, eave)]
+      : [new THREE.Vector2(0, z0), new THREE.Vector2(L, z1), new THREE.Vector2(L, eave), new THREE.Vector2(0, eave)];
     const holes = openings.filter((q) => q.wall === id).map((q) => [new THREE.Vector2(q.s0, q.t0), new THREE.Vector2(q.s1, q.t0), new THREE.Vector2(q.s1, q.t1), new THREE.Vector2(q.s0, q.t1)]);
     const idx = THREE.ShapeUtils.triangulateShape(contour, holes);
     const pts = [contour, ...holes].flat().map((p) => w.at(p.x, p.y, 0));
@@ -246,7 +282,7 @@ export function cottageMesh(input: CottageMeshInput): CottageMesh {
   // Corner boards, a touch proud of the walls.
   const cb = 0.11, cp = 0.035;
   for (const [a, b, sa, sb] of [[0, 0, 1, 1], [L, 0, -1, 1], [L, W, -1, -1], [0, W, 1, -1]] as const) {
-    bld.box('trim', Math.min(a - sa * cp, a + sa * cb), Math.max(a - sa * cp, a + sa * cb), Math.min(b - sb * cp, b + sb * cb), Math.max(b - sb * cp, b + sb * cb), floor, eave);
+    bld.box('trim', Math.min(a - sa * cp, a + sa * cb), Math.max(a - sa * cp, a + sa * cb), Math.min(b - sb * cp, b + sb * cb), Math.max(b - sb * cp, b + sb * cb), sidingAt(a, b), eave);
   }
 
   // Openings: frame (jambs, head, sill or threshold), then glass or a door leaf set back in the wall.

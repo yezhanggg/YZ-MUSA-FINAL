@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Pt } from '../../lib/fitBox';
 import { eaveFt } from '../cottage';
-import { FT, cottageMesh } from './cottageMesh';
+import { FT, WALK_OUT_M, cottageMesh } from './cottageMesh';
 
 // A 20 x 30 ft rectangle near Pittsburgh, turned 30 degrees (as in cottage.test.ts).
 const lat = 40.44;
@@ -73,4 +73,31 @@ describe('cottageMesh', () => {
       for (let i = 0; i < roof.count; i++) expect(roof.getZ(i)).toBeGreaterThan(-1e-6);
     });
   }
+
+  it('walk-out on a slope: the siding reaches the ground on the low side, the uphill side keeps the plinth', () => {
+    const r = ring(20, 30, 25);
+    // Ground falls 6 ft toward corners 1 and 2.
+    const drops: [number, number, number, number] = [0, 6, 6, 0.4];
+    const m = cottageMesh({ ring: r, heightFt: 16, stories: 1, roofColor: '#5b8a5f', dropFt: 6, cornerDropFt: drops });
+    const pos = part(m.group, 'wall').geometry.getAttribute('position');
+    const lowestNear = (x: number, y: number) => {
+      let z = Infinity;
+      for (let i = 0; i < pos.count; i++) if (Math.hypot(pos.getX(i) - x, pos.getY(i) - y) < 0.01) z = Math.min(z, pos.getZ(i));
+      return z;
+    };
+    m.corners.forEach(([x, y], i) => {
+      const ground = -drops[i] * FT;
+      const z = lowestNear(x, y);
+      // Siding bottom: at most WALK_OUT_M above the ground there, never above the floor, never below the ground.
+      expect(z).toBeLessThanOrEqual(Math.min(m.floorM, ground + WALK_OUT_M) + 1e-6);
+      expect(z).toBeGreaterThanOrEqual(ground - 1e-6);
+    });
+    // The low side: siding within 0.3 m of the ground.
+    expect(lowestNear(...m.corners[1])).toBeLessThanOrEqual(-6 * FT + 0.3 + 1e-6);
+    // Uphill corner (on grade): the siding stops at the floor.
+    expect(lowestNear(...m.corners[0])).toBeCloseTo(m.floorM, 6);
+    expect(boxOf(part(m.group, 'concrete')).min.z).toBeLessThanOrEqual(-6 * FT);
+    // The ridge is still the tested height.
+    expect(boxOf(m.group).max.z).toBeCloseTo(16 * FT, 4);
+  });
 });

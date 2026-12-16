@@ -7,7 +7,7 @@ import type { Pt } from '../lib/fitBox';
 import type { AreaGeom, LotRecord, Scenario } from '../lib/lot/types';
 import { cottageFeatures, eaveFt } from './cottage';
 import { levelOnGround } from './terrain';
-import { cleanArea, cottageShadow } from './render/footprint';
+import { buildingShadow, cleanArea, cottageShadow } from './render/footprint';
 
 export const FT = 0.3048;
 /** Height used for a building with no height on file, by role (ft). */
@@ -19,8 +19,8 @@ export const SITE_FIT = '#5b8a5f';
 export const SITE_MISS = '#b54a4a';
 /** Buildable ground in the site view. */
 export const SITE_BUILDABLE = '#6fae74';
-/** The site view's sun: where the light comes from (degrees from north, clockwise) and its height above the horizon. */
-export const SUN = { azimuth: 210, altitude: 55 } as const;
+/** The site view's sun (view.json's, as the full-screen view and the stills): where the light comes from (degrees from north, clockwise) and its height above the horizon. */
+export const SUN = { azimuth: 225, altitude: 35 } as const;
 
 export interface SiteData {
   lot: LotRecord;
@@ -56,6 +56,19 @@ const lastUnit = new WeakMap<MLMap, SiteData['unit']>();
 /** Listeners for the unit as drawn on each map (the three.js cottage in the site view). */
 const unitWatchers = new WeakMap<MLMap, Set<(u: SiteData['unit']) => void>>();
 
+/** The lot last drawn on each map, and listeners for it (the three.js buildings in the site view). */
+const lastSite = new WeakMap<MLMap, SiteData | null>();
+const siteWatchers = new WeakMap<MLMap, Set<(d: SiteData | null) => void>>();
+
+/** Call `fn` with the lot's drawing data each time updateSite runs; now too, if it has run. */
+export function watchSite(map: MLMap, fn: (d: SiteData | null) => void): () => void {
+  let set = siteWatchers.get(map);
+  if (!set) siteWatchers.set(map, (set = new Set()));
+  set.add(fn);
+  if (lastSite.has(map)) fn(lastSite.get(map)!);
+  return () => void set!.delete(fn);
+}
+
 /** Call `fn` with the unit each time it is drawn (every drag frame, and when the ground loads); now too, if drawn. */
 export function watchUnit(map: MLMap, fn: (u: SiteData['unit']) => void): () => void {
   let set = unitWatchers.get(map);
@@ -68,7 +81,10 @@ export function watchUnit(map: MLMap, fn: (u: SiteData['unit']) => void): () => 
 /** Add the sources and layers once. `full` (site view) also extrudes the record's buildings. */
 export function addSiteLayers(map: MLMap, full: boolean, before?: string) {
   for (const s of SOURCES) map.addSource(s, { type: 'geojson', data: EMPTY, ...(EXTRUDED.has(s) ? { maxzoom: 16 } : {}) });
-  if (full) map.addSource('site-shadow', { type: 'geojson', data: EMPTY });
+  if (full) {
+    map.addSource('site-shadow', { type: 'geojson', data: EMPTY });
+    map.addSource('site-bshadow', { type: 'geojson', data: EMPTY });
+  }
   // The cottage stands level on the ground: draw it again when terrain is turned on or off and when ground tiles load.
   let queued = 0;
   const relevel = () => {
@@ -94,6 +110,12 @@ export function addSiteLayers(map: MLMap, full: boolean, before?: string) {
   add({ id: 'site-lot-line', type: 'line', source: 'site-lot', paint: { 'line-color': full ? '#ffffff' : '#6d28d9', 'line-width': full ? 2 : 2.2 } });
   add({ id: 'site-party-line', type: 'line', source: 'site-party', paint: { 'line-color': PARTY_COLOR, 'line-width': full ? 4 : 3 } });
   if (full) {
+    // The lot's buildings: a soft sun shadow, and a dark blurred line where the walls meet the ground.
+    add({ id: 'site-buildings-shadow', type: 'fill', source: 'site-bshadow', paint: { 'fill-color': '#1c1917', 'fill-opacity': 0.24, 'fill-antialias': false } });
+    add({ id: 'site-buildings-shadow-edge', type: 'line', source: 'site-bshadow', paint: { 'line-color': '#1c1917', 'line-width': 6, 'line-blur': 6, 'line-opacity': 0.14 } });
+    add({ id: 'site-buildings-contact', type: 'line', source: 'site-buildings', paint: { 'line-color': '#1c1917', 'line-width': 5, 'line-blur': 4, 'line-opacity': 0.3 } });
+    // The building a unit goes in (house or garage): a thin violet line on its footprint.
+    add({ id: 'site-host-line', type: 'line', source: 'site-buildings', filter: ['==', ['get', 'host'], true], paint: { 'line-color': '#7c3aed', 'line-width': 2, 'line-opacity': 0.9 } });
     add({ id: 'site-unit-shadow', type: 'fill', source: 'site-shadow', paint: { 'fill-color': '#1c1917', 'fill-opacity': 0.26, 'fill-antialias': false } });
     add({ id: 'site-unit-shadow-edge', type: 'line', source: 'site-shadow', paint: { 'line-color': '#1c1917', 'line-width': 6, 'line-blur': 6, 'line-opacity': 0.16 } });
     add({
@@ -119,7 +141,7 @@ export function addSiteLayers(map: MLMap, full: boolean, before?: string) {
   add({ id: 'site-model-ridge', type: 'line', source: 'site-model', filter: ['==', ['get', 'kind'], 'ridge'], paint: { 'line-color': full ? '#1c1917' : ['get', 'color'], 'line-width': full ? 1.4 : 1.6, 'line-opacity': full ? 0.75 : 1, 'line-dasharray': [3, 2] } });
 }
 
-const setData = (map: MLMap, id: (typeof SOURCES)[number] | 'site-shadow', data: GeoJSON.FeatureCollection) => (map.getSource(id) as GeoJSONSource | undefined)?.setData(data);
+const setData = (map: MLMap, id: (typeof SOURCES)[number] | 'site-shadow' | 'site-bshadow', data: GeoJSON.FeatureCollection) => (map.getSource(id) as GeoJSONSource | undefined)?.setData(data);
 
 /** Only the unit box, while it is being dragged (cheaper than redrawing everything). */
 export function setUnitBox(map: MLMap, unit: SiteData['unit']) {
@@ -138,9 +160,12 @@ export function setUnitBox(map: MLMap, unit: SiteData['unit']) {
 /** Draw one lot, or clear with null. `extrude`: the unit stands up (3D). */
 export function updateSite(map: MLMap, d: SiteData | null, extrude: boolean) {
   if (!map.getSource('site-lot')) return;
+  lastSite.set(map, d);
+  for (const fn of siteWatchers.get(map) ?? []) fn(d);
   if (!d) {
     for (const s of SOURCES) setData(map, s, EMPTY);
     setData(map, 'site-shadow', EMPTY);
+    setData(map, 'site-bshadow', EMPTY);
     lastUnit.delete(map);
     for (const fn of unitWatchers.get(map) ?? []) fn(null);
     return;
@@ -152,6 +177,15 @@ export function updateSite(map: MLMap, d: SiteData | null, extrude: boolean) {
     'site-buildings',
     fc(d.lot.buildings.map((b) => feature(area(cleanArea(b.polygon)), { h: (b.height_ft ?? DEFAULT_HEIGHT_FT[b.role] ?? 12) * FT, host: d.host !== null && b.role === d.host }))),
   );
+  if (map.getSource('site-bshadow')) {
+    const shades = d.lot.buildings.flatMap((b) => {
+      const g = cleanArea(b.polygon);
+      const outers = (g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((p) => p[0])) as Pt[][];
+      const h = (b.height_ft ?? DEFAULT_HEIGHT_FT[b.role] ?? 12) * FT;
+      return outers.filter((r) => r.length >= 4).map((r) => feature(poly(buildingShadow(r, h, SUN.azimuth, SUN.altitude))));
+    });
+    setData(map, 'site-bshadow', fc(shades));
+  }
   const keep = d.lot.buildable[d.scenario]?.keep;
   setData(map, 'site-buildable', keep ? fc([feature(area(keep))]) : EMPTY);
   setUnitBox(map, d.unit);

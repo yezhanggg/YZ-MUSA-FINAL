@@ -114,17 +114,22 @@ export interface BuiltCottage {
   dispose: () => void;
 }
 
-/** The cottage for the unit, dressed with the kit when there is one. `drop`: metres between the highest and lowest ground corner. */
-export function buildCottage({ unit, drop, kit, facing }: { unit: { ring: Pt[]; fits: boolean; heightFt: number; stories?: 1 | 2 }; drop: number; kit: LoadedKit | null; facing?: [number, number] | null }): BuiltCottage {
-  const build = (ring: Pt[]) => cottageMesh({ ring, heightFt: unit.heightFt, stories: unit.stories ?? 1, roofColor: unit.fits ? SITE_FIT : SITE_MISS, dropFt: drop / FT, kit: kit ? cottageKitOf(kit) : undefined });
-  let m = build(unit.ring);
+/**
+ * The cottage for the unit, dressed with the kit when there is one. `drop`: metres between the highest and lowest
+ * ground corner. `cornerDrop`: metres each corner of the ring (ring order) lies below the highest; with it the
+ * cottage is a walk-out on a slope (cottageMesh WALK_OUT_M).
+ */
+export function buildCottage({ unit, drop, kit, facing, cornerDrop }: { unit: { ring: Pt[]; fits: boolean; heightFt: number; stories?: 1 | 2 }; drop: number; kit: LoadedKit | null; facing?: [number, number] | null; cornerDrop?: number[] | null }): BuiltCottage {
+  const ft = (d: number[] | null | undefined) => (d && d.length === 4 ? (d.map((x) => Math.max(0, x) / FT) as [number, number, number, number]) : undefined);
+  const build = (ring: Pt[], cd: number[] | null | undefined) => cottageMesh({ ring, heightFt: unit.heightFt, stories: unit.stories ?? 1, roofColor: unit.fits ? SITE_FIT : SITE_MISS, dropFt: drop / FT, cornerDropFt: ft(cd), kit: kit ? cottageKitOf(kit) : undefined });
+  let m = build(unit.ring, cornerDrop);
   // The door goes on the long wall that faces the camera (view.json "door"): the same rectangle started from its
   // opposite corner puts cottageMesh's door side (b = 0, facing -B) on the other long wall.
   if (facing && -(m.frame.B[0] * facing[0] + m.frame.B[1] * facing[1]) < 0) {
     disposeCottage(m.group);
     const open = unit.ring.length > 4 && unit.ring[0][0] === unit.ring[unit.ring.length - 1][0] && unit.ring[0][1] === unit.ring[unit.ring.length - 1][1] ? unit.ring.slice(0, -1) : unit.ring;
     const turned = [open[2], open[3], open[0], open[1]];
-    m = build([...turned, turned[0]]);
+    m = build([...turned, turned[0]], cornerDrop && cornerDrop.length === 4 ? [cornerDrop[2], cornerDrop[3], cornerDrop[0], cornerDrop[1]] : null);
   }
   if (kit) {
     for (const c of [...m.group.children]) {

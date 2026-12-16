@@ -131,3 +131,18 @@ export function cottageShadow(ring: Pt[], eaveM: number, ridgeM: number, azimuth
   const h = hull(pts);
   return [...h, h[0]];
 }
+
+/**
+ * A building's shadow on flat ground: the hull of its outline and the outline moved away from the sun by its height
+ * over the tangent of the altitude. Approximate for an L or a U (the hull fills the notch), which is enough for a
+ * soft shadow. A closed lon/lat ring.
+ */
+export function buildingShadow(ring: Pt[], heightM: number, azimuth: number, altitude: number): Pt[] {
+  const o = ring[0];
+  const [mx, my] = mPerDeg(o[1]);
+  const t = heightM / Math.tan((altitude * Math.PI) / 180);
+  const az = ((azimuth + 180) * Math.PI) / 180;
+  const d: Pt = [(Math.sin(az) * t) / mx, (Math.cos(az) * t) / my];
+  const h = hull([...ring, ...ring.map((p) => [p[0] + d[0], p[1] + d[1]] as Pt)]);
+  return [...h, h[0]];
+}
