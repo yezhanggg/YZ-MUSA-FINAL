@@ -4,15 +4,16 @@
 // (unlit: it carries its own light) with the live sun's shadows laid over it. Drawn on demand only: the frame loop
 // sleeps until the camera, the sun or the data change. The shadow map is redrawn only when the sun or the scene
 // changes.
-// The stills' trees (renders/<lot>.trees.json) stand instanced in two levels of detail; they shade the buildings and
-// the cottage but not the photo, which already shows their winter shadows: the photo's shade layer reads a second,
-// unlit copy of the sun whose shadow map leaves the trees out (they live on their own layer). The photo has the
-// stills' de-purple, and the lot and a 15 m band around it the stills' winter ground (winterGround.ts).
+// The trees (the place's tree tiles out to the far ground, the stills' list renders/<lot>.trees.json near the lot when
+// there is one) stand instanced in three levels of detail; they shade the buildings and the cottage but not the
+// photo, which already shows their winter shadows: the photo's shade layer reads a second, unlit copy of the sun
+// whose shadow map leaves the trees out (they live on their own layer). The photo has the stills' de-purple, and the
+// lot and a 15 m band around it the stills' winter ground (winterGround.ts).
 //
 // Plan metres (x east, y north, z up) inside one group turned to three.js axes (+Y up, north -Z).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
+import { AdaptiveDpr, Line, OrbitControls } from '@react-three/drei';
 import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
 import { BlendFunction, Effect, ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
@@ -21,16 +22,20 @@ import type { OrbitControls as OrbitImpl } from 'three/examples/jsm/controls/Orb
 import type { SiteData } from '../siteLayers';
 import { SITE_FIT, SITE_MISS } from '../siteLayers';
 import { gridMesh, INNER_HALF, INNER_STEP, mosaicUV, OUTER_HALF, OUTER_STEP, SKIRT, type Frame, type Mosaic, type P2 } from './ground';
-import { buildingGeometry } from './buildings';
-import { facadeMaterial, roofingMaterial } from './buildingLook';
+import { buildHouses, disposeHouses, useHouseData } from './houses';
+import { houseGlassMaterial, houseRoofMaterial, houseTrimMaterial, houseWallMaterial } from './houseLook';
 import { DEFAULT_VIEW, defaultCamera, minAreaRect, type CameraPose, type ViewSpec } from './camera';
 import { groundFn, lotPoints, mainBuilding, unitCorners, useLotScene, type LotScene } from './sceneData';
 import { buildCottage } from './cottageKit';
+import { designForBox, duskGlow, watchLotDesign } from './designCottage';
+import type { DesignDoc } from '../design/model';
 import { eaveFt } from '../cottage';
 import { averageTexture, bandMask, photoLook } from './winterGround';
-import { dropInSight, placeTrees, sightTargets } from './trees';
+import { dropInSight, lotRules, placeTrees, planPolygons, sightTargets } from './trees';
 import { barkMaterial, TreeField } from './treeMesh';
 import type { LotRecord } from '../../lib/lot/types';
+import type { UnitMeasures } from '../../lib/lot/verdict';
+import { dimensions, type DimLabel } from './measure';
 
 export const SKY_URL = `${import.meta.env.BASE_URL}render/sky_env.hdr`;
 /** The horizon haze of the sky map (linear), used for the fog and the sky under the horizon. */
@@ -51,6 +56,17 @@ export interface LiveProps {
   small: boolean;
   /** What has loaded, and the credits for what is shown. */
   onStatus?: (s: LiveStatus) => void;
+  /** The measurements to draw (unitMeasures and the ridge height), or none. */
+  measure?: { m: UnitMeasures; ridgeFt: number } | null;
+  /** Fly in from a high, wide view on opening (off for reduced motion). */
+  flyIn?: boolean;
+  /** Handle for saving the view as a picture. */
+  onApi?: (api: LiveApi | null) => void;
+}
+
+export interface LiveApi {
+  /** The current view drawn at `width` pixels wide (the screen's aspect), on a new canvas. */
+  capture: (width: number) => HTMLCanvasElement;
 }
 
 export interface LiveStatus {
@@ -60,7 +76,7 @@ export interface LiveStatus {
   view: ViewSpec | null;
 }
 
-type WorldProps = Omit<LiveProps, 'sun' | 'onStatus'> & { scene: LotScene; sun: { dir: [number, number, number]; intensity: number } };
+type WorldProps = Omit<LiveProps, 'sun' | 'onStatus' | 'onApi'> & { scene: LotScene; sun: { dir: [number, number, number]; intensity: number } };
 
 // ------------------------------------------------------------------ grade
 
@@ -393,9 +409,151 @@ function FitRing({ corners, fits, ground }: { corners: P2[]; fits: boolean; grou
   return <mesh geometry={geo} material={mat} renderOrder={2} />;
 }
 
+// ------------------------------------------------------------------ measurements
+
+/** Labels: small glass chips drawn on a canvas, this tall on screen (CSS pixels) whatever the distance. */
+const CHIP_PX = 24;
+const MEASURE_ORDER = 20;
+
+function chipTexture(text: string, kind: DimLabel['kind']): { tex: THREE.CanvasTexture; aspect: number } {
+  const k = 4; // texture pixels per CSS pixel: sharp on a 2x screen and in a 2x saved image
+  const font = `600 ${12.5 * k}px ${(typeof document !== 'undefined' && getComputedStyle(document.body).fontFamily) || 'system-ui, sans-serif'}`;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d')!;
+  ctx.font = font;
+  const dot = kind === 'side' || kind === 'ridge' ? 0 : 10 * k;
+  const w = Math.ceil(ctx.measureText(text).width + 20 * k + dot), h = CHIP_PX * k;
+  c.width = w + 4 * k;
+  c.height = h + 4 * k;
+  const g = c.getContext('2d')!;
+  const x = 2 * k, y = 2 * k, r = h / 2;
+  g.shadowColor = 'rgba(15,23,42,0.28)';
+  g.shadowBlur = 3 * k;
+  g.shadowOffsetY = 0.5 * k;
+  g.beginPath();
+  g.roundRect(x, y, w, h, r);
+  g.fillStyle = 'rgba(255,255,255,0.9)';
+  g.fill();
+  g.shadowColor = 'transparent';
+  g.lineWidth = k;
+  g.strokeStyle = 'rgba(15,23,42,0.14)';
+  g.stroke();
+  if (dot) {
+    g.beginPath();
+    g.arc(x + 10 * k + 3 * k, y + h / 2, 3 * k, 0, Math.PI * 2);
+    g.fillStyle = kind === 'house' ? '#7c3aed' : '#0284c7';
+    g.fill();
+  }
+  g.font = font;
+  g.fillStyle = '#0f172a';
+  g.textBaseline = 'middle';
+  g.fillText(text, x + 10 * k + dot, y + h / 2 + 0.5 * k);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return { tex, aspect: c.width / c.height };
+}
+
+/** Dimension lines on the ground and their labels, drawn over everything (no depth test), a little see-through. */
+function Measurements({ measure, ground, frame, toward }: { measure: NonNullable<LiveProps['measure']>; ground: (x: number, y: number) => number; frame: Frame; toward: P2 }) {
+  const { size } = useThree();
+  const dims = useMemo(
+    () => dimensions({ m: measure.m, toPlan: (ft) => frame.toLocal(measure.m.frame.toLonLat(ft)), ground, ridgeFt: measure.ridgeFt, toward }),
+    [measure, frame, ground, toward],
+  );
+  const sprites = useMemo(
+    () =>
+      dims.labels.map((l) => {
+        const { tex, aspect } = chipTexture(l.text, l.kind);
+        const mat = new THREE.SpriteMaterial({ map: tex, sizeAttenuation: false, depthTest: false, depthWrite: false, transparent: true, opacity: 0.96, fog: false });
+        mat.color.setScalar(1.12); // through the tone map the chip stays white
+        const sp = new THREE.Sprite(mat);
+        sp.position.set(...l.pos);
+        sp.renderOrder = MEASURE_ORDER + 2;
+        sp.userData.aspect = aspect;
+        return sp;
+      }),
+    [dims],
+  );
+  useEffect(() => () => sprites.forEach((s) => (s.material.map?.dispose(), s.material.dispose())), [sprites]);
+  // Same size on screen at any distance: the sprite's height in NDC is scale * p11, where p11 = 1 / tan(fov / 2).
+  useFrame(({ camera }) => {
+    const p11 = (camera as THREE.PerspectiveCamera).projectionMatrix.elements[5] || 1;
+    const hgt = ((CHIP_PX + 4) * 2) / (p11 * Math.max(1, size.height));
+    for (const s of sprites) s.scale.set(hgt * s.userData.aspect, hgt, 1);
+  });
+  return (
+    <group>
+      <Line points={dims.segments} segments lineWidth={3.2} color="#0f172a" transparent opacity={0.28} depthTest={false} depthWrite={false} renderOrder={MEASURE_ORDER} toneMapped={false} />
+      <Line points={dims.segments} segments lineWidth={1.4} color="#ffffff" transparent opacity={0.94} depthTest={false} depthWrite={false} renderOrder={MEASURE_ORDER + 1} toneMapped={false} />
+      {sprites.map((s, i) => (
+        <primitive key={i} object={s} />
+      ))}
+    </group>
+  );
+}
+
+// ------------------------------------------------------------------ saving the view
+
+/** Hands the overlay a function that draws the view larger (the post effects included) and copies it out. */
+function Capture({ onApi }: { onApi?: LiveProps['onApi'] }) {
+  const { gl, size, advance, invalidate } = useThree();
+  useEffect(() => {
+    if (!onApi) return;
+    onApi({
+      capture: (width) => {
+        const prev = gl.getPixelRatio();
+        const max = Math.min(4096, gl.capabilities.maxTextureSize || 4096);
+        gl.setPixelRatio(Math.min(max, width) / Math.max(1, size.width));
+        // One frame now, at the new size (the composer follows the pixel ratio), read in the same task.
+        advance(performance.now(), true);
+        const src = gl.domElement;
+        const out = document.createElement('canvas');
+        out.width = src.width;
+        out.height = src.height;
+        out.getContext('2d')!.drawImage(src, 0, 0);
+        gl.setPixelRatio(prev);
+        advance(performance.now(), true);
+        invalidate();
+        return out;
+      },
+    });
+    return () => onApi(null);
+  }, [onApi, gl, size.width, advance, invalidate]);
+  return null;
+}
+
+// ------------------------------------------------------------------ the camera's moves
+
+const FLY_IN_S = 1.6;
+/** Tests can slow the fly-in to catch a frame mid-way (window.__bhFlySeconds). */
+const flySeconds = () => {
+  const v = typeof window !== 'undefined' ? (window as { __bhFlySeconds?: unknown }).__bhFlySeconds : undefined;
+  return typeof v === 'number' && v > 0 ? v : FLY_IN_S;
+};
+/** How long the fly-in waits for the photo before it goes anyway (ms; window.__bhFlyWaitMs in tests). */
+const flyWaitMs = () => {
+  const v = typeof window !== 'undefined' ? (window as { __bhFlyWaitMs?: unknown }).__bhFlyWaitMs : undefined;
+  return typeof v === 'number' && v > 0 ? v : 8000;
+};
+const RESET_S = 0.9;
+/** The fly-in starts this high and this much farther out, turned a little, then eases down to the default view. */
+const FLY_FROM = { elevationDeg: 64, distanceK: 1.9, turnDeg: 28 };
+
+interface Orbit {
+  target: THREE.Vector3;
+  sph: THREE.Spherical;
+}
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+function orbitOf(eye: THREE.Vector3, target: THREE.Vector3): Orbit {
+  return { target: target.clone(), sph: new THREE.Spherical().setFromVector3(eye.clone().sub(target)) };
+}
+
 // ------------------------------------------------------------------ the world
 
-function World({ record, unit, scene, sun, reset, small }: WorldProps) {
+function World({ record, unit, scene, sun, reset, small, measure, flyIn }: WorldProps) {
   const { gl, camera, invalidate, size } = useThree();
   const controls = useRef<OrbitImpl | null>(null);
   const light = useRef<THREE.DirectionalLight>(null);
@@ -419,12 +577,19 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
     return { at: f, drop: hs.length ? Math.max(...hs) - Math.min(...hs) : 0 };
   }, [frame, heights, corners]);
 
-  const innerTex = useMemo(() => canvasTexture(inner, gl), [inner, gl]);
+  // The inner photo is redrawn in place as its tiles arrive (ground.ts): one texture per canvas, re-uploaded on each
+  // update, and the UVs only change with the canvas.
+  const innerCanvas = inner?.canvas;
+  const innerTex = useMemo(() => canvasTexture(inner, gl), [innerCanvas, gl]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (innerTex) innerTex.needsUpdate = true;
+    invalidate();
+  }, [inner, innerTex, invalidate]);
   const outerTex = useMemo(() => canvasTexture(outer, gl), [outer, gl]);
   useEffect(() => () => innerTex?.dispose(), [innerTex]);
   useEffect(() => () => outerTex?.dispose(), [outerTex]);
 
-  const innerGeo = useMemo(() => gridGeometry(gridMesh(frame, INNER_HALF, INNER_STEP, ground.at, 0, SKIRT), inner), [frame, ground, inner]);
+  const innerGeo = useMemo(() => gridGeometry(gridMesh(frame, INNER_HALF, INNER_STEP, ground.at, 0, SKIRT), inner), [frame, ground, innerCanvas]); // eslint-disable-line react-hooks/exhaustive-deps
   const outerGeo = useMemo(() => gridGeometry(gridMesh(frame, OUTER_HALF, OUTER_STEP, (x, y) => ground.at(x, y) - 0.05, INNER_HALF), outer), [frame, ground, outer]);
   useEffect(() => () => innerGeo.dispose(), [innerGeo]);
   useEffect(() => () => outerGeo.dispose(), [outerGeo]);
@@ -436,15 +601,33 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   }, [record, frame]);
   // The winter ground: the lot band and the inner photo's box mean.
   const band = useMemo(() => bandMask(lotRings), [lotRings]);
-  const avgTex = useMemo(() => (inner ? averageTexture(inner.canvas) : null), [inner]);
+  // The winter mean and the roof colours read a finished photo (the outer one until the inner one is done), not
+  // every progressive update.
+  const lastFinal = useRef<Mosaic | null>(null);
+  if (!inner || inner.final) lastFinal.current = inner;
+  const readInner = inner?.final ? inner : inner ? lastFinal.current : null;
+  const avgTex = useMemo(() => (readInner ? averageTexture(readInner.canvas) : null), [readInner]);
   useEffect(() => () => avgTex?.dispose(), [avgTex]);
   const winter = useMemo(() => ({ band, avg: avgTex }), [band, avgTex]);
   // Roof colours from the photo (the stills' roofColour): the inner mosaic read once.
-  const sample = useMemo(() => photoSampler(inner, frame), [inner, frame]);
-  const blds = useMemo(() => buildingGeometry([...scene.own, ...scene.neighbours], ground.at, undefined, { sample }), [scene.own, scene.neighbours, ground, sample]);
-  useEffect(() => () => void (blds.walls.dispose(), blds.roofs.dispose()), [blds]);
-  const wallMat = useMemo(facadeMaterial, []);
-  const roofMat = useMemo(roofingMaterial, []);
+  const sample = useMemo(() => photoSampler(readInner, frame), [readInner, frame]);
+  // The houses (houseGen.ts): assessor look, LiDAR roof, street side; roofing tinted by the photo.
+  const allFps = useMemo(() => [...scene.own, ...scene.neighbours], [scene.own, scene.neighbours]);
+  const houseData = useHouseData(record, allFps, frame);
+  const houses = useMemo(() => buildHouses(allFps, houseData, ground.at, sample), [allFps, houseData, ground, sample]);
+  const blds = houses.geo;
+  useEffect(() => () => disposeHouses(houses), [houses]);
+  const wallMat = useMemo(houseWallMaterial, []);
+  const roofMat = useMemo(houseRoofMaterial, []);
+  const trimMat = useMemo(houseTrimMaterial, []);
+  const glassMat = useMemo(houseGlassMaterial, []);
+  // Dev and tests: the scene, to time the houses (meshes named house-*).
+  const threeScene = useThree((st) => st.scene);
+  const getThree = useThree((st) => st.get);
+  useEffect(() => {
+    // camera and controls too, so QA scripts can look at one house (dev only)
+    if (import.meta.env.DEV) (window as { __bhLive?: unknown }).__bhLive = { scene: threeScene, invalidate, get: getThree };
+  }, [threeScene, invalidate, getThree]);
 
 
   // Default camera (view.json), and back to it on reset. The main building, whole, stays in view.
@@ -461,21 +644,26 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   // The cottage's door faces the default camera's side.
   const facing = useMemo<[number, number] | null>(() => (pose ? [pose.eye[0] - pose.target[0], pose.eye[1] - pose.target[1]] : null), [pose]);
   const facingKey = facing ? Math.round(Math.atan2(facing[1], facing[0]) * 8) : null;
+  // The studio's design for this lot (designCottage.ts), followed live while the studio edits it.
+  const [design, setDesign] = useState<DesignDoc | null>(null);
+  useEffect(() => watchLotDesign(record.lot.id, setDesign), [record.lot.id]);
   const cottage = useMemo(() => {
     if (!unit || !scene.kitDone || !scene.view) return null;
     // Each corner's ground below the highest: the walk-out on a slope.
     const cornerDrop = corners.length === 4 ? corners.map(([x, y]) => -ground.at(x, y)) : null;
-    return buildCottage({ unit, drop: ground.drop, kit: scene.kit, facing, cornerDrop });
-  }, [unit, ground, corners, scene.kit, scene.kitDone, scene.view, facingKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    const designed = designForBox(design, unit.ring, { facing, useSize: true });
+    return buildCottage({ unit, drop: ground.drop, kit: scene.kit, facing, cornerDrop, design: designed });
+  }, [unit, ground, corners, scene.kit, scene.kitDone, scene.view, facingKey, design]); // eslint-disable-line react-hooks/exhaustive-deps
   const cottagePos = useMemo(() => (cottage ? frame.toLocal(cottage.origin) : null), [cottage, frame]);
   useEffect(() => () => cottage?.dispose(), [cottage]);
 
-  // Trees: on the ground, then the stills' camera rule against the default camera (cottage and main house in sight).
+  // Trees: on the ground, then the lot's own rules (off the cottage and the buildable area) and the stills' camera rule
+  // against the default camera (cottage and main house in sight).
   const barkMat = useMemo(barkMaterial, []);
   useEffect(() => () => barkMat.dispose(), [barkMat]);
   const field = useMemo(() => {
     if (!scene.trees.length || !pose) return null;
-    const placed = placeTrees(scene.trees, frame.toLocal, ground.at);
+    const placed = lotRules(placeTrees(scene.trees, frame.toLocal, ground.at), corners, planPolygons(record.buildable?.today?.keep, frame.toLocal));
     const mb = mainBuilding(record, frame);
     const hFt = unit?.heightFt ?? 15;
     const targets = sightTargets(
@@ -490,28 +678,125 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   useEffect(() => () => field?.dispose(), [field]);
   const placed = useRef<string>('');
   const userMoved = useRef(false);
+  /** The camera move under way (fly-in or reset), or one waiting for the photo. */
+  const move = useRef<{ from: Orbit; to: Orbit; t0: number; dur: number; kind: 'in' | 'reset' } | null>(null);
+  const pending = useRef<{ to: Orbit; since: number } | null>(null);
+  const flown = useRef(false);
+  const lastReset = useRef(reset);
+  const setFlying = (on: boolean) => {
+    if (on) gl.domElement.dataset.flying = '1';
+    else delete gl.domElement.dataset.flying;
+  };
   useEffect(() => {
     if (!pose) return;
     // A lot or a reset frames the view; a new ground or a resize only before the user has moved it.
     const key = `${record.lot.id}:${reset}`;
+    const isReset = reset !== lastReset.current;
+    lastReset.current = reset;
     if (placed.current === key && userMoved.current) return;
+    const first = placed.current === '';
     placed.current = key;
     userMoved.current = false;
     const cam = camera as THREE.PerspectiveCamera;
     cam.fov = pose.vFovDeg;
     cam.near = 0.5;
     cam.far = 12000;
-    cam.position.set(...toThree(pose.eye));
     cam.updateProjectionMatrix();
     const c = controls.current;
     if (c) {
-      c.target.set(...toThree(pose.target));
       c.minDistance = 6;
       c.maxDistance = Math.max(200, pose.distance * 3.5);
-      c.update();
-    } else cam.lookAt(...toThree(pose.target));
+    }
+    const to = orbitOf(new THREE.Vector3(...toThree(pose.eye)), new THREE.Vector3(...toThree(pose.target)));
+    const put = (o: Orbit) => {
+      cam.position.copy(new THREE.Vector3().setFromSpherical(o.sph).add(o.target));
+      if (c) {
+        c.target.copy(o.target);
+        c.update();
+      } else cam.lookAt(o.target);
+    };
+    const m = move.current, p = pending.current;
+    if (m && !isReset) m.to = to; // the ground came in mid-move: land on the new view
+    else if (p && !isReset) p.to = to;
+    else if (first && flyIn && !flown.current) {
+      // Opening: wait high and wide until the photo is in, then fly down.
+      flown.current = true;
+      const from = orbitOf(new THREE.Vector3(...toThree(pose.eye)), new THREE.Vector3(...toThree(pose.target)));
+      from.sph.phi = ((90 - FLY_FROM.elevationDeg) * Math.PI) / 180;
+      from.sph.radius = Math.min(pose.distance * FLY_FROM.distanceK, (c?.maxDistance ?? Infinity) * 0.98);
+      from.sph.theta += (FLY_FROM.turnDeg * Math.PI) / 180;
+      put(from);
+      pending.current = { to, since: performance.now() };
+      setFlying(true);
+    } else if (isReset && flyIn) {
+      pending.current = null;
+      move.current = { from: orbitOf(cam.position, c?.target ?? to.target), to, t0: performance.now(), dur: RESET_S, kind: 'reset' };
+      setFlying(true);
+    } else {
+      move.current = pending.current = null;
+      setFlying(false);
+      put(to);
+    }
     invalidate();
-  }, [pose, reset, record.lot.id, camera, invalidate]);
+  }, [pose, reset, record.lot.id, camera, invalidate, flyIn]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Any input stops a move where it is.
+  useEffect(() => {
+    const stop = () => {
+      if (!move.current && !pending.current) return;
+      if (pending.current) {
+        // Still waiting for the photo: go straight to the default view.
+        const to = pending.current.to;
+        camera.position.copy(new THREE.Vector3().setFromSpherical(to.sph).add(to.target));
+        controls.current?.target.copy(to.target);
+        controls.current?.update();
+      }
+      move.current = pending.current = null;
+      setFlying(false);
+      invalidate();
+    };
+    const el = gl.domElement;
+    el.addEventListener('pointerdown', stop);
+    el.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('keydown', stop, true);
+    return () => {
+      el.removeEventListener('pointerdown', stop);
+      el.removeEventListener('wheel', stop);
+      window.removeEventListener('keydown', stop, true);
+    };
+  }, [gl, camera, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useFrame(() => {
+    const now = performance.now();
+    const p = pending.current;
+    if (p && (inner || now - p.since > flyWaitMs())) {
+      pending.current = null;
+      move.current = { from: orbitOf(camera.position, controls.current?.target ?? p.to.target), to: p.to, t0: now + 120, dur: flySeconds(), kind: 'in' };
+    }
+    const m = move.current;
+    if (!m) return;
+    const t = Math.min(1, Math.max(0, (now - m.t0) / (m.dur * 1000)));
+    const k = ease(t);
+    let dt = m.to.sph.theta - m.from.sph.theta;
+    dt = Math.atan2(Math.sin(dt), Math.cos(dt));
+    const sph = new THREE.Spherical(
+      m.from.sph.radius + (m.to.sph.radius - m.from.sph.radius) * k,
+      m.from.sph.phi + (m.to.sph.phi - m.from.sph.phi) * k,
+      m.from.sph.theta + dt * k,
+    );
+    const target = m.from.target.clone().lerp(m.to.target, k);
+    camera.position.copy(new THREE.Vector3().setFromSpherical(sph).add(target));
+    const c = controls.current;
+    if (c) {
+      c.target.copy(target);
+      c.update();
+    } else camera.lookAt(target);
+    if (t >= 1) {
+      move.current = null;
+      setFlying(false);
+    }
+    invalidate();
+  });
 
   useEffect(() => {
     camera.layers.enable(TREE_LAYER);
@@ -559,6 +844,12 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
 
   const shadowSize = small ? 2048 : 4096;
   const photoLight = sun.intensity / Math.max(0.01, scene.view?.sun.intensity ?? 4);
+  // Dusk: the cottage's windows light up warm as the sun goes down.
+  const glow = duskGlow(photoLight, sun.dir[1]);
+  useEffect(() => {
+    cottage?.setGlow(glow);
+    invalidate();
+  }, [cottage, glow, invalidate]);
   return (
     <>
       <Sky tex={skyTex} strength={scene.view?.sun.skyIntensity ?? 1} />
@@ -570,8 +861,10 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <Photo geo={outerGeo} tex={outerTex} fallback="#8e8b80" light={photoLight} />
         <Photo geo={innerGeo} tex={innerTex} fallback="#8e8b80" light={photoLight} winter={winter} />
-        <mesh geometry={blds.walls} material={wallMat} castShadow receiveShadow />
-        <mesh geometry={blds.roofs} material={roofMat} castShadow receiveShadow />
+        <mesh name="house-walls" geometry={blds.walls} material={wallMat} castShadow receiveShadow />
+        <mesh name="house-roofs" geometry={blds.roofs} material={roofMat} castShadow receiveShadow />
+        <mesh name="house-trim" geometry={blds.trim} material={trimMat} castShadow receiveShadow />
+        <mesh name="house-glass" geometry={blds.glass} material={glassMat} receiveShadow />
         <LotLine rings={lotRings} ground={ground.at} />
         {field && <Trees field={field} />}
         {cottage && cottagePos && (
@@ -580,6 +873,7 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
             <FitRing corners={corners} fits={!!unit?.fits} ground={ground.at} />
           </>
         )}
+        {measure && unit && facing && <Measurements measure={measure} ground={ground.at} frame={frame} toward={facing} />}
       </group>
       <OrbitControls
         ref={controls as never}
@@ -594,7 +888,7 @@ function World({ record, unit, scene, sun, reset, small }: WorldProps) {
   );
 }
 
-export default function LiveScene({ sun, onStatus, ...props }: LiveProps) {
+export default function LiveScene({ sun, onStatus, onApi, ...props }: LiveProps) {
   const scene = useLotScene(props.record);
   const status: LiveStatus = { photo: !!scene.inner, ground: scene.heightsDone, credits: scene.credits, view: scene.view };
   const key = JSON.stringify([status.photo, status.ground, status.credits, !!status.view]);
@@ -616,8 +910,10 @@ export default function LiveScene({ sun, onStatus, ...props }: LiveProps) {
         gl.shadowMap.autoUpdate = false;
       }}
       aria-label="3D view of the lot"
+      style={{ background: 'linear-gradient(180deg, #c9d3dc 0%, #d9dcd8 55%, #cfcdc4 100%)' }}
     >
       <World {...props} scene={scene} sun={light} />
+      <Capture onApi={onApi} />
       <AdaptiveDpr />
       <EffectComposer multisampling={4}>
         <N8AO aoRadius={3.5} distanceFalloff={1.2} intensity={2.1} quality="medium" halfRes />

@@ -15,6 +15,7 @@ import math
 import os
 import shutil
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -122,11 +123,16 @@ def building_height_ft(b: dict) -> float:
 
 
 def neighbour_buildings(place_dir: Path, lon: float, lat: float, radius_m: float, cache: Path) -> list[dict]:
-    """Buildings of every lot of the place within radius_m of a point: {lot_id, id, role, height_ft, ring (lon,lat)}.
-    Scans every tract file once per point and caches the answer (about 30 s the first time)."""
+    """Buildings of every lot of the place within radius_m of a point: {lot_id, id, role, height_ft, ring (lon,lat)},
+    whatever tract the lot is in, then the context buildings (footprints on no lot record: churches, shops, schools;
+    lot_id None, source "context", context_buildings.py) within the same square.
+    Scans every tract file once per point and caches the lots' part (about 30 s the first time)."""
+    import context_buildings as CB
+
+    ctx = [CB.as_neighbour(b) for b in CB.load_near(place_dir, lon, lat, radius_m)]
     key = cache / f"{place_dir.name}_{lon:.5f}_{lat:.5f}_{int(radius_m)}.json"
     if key.exists():
-        return json.loads(key.read_text())
+        return json.loads(key.read_text()) + ctx
     dlat = radius_m / 110540.0
     dlon = radius_m / (111320.0 * math.cos(math.radians(lat)))
     out = []
@@ -155,16 +161,17 @@ def neighbour_buildings(place_dir: Path, lon: float, lat: float, radius_m: float
                             "height_ft": building_height_ft(b), "height_source": b.get("height_source"), "ring": br})
     cache.mkdir(parents=True, exist_ok=True)
     key.write_text(json.dumps(out))
-    return out
+    return out + ctx
 
 
-def adu_box(place_dir: Path, lot_id: str) -> dict:
-    """The tested cottage of the lot, from the app's own code (tools/blender/adu_box.mts)."""
+def adu_box(place_dir: Path, lot_id: str, design: str | None = None) -> dict:
+    """The tested cottage of the lot, from the app's own code (tools/blender/adu_box.mts); with a Design Studio file,
+    also its exterior (exterior, exterior_ring, exterior_own_size, exterior_fits)."""
     node = shutil.which("node") or next((p for p in glob.glob(os.path.expanduser("~/.nvm/versions/node/*/bin/node"))), None)
     if not node:
         raise RuntimeError("node not found: needed to run tools/blender/adu_box.mts")
     cmd = [node, "--experimental-transform-types", "--no-warnings", "--import", str(HERE / "ts_register.mjs"),
-           str(HERE / "adu_box.mts"), str(place_dir), lot_id]
+           str(HERE / "adu_box.mts"), str(place_dir), lot_id] + ([str(design)] if design else [])
     res = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True, timeout=180)
     if res.returncode != 0:
         raise RuntimeError(f"adu_box.mts failed: {res.stderr[-2000:]}")
@@ -252,24 +259,95 @@ def _fetch(url: str, dest: Path) -> bool:
     return True
 
 
-def fetch_tiles(z: int, tiles: list[tuple[int, int]], cache: Path, workers: int = 4) -> dict:
-    """Aerial tiles (PEMA, else Esri World Imagery), cached as files. Returns {(x, y): (path, source)}."""
-    out = {}
+# One source per ring (as the live view, app/src/tool/render/aerialPolicy.ts): every PEMA tile is tried with
+# retries; if more than MIX_LIMIT of a ring's tiles still fail, the whole ring comes from Esri, so a mosaic is never
+# a patchwork of leaf-off PEMA and summer Esri tiles. A PEMA ring's few gaps get the ring's mean colour.
+MIX_LIMIT = 0.15
+RETRY_DELAYS = (0.4, 1.2)
 
+
+def _fetch_retry(url: str, dest: Path) -> bool:
+    for i in range(len(RETRY_DELAYS) + 1):
+        if _fetch(url, dest):
+            return True
+        if i < len(RETRY_DELAYS):
+            time.sleep(RETRY_DELAYS[i])
+    return False
+
+
+def _fetch_source(src: str, url: str, z: int, tiles: list[tuple[int, int]], cache: Path, workers: int) -> dict:
     def one(xy):
         x, y = xy
-        for src, url in (("pema", PEMA), ("esri", ESRI)):
-            p = cache / src / str(z) / str(x) / f"{y}.img"
-            if p.exists() and p.stat().st_size > 200:
-                return xy, (p, src)
-            p.parent.mkdir(parents=True, exist_ok=True)
-            if _fetch(url.format(z=z, x=x, y=y), p):
-                return xy, (p, src)
-        return xy, (None, None)
+        p = cache / src / str(z) / str(x) / f"{y}.img"
+        if p.exists() and p.stat().st_size > 200:
+            return xy, p
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return xy, (p if _fetch_retry(url.format(z=z, x=x, y=y), p) else None)
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        for xy, v in ex.map(one, tiles):
-            out[xy] = v
-    return out
+        return dict(ex.map(one, tiles))
+
+
+def fetch_tiles(z: int, tiles: list[tuple[int, int]], cache: Path, workers: int = 4) -> dict:
+    """Aerial tiles of one ring, one source: PEMA, or Esri World Imagery for all of them when more than MIX_LIMIT
+    of the PEMA tiles fail. Cached as files. Returns {(x, y): (path or None, source or None)}."""
+    pema = _fetch_source("pema", PEMA, z, tiles, cache, workers)
+    failed = sum(p is None for p in pema.values())
+    if failed <= MIX_LIMIT * len(tiles):
+        return {xy: (p, "pema" if p else None) for xy, p in pema.items()}
+    print(f"  aerial z{z}: {failed} of {len(tiles)} PEMA tiles failed, the whole ring from Esri")
+    esri = _fetch_source("esri", ESRI, z, tiles, cache, workers)
+    return {xy: (p, "esri" if p else None) for xy, p in esri.items()}
+
+
+# Esri's summer photo toward PEMA's leaf-off look (the live view's LEAF_OFF): less saturation, less green, warmer.
+LEAF_OFF = dict(sat=0.6, gain=(1.03, 0.95, 0.93), offset=(6, 3, 0))
+
+
+def leaf_off(img: np.ndarray) -> np.ndarray:
+    a = img.astype(np.float32)
+    y = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    a = y[..., None] + LEAF_OFF["sat"] * (a - y[..., None])
+    a = a * np.array(LEAF_OFF["gain"], np.float32) + np.array(LEAF_OFF["offset"], np.float32)
+    return np.clip(a + 0.5, 0, 255).astype(np.uint8)
+
+
+# Shade lift (as the live view's shadeLift, app/src/tool/render/aerialPolicy.ts): a leaf-off wood seen straight down
+# is mostly trunks, branches and their long winter shadows, so its photo averages a third darker than open ground
+# (local luma about 70 against 110 on Beacon St). Draped as the ground's colour and lit again by the sun, that reads
+# as a dark mush. Where the photo's local mean (a WINDOW_M box) is below TARGET, every pixel there is scaled up by
+# (TARGET / mean) ** POWER, at most MAX: a smooth multiplier, so the photo's own detail, hue and contrast stay; open
+# ground, roofs and paving (local mean above TARGET) are untouched. Values are sRGB levels (0-255).
+LIFT = dict(target=100.0, power=0.6, max=1.35, window_m=5.0)
+
+
+def _box1d(a: np.ndarray, r: int, axis: int) -> np.ndarray:
+    """Mean over a 2r+1 window along one axis (edges clamped), by running sums."""
+    n = a.shape[axis]
+    pad = [(0, 0)] * a.ndim
+    pad[axis] = (r + 1, r)
+    c = np.cumsum(np.pad(a, pad, mode="edge"), axis=axis)
+    hi = np.take(c, np.arange(2 * r + 1, 2 * r + 1 + n), axis=axis)
+    lo = np.take(c, np.arange(0, n), axis=axis)
+    return (hi - lo) / (2 * r + 1)
+
+
+def lift_gain(luma: np.ndarray, px_m: float) -> np.ndarray:
+    """The shade lift's multiplier for a luma image (sRGB levels) of px_m metres a pixel."""
+    r = max(1, int(round(LIFT["window_m"] / px_m / 2)))
+    m = _box1d(_box1d(luma.astype(np.float64), r, 0), r, 1)
+    return np.clip((LIFT["target"] / np.maximum(m, 1.0)) ** LIFT["power"], 1.0, LIFT["max"])
+
+
+def shade_lift(img: np.ndarray, px_m: float) -> np.ndarray:
+    """img (uint8 HxWx3) with the shade lift applied."""
+    a = img[..., :3].astype(np.float32)
+    g = lift_gain(a @ np.array([0.2126, 0.7152, 0.0722], np.float32), px_m)
+    return np.clip(a * g[..., None].astype(np.float32) + 0.5, 0, 255).astype(np.uint8)
+
+
+def tile_px_m(frame: Frame, z: int, tile_px: int = 256) -> float:
+    """Ground size of one photo pixel at zoom z (local metres)."""
+    return 2 * math.pi * R_EARTH / (1 << z) / tile_px * frame.k
 
 
 def mosaic(frame: Frame, half: float, z: int, cache: Path, decode, tile_px: int = 256):
@@ -292,6 +370,9 @@ def mosaic(frame: Frame, half: float, z: int, cache: Path, decode, tile_px: int 
         img[r0:r0 + tile_px, c0:c0 + tile_px] = a[..., :3]
         have[r0:r0 + tile_px, c0:c0 + tile_px] = True
         srcs.add(src)
+    if "esri" in srcs:  # a display adjustment, recorded in the sources
+        img = leaf_off(img)
+        srcs.add("leaf-off colour adjusted")
     if have.any() and not have.all():
         img[~have] = img[have].mean(axis=0).astype(np.uint8)
     return img, tiles_local_bounds(frame, z, tx0, tx1, ty0, ty1), sorted(srcs), len(tiles)

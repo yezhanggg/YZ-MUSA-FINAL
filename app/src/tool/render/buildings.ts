@@ -36,6 +36,8 @@ export interface Footprint {
   heightM: number;
   key: string;
   role?: string;
+  /** The height is on file (not the role's default). */
+  heightKnown?: boolean;
 }
 
 export interface Extruded {
@@ -67,7 +69,7 @@ export function footprintsOf(buildings: Building[], f: Frame, reach = Infinity, 
       const rings = lonlat.map((r) => r.map((p) => f.toLocal(p)));
       const c = rings[0].reduce((s, p) => [s[0] + p[0] / rings[0].length, s[1] + p[1] / rings[0].length], [0, 0]);
       if (Math.hypot(c[0], c[1]) > reach) return;
-      out.push({ rings, lonlat, heightM: heightOf(b), role: b.role, key: `${tag}${b.id ?? bi}:${pi}:${c[0].toFixed(1)},${c[1].toFixed(1)}` });
+      out.push({ rings, lonlat, heightM: heightOf(b), heightKnown: !!(b.height_ft && b.height_ft > 0), role: b.role, key: `${tag}${b.id ?? bi}:${pi}:${c[0].toFixed(1)},${c[1].toFixed(1)}` });
     });
   });
   return out;

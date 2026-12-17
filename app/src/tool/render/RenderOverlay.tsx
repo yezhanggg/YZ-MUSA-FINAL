@@ -3,9 +3,13 @@
 // rectangle; drag to turn, scroll to zoom, a sun slider by date and hour. Rendered: the Blender still, when one has
 // been made for the lot, full-bleed with zoom and pan. Esc or the close button closes it and the focus goes back to
 // the Expand button; Tab stays inside while it is open. Phones get no live 3D: the still if there is one, else nothing.
+// Opening flies the camera in from a high, wide view (not with reduced motion; any input stops it). Measurements
+// (M) draws the unit's sides, ridge and its distances to the nearest lot line and the house, the numbers of the
+// panel's checks (unitMeasures). Save image (S) downloads the view, larger, with a caption strip. R resets the view,
+// T switches Live / Rendered, ? lists the keys.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Box, ImageIcon, RotateCcw, Sun, X } from 'lucide-react';
+import { Box, Download, ImageIcon, Keyboard, Loader2, RotateCcw, Ruler, Sun, X } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { GLASS, GlassButton, Segmented } from '../../components/primitives';
 import { useTool } from '../store';
@@ -16,7 +20,10 @@ import type { LotResult } from '../test/useLotResult';
 import { localInstant, sunDir, sunOfDir, sunPosition, sunStrength } from './sun';
 import { useStill } from './still';
 import { loadView } from './view';
-import type { LiveStatus } from './LiveScene';
+import type { LiveApi, LiveStatus } from './LiveScene';
+import { unitMeasures, type MeasuredGap } from '../../lib/lot/verdict';
+import { gapText, lineWord, sideText } from './measure';
+import { captioned, downloadPng, fileNameOf, loadImage, type Caption } from './saveImage';
 
 const LiveScene = lazy(() => import('./LiveScene'));
 
@@ -31,6 +38,14 @@ const clock = (h: number) => {
   return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${am ? 'am' : 'pm'}`;
 };
 const compass = (az: number) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(az / 45) % 8];
+/** "2026-12-15" -> "Dec 15, 2026". */
+const dayText = (d: string) => {
+  const [y, m, dd] = d.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+};
+/** The stills' sources (the Blender render uses the same photo, ground and trees as the live view). */
+const STILL_CREDITS = ['Aerial PEMA via PASDA', 'Ground USGS 3DEP', 'Trees approx. from land cover', 'Rendered in Blender Cycles'];
+const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName));
 
 /** Lon, lat of the middle of the lot (for the sun). */
 function lotCentre(record: LotRecord): [number, number] {
@@ -70,32 +85,6 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
     };
   }, []);
 
-  // Esc closes; Tab cycles inside.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        // The overlay is modal: Esc is its own, not the page's underneath.
-        e.preventDefault();
-        e.stopPropagation();
-        close();
-        return;
-      }
-      if (e.key !== 'Tab' || !root.current) return;
-      const els = [...root.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
-      if (!els.length) return;
-      const first = els[0], last = els[els.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !root.current.contains(document.activeElement))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (document.activeElement === last || !root.current.contains(document.activeElement))) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [close]);
-
   // Phones: the still or nothing.
   useEffect(() => {
     if (phone && still === null) close();
@@ -124,8 +113,119 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
   const [status, setStatus] = useState<LiveStatus | null>(null);
   const unit = r.site.unit;
   const cottage = r.unit.type === 'detached_new' && !!unit;
-  const dims = cottage ? `${r.unit.width} × ${r.unit.depth} ft · ${r.unit.stories} ${r.unit.stories === 2 ? 'stories' : 'story'} · ${Math.round(unit!.heightFt * 10) / 10} ft to the ridge` : null;
+  const ridgeFt = unit ? Math.round(unit.heightFt * 10) / 10 : null;
+  // The lot's saved studio design stands in for the tested box (designSite.ts): its own size.
+  const des = unit?.design;
+  const ftR = (m: number) => Math.round(m / 0.3048);
+  const dims = cottage
+    ? des
+      ? `Your design · ${ftR(Math.max(des.w, des.d))} × ${ftR(Math.min(des.w, des.d))} ft · ${des.stories} ${des.stories === 1 ? 'story' : 'stories'} · ${ridgeFt} ft ridge`
+      : `${r.unit.width} × ${r.unit.depth} ft · ${r.unit.stories} ${r.unit.stories === 2 ? 'stories' : 'story'} · ${ridgeFt} ft ridge`
+    : null;
   const address = record.lot.address ?? record.lot.id;
+  const live = tab === 'live' && !phone;
+  const flyIn = useMemo(() => !reducedMotion(), []);
+
+  // The light, in words (the sun line and the saved image's caption).
+  const sunWords = sunSet && sunNow
+    ? sunNow.elevationDeg > 0
+      ? `${clock(sunSet.hour)} · sun ${compass(sunNow.azimuthDeg)}, ${Math.round(sunNow.elevationDeg)}° up`
+      : `${clock(sunSet.hour)} · sun down`
+    : viewSun
+      ? `Default light · sun ${compass(viewSun.az)}, ${Math.round(viewSun.el)}° up`
+      : 'Default light';
+  const lightCaption = sunSet ? `${dayText(sunSet.date)} · ${sunWords}` : sunWords;
+
+  // Measurements: the panel's own distances for the unit as tested.
+  const [measureOn, setMeasureOn] = useState(false);
+  const canMeasure = cottage && live;
+  const measures = useMemo(() => (measureOn && cottage ? unitMeasures(record, r.input) : null), [measureOn, cottage, record, r.input]);
+  const measure = useMemo(() => (measures && ridgeFt !== null ? { m: measures, ridgeFt } : null), [measures, ridgeFt]);
+
+  // Save image.
+  const api = useRef<LiveApi | null>(null);
+  const onApi = useCallback((a: LiveApi | null) => void (api.current = a), []);
+  const [saving, setSaving] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const canSave = tab === 'still' ? !!still : live && !!status?.photo;
+  const save = useCallback(async () => {
+    if (saving || !canSave) return;
+    setSaving(true);
+    setNote(null);
+    const name = fileNameOf(address);
+    try {
+      const base: Omit<Caption, 'credits' | 'light'> = { title: address, dims };
+      let out: HTMLCanvasElement;
+      if (tab === 'still' && still) {
+        const img = await loadImage(still);
+        out = captioned(img, img.naturalWidth, img.naturalHeight, { ...base, light: sunWords.startsWith('Default') ? sunWords : 'Default light', credits: STILL_CREDITS });
+      } else {
+        if (!api.current) throw new Error('the 3D view is not ready');
+        // Let the button's busy state paint first.
+        await new Promise((res) => requestAnimationFrame(() => res(null)));
+        const shot = api.current.capture(Math.max(2 * window.innerWidth, 2400));
+        out = captioned(shot, shot.width, shot.height, { ...base, light: lightCaption, credits: status?.credits.length ? status.credits : ['Aerial PEMA via PASDA'] });
+      }
+      await downloadPng(out, name);
+      setNote(`Saved ${name}`);
+    } catch {
+      setNote('The image could not be saved. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  }, [saving, canSave, address, dims, tab, still, sunWords, lightCaption, status]);
+  useEffect(() => {
+    if (!note) return;
+    const t = setTimeout(() => setNote(null), 3200);
+    return () => clearTimeout(t);
+  }, [note]);
+
+  // Keys: Esc closes (the key list first, when open); Tab cycles inside; R, M, S, T and ? as listed.
+  const [help, setHelp] = useState(false);
+  const keys = useRef({ close, help, live, canMeasure, still, phone, save });
+  keys.current = { close, help, live, canMeasure, still, phone, save };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = keys.current;
+      if (e.key === 'Escape') {
+        // The overlay is modal: Esc is its own, not the page's underneath.
+        e.preventDefault();
+        e.stopPropagation();
+        if (k.help) setHelp(false);
+        else k.close();
+        return;
+      }
+      if (e.key === 'Tab' && root.current) {
+        const els = [...root.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (!els.length) return;
+        const first = els[0], last = els[els.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !root.current.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !root.current.contains(document.activeElement))) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+      const key = e.key.toLowerCase();
+      const act: Record<string, (() => void) | null> = {
+        r: k.live ? () => setReset((n) => n + 1) : null,
+        m: k.canMeasure ? () => setMeasureOn((v) => !v) : null,
+        s: () => void k.save(),
+        t: k.still && !k.phone ? () => setTab((t) => (t === 'live' ? 'still' : 'live')) : null,
+        '?': () => setHelp((h) => !h),
+      };
+      const fn = act[key];
+      if (!fn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      fn();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
 
   const content = (
     <div
@@ -137,12 +237,12 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
       className={cx('fixed inset-0 z-[2000] overflow-hidden bg-[#d9dcd8] text-slate-900', !reducedMotion() && 'animate-[bh-fade_180ms_ease-out]')}
     >
       <style>{'@keyframes bh-fade{from{opacity:0}to{opacity:1}}'}</style>
-      {tab === 'live' && !phone ? (
+      {live ? (
         <div className="absolute inset-0" data-render-live>
-          <Suspense fallback={<Loading>Loading the 3D view</Loading>}>
-            <LiveScene record={record} unit={cottage ? unit : null} sun={sun} reset={reset} small={small} onStatus={setStatus} />
+          <Suspense fallback={<Shimmer loading>Loading the 3D view</Shimmer>}>
+            <LiveScene record={record} unit={cottage ? unit : null} sun={sun} reset={reset} small={small} onStatus={setStatus} measure={measure} flyIn={flyIn} onApi={onApi} />
           </Suspense>
-          {status && !status.photo && <Loading>Loading the aerial photo</Loading>}
+          <Shimmer loading={!status?.photo}>{status ? 'Loading the aerial photo' : 'Loading the 3D view'}</Shimmer>
         </div>
       ) : still ? (
         <StillView url={still} alt={`Rendered view of ${address}`} />
@@ -176,15 +276,18 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
       </div>
 
       {/* Fit badge. */}
-      {cottage && tab === 'live' && (
-        <div className={cx('pointer-events-none absolute left-3 top-[84px] inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold text-slate-800', GLASS)}>
-          <span className="h-2 w-2 rounded-full" style={{ background: unit!.fits ? SITE_FIT : SITE_MISS }} />
-          {unit!.fits ? 'Fits here' : 'Does not fit here'}
+      {cottage && live && (
+        <div className="pointer-events-none absolute left-3 top-[84px] flex flex-col items-start gap-2">
+          <div className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold text-slate-800', GLASS)}>
+            <span className="h-2 w-2 rounded-full" style={{ background: unit!.fits ? SITE_FIT : SITE_MISS }} />
+            {des ? (unit!.fits ? 'Your design fits here' : 'Your design does not fit here') : unit!.fits ? 'Fits here' : 'Does not fit here'}
+          </div>
+          {measureOn && <MeasureCard m={measures} width={des ? ftR(Math.min(des.w, des.d)) : r.unit.width} depth={des ? ftR(Math.max(des.w, des.d)) : r.unit.depth} ridgeFt={ridgeFt} />}
         </div>
       )}
 
       {/* Bottom: sun and view controls, credits. */}
-      {tab === 'live' && !phone && (
+      {live && (
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-3">
           <div className={cx('pointer-events-auto flex flex-wrap items-center gap-3 rounded-2xl px-3.5 py-2.5', GLASS)}>
             <Sun className="h-4 w-4 shrink-0 text-amber-600" aria-hidden />
@@ -211,13 +314,7 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
               />
             </label>
             <span className="min-w-[150px] text-caption tabular-nums text-slate-700" aria-live="polite">
-              {sunSet && sunNow
-                ? sunNow.elevationDeg > 0
-                  ? `${clock(sunSet.hour)} · sun ${compass(sunNow.azimuthDeg)}, ${Math.round(sunNow.elevationDeg)}° up`
-                  : `${clock(sunSet.hour)} · sun down`
-                : viewSun
-                  ? `Default light · sun ${compass(viewSun.az)}, ${Math.round(viewSun.el)}° up`
-                  : 'Default light'}
+              {sunWords}
             </span>
             {sunSet && (
               <button type="button" onClick={() => setSunSet(null)} className="tap rounded-lg px-2 py-1 text-caption font-semibold text-violet-700 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-violet-500">
@@ -225,14 +322,30 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
               </button>
             )}
           </div>
-          <div className="pointer-events-auto flex items-center gap-2">
-            <button type="button" onClick={() => setReset((n) => n + 1)} className={cx('tap inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-caption font-semibold text-slate-800 hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-violet-500', GLASS)} aria-label="Reset the view" title="Back to the default view">
-              <RotateCcw className="h-4 w-4" /> Reset view
-            </button>
-          </div>
+          <ViewTools
+            live
+            canMeasure={canMeasure}
+            measureOn={measureOn}
+            onMeasure={() => setMeasureOn((v) => !v)}
+            onReset={() => setReset((n) => n + 1)}
+            onSave={() => void save()}
+            saving={saving}
+            canSave={canSave}
+            help={help}
+            setHelp={setHelp}
+            hasStill={!!still && !phone}
+          />
         </div>
       )}
-      {tab === 'live' && !phone && (
+      {tab === 'still' && still && (
+        <div className="pointer-events-none absolute bottom-3 right-3">
+          <ViewTools live={false} onSave={() => void save()} saving={saving} canSave={canSave} help={help} setHelp={setHelp} hasStill={!phone} />
+        </div>
+      )}
+      <div aria-live="polite" className="pointer-events-none absolute inset-x-0 top-[76px] flex justify-center">
+        {note && <span className={cx('rounded-full px-3 py-1.5 text-caption font-semibold text-slate-800', GLASS, !reducedMotion() && 'animate-[bh-fade_180ms_ease-out]')}>{note}</span>}
+      </div>
+      {live && (
         <div className="pointer-events-none absolute bottom-[68px] right-3 text-right text-[11px] leading-tight text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]">
           {(status?.credits.length ? status.credits : ['Aerial PEMA via PASDA']).join(' · ')}
           <div className="opacity-80">Drag to turn · right-drag to move · scroll to zoom</div>
@@ -244,10 +357,112 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
   return createPortal(content, document.body);
 }
 
-function Loading({ children }: { children: ReactNode }) {
+/** While the ground tiles load: a soft sky-to-ground wash with a slow sheen and a note; it fades out once they are
+ *  in (no blank flash). Still with reduced motion. */
+function Shimmer({ loading, children }: { loading: boolean; children: ReactNode }) {
+  const [shown, setShown] = useState(loading);
+  useEffect(() => {
+    if (loading) return setShown(true);
+    const t = setTimeout(() => setShown(false), 520);
+    return () => clearTimeout(t);
+  }, [loading]);
+  if (!shown) return null;
+  const still = reducedMotion();
   return (
-    <div className="pointer-events-none absolute inset-0 grid place-items-center" role="status">
-      <span className={cx('rounded-full px-3 py-1.5 text-caption font-semibold text-slate-700', GLASS)}>{children}</span>
+    <div className={cx('pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 ease-out', loading ? 'opacity-100' : 'opacity-0')} aria-hidden={!loading}>
+      <style>{'@keyframes bh-sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}'}</style>
+      {/* A still wash (a moving full-screen layer is costly where the browser draws without a GPU); the sheen runs
+          only across the note. */}
+      <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_35%,#dde3e8_0%,#d3d8d6_55%,#c9c7bf_100%)]" />
+      {loading && (
+        <div className="absolute inset-0 grid place-items-center" role="status">
+          <span className="relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-white/90 px-3.5 py-1.5 text-caption font-semibold text-slate-700 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.35)] ring-1 ring-white/60">
+            {!still && <span aria-hidden className="absolute inset-0 animate-[bh-sheen_1.6s_ease-in-out_infinite] bg-[linear-gradient(100deg,transparent_20%,rgba(255,255,255,0.75)_50%,transparent_80%)]" />}
+            <Loader2 className={cx('relative h-3.5 w-3.5 text-slate-500', !still && 'animate-spin')} aria-hidden />
+            <span className="relative">{children}</span>
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const TOOL = cx('tap inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-caption font-semibold text-slate-800 transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-violet-500 disabled:opacity-45', GLASS);
+
+/** The view's tools: measurements, save, reset and the key list. */
+function ViewTools(p: { live: boolean; canMeasure?: boolean; measureOn?: boolean; onMeasure?: () => void; onReset?: () => void; onSave: () => void; saving: boolean; canSave: boolean; help: boolean; setHelp: (v: boolean) => void; hasStill: boolean }) {
+  return (
+    <div className="pointer-events-auto relative flex items-center gap-2">
+      {p.live && p.canMeasure && (
+        <button type="button" onClick={p.onMeasure} aria-label="Show measurements" aria-pressed={!!p.measureOn} title="Measurements (M)" className={cx(TOOL, p.measureOn && 'bg-slate-900/85 text-white ring-slate-900/20 hover:bg-slate-900')}>
+          <Ruler className="h-4 w-4" aria-hidden /> Measure
+        </button>
+      )}
+      <button type="button" onClick={p.onSave} disabled={!p.canSave || p.saving} aria-label="Save image" title="Save image (S)" aria-busy={p.saving} className={TOOL}>
+        {p.saving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />} Save
+      </button>
+      {p.live && (
+        <button type="button" onClick={p.onReset} className={TOOL} aria-label="Reset the view" title="Back to the default view (R)">
+          <RotateCcw className="h-4 w-4" aria-hidden /> Reset view
+        </button>
+      )}
+      <button type="button" onClick={() => p.setHelp(!p.help)} aria-label="Keyboard shortcuts" aria-expanded={p.help} aria-controls="bh-render-keys" title="Keyboard shortcuts (?)" className={cx(TOOL, 'w-10 justify-center px-0')}>
+        <Keyboard className="h-4 w-4" aria-hidden />
+      </button>
+      {p.help && (
+        <div id="bh-render-keys" role="dialog" aria-label="Keyboard shortcuts" className={cx('absolute bottom-12 right-0 w-60 rounded-2xl p-3 text-caption text-slate-700', GLASS, !reducedMotion() && 'animate-[bh-fade_140ms_ease-out]')}>
+          <div className="mb-1.5 font-semibold text-slate-900">Keyboard shortcuts</div>
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5">
+            {[
+              ['R', 'Reset the view', p.live],
+              ['M', 'Measurements on or off', p.live && p.canMeasure],
+              ['S', 'Save image', true],
+              ['T', 'Live or Rendered', p.hasStill],
+              ['Esc', 'Close', true],
+            ]
+              .filter((x) => x[2])
+              .map(([k, t]) => (
+                <div key={k as string} className="contents">
+                  <dt><kbd className="inline-grid min-w-[22px] place-items-center rounded-md bg-white/90 px-1.5 py-0.5 font-sans text-[11px] font-semibold text-slate-800 ring-1 ring-stone-300/80">{k}</kbd></dt>
+                  <dd>{t}</dd>
+                </div>
+              ))}
+          </dl>
+          {p.live && <p className="mt-2 text-[11px] leading-snug text-slate-500">Drag to turn, right-drag to move, scroll to zoom.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The measurements in words, next to the drawing: the same numbers as the panel's checks. */
+function MeasureCard({ m, width, depth, ridgeFt }: { m: ReturnType<typeof unitMeasures>; width: number; depth: number; ridgeFt: number | null }) {
+  const gap = (g: MeasuredGap | null | undefined, none: string) => (!g ? none : g.dist === 0 ? 'touching' : gapText(g.dist));
+  const rows: [string, string][] = [
+    ['Cottage', `${sideText(width)} × ${sideText(depth)}`.replace(' ft ×', ' ×')],
+    ['Ridge', ridgeFt !== null ? sideText(ridgeFt) : 'unknown'],
+  ];
+  if (m) {
+    rows.push([m.lotLine ? `Nearest ${lineWord(m.lotLine)}` : 'Nearest lot line', gap(m.lotLine, 'not measured')]);
+    if (m.setback) rows.push([`${lineWord(m.setback)[0].toUpperCase()}${lineWord(m.setback).slice(1)} (setback check)`, gap(m.setback, '')]);
+    rows.push(['Main house', gap(m.house, 'no outline on file')]);
+  }
+  return (
+    <div className={cx('w-[236px] rounded-2xl px-3 py-2.5 text-caption text-slate-700', GLASS, !reducedMotion() && 'animate-[bh-fade_160ms_ease-out]')} data-measurements>
+      <div className="mb-1 font-semibold text-slate-900">Measurements</div>
+      {m ? (
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 tabular-nums">
+          {rows.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="truncate">{k}</dt>
+              <dd className="text-right font-semibold text-slate-900">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p>There is no spot to measure from.</p>
+      )}
+      <p className="mt-1.5 text-[11px] leading-snug text-slate-500">Wall to line, as the panel&rsquo;s rule checks measure. Lot lines come from the county parcel map, so they are approximate.</p>
     </div>
   );
 }

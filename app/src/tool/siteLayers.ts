@@ -26,7 +26,14 @@ export interface SiteData {
   lot: LotRecord;
   scenario: Scenario;
   /** The unit box where it stands, or null for a unit inside a building. */
-  unit: { ring: Pt[]; fits: boolean; heightFt: number; stories?: 1 | 2 } | null;
+  unit: {
+    ring: Pt[];
+    fits: boolean;
+    heightFt: number;
+    stories?: 1 | 2;
+    /** The lot's saved studio design stands here (render/designSite.ts): its size (metres) and why it does not fit. */
+    design?: { name: string; w: number; d: number; stories: 1 | 1.5 | 2; reasons: string[] };
+  } | null;
   /** The spot the tool found when the user's spot does not fit. */
   best: Pt[] | null;
   /** Building to highlight for a unit in the house or the garage. */

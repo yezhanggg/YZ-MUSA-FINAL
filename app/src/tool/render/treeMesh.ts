@@ -4,6 +4,8 @@
 // then drawn instanced, scaled to each tree's height and crown.
 //   LOD 0 (near): trunk and big limbs as 6/5-sided tubes, middle orders 3-sided, the finest twigs as flat ribbons.
 //   LOD 1 (far): fewer sides and steps, the finest twigs one straight ribbon each.
+//   LOD 2 (distant, the place's trees out to the far ground): trunk and limbs only, one straight piece each, the
+//   outer limbs as wider ribbons that stand in for the twigs' haze; casts no shadow.
 // Plan metres (x east, y north, z up), as the rest of the scene's group.
 import * as THREE from 'three';
 
@@ -72,7 +74,10 @@ export function skeleton(seed: number): Branch[] {
 }
 
 /** Sides of a branch's tube by its order and the level of detail; 0 = a flat ribbon, -1 = left out. */
-export function sidesOf(depth: number, lod: 0 | 1): number {
+export type Lod = 0 | 1 | 2;
+
+export function sidesOf(depth: number, lod: Lod): number {
+  if (lod === 2) return depth <= 1 ? 3 : depth <= 4 ? 0 : -1;
   if (lod === 0) return depth <= 1 ? 6 : depth <= 2 ? 5 : depth <= 4 ? 3 : 0;
   return depth <= 1 ? 4 : depth <= 3 ? 3 : 0;
 }
@@ -81,7 +86,7 @@ export function sidesOf(depth: number, lod: 0 | 1): number {
 const MIN_R = 0.012;
 
 /** One variant at one level of detail, as a merged geometry with normals and a bark shade per vertex. */
-export function treeGeometry(seed: number, lod: 0 | 1): THREE.BufferGeometry {
+export function treeGeometry(seed: number, lod: Lod): THREE.BufferGeometry {
   const sk = skeleton(seed);
   // normalise to TREE_H0 tall and TREE_R0 crown radius (98th percentile of the horizontal reach)
   let zmax = 0;
@@ -102,8 +107,11 @@ export function treeGeometry(seed: number, lod: 0 | 1): THREE.BufferGeometry {
     const sides = sidesOf(b.depth, lod);
     if (sides < 0) continue;
     let pts = b.pts.map((p) => new THREE.Vector3(p.x * sx, p.y * sx, p.z * sz));
-    let radii = b.radii.map((r) => Math.max(MIN_R, r * sr));
-    if (lod === 1 && pts.length === 5) {
+    let radii = b.radii.map((r) => Math.max(MIN_R, r * sr) * (lod === 2 && b.depth >= 3 ? 2.6 : 1));
+    if (lod === 2 && pts.length === 5) {
+      pts = [pts[0], pts[4]];
+      radii = [radii[0], radii[4]];
+    } else if (lod === 1 && pts.length === 5) {
       // far: three rings a branch, the finest twigs a single straight ribbon
       const keep = b.depth >= 5 ? [0, 4] : [0, 2, 4];
       pts = keep.map((i) => pts[i]);
@@ -216,7 +224,7 @@ const frac = (x: number) => x - Math.floor(x);
 
 // The variants are built once per page and shared by every scene (a few hundred kB; never disposed).
 const shared = new Map<string, THREE.BufferGeometry>();
-function sharedGeometry(v: number, lod: 0 | 1): THREE.BufferGeometry {
+function sharedGeometry(v: number, lod: Lod): THREE.BufferGeometry {
   const k = `${v}/${lod}`;
   let g = shared.get(k);
   if (!g) shared.set(k, (g = treeGeometry(101 + v, lod)));
@@ -225,6 +233,9 @@ function sharedGeometry(v: number, lod: 0 | 1): THREE.BufferGeometry {
 
 /** Distance (m, camera to trunk) inside which a tree is drawn at LOD 0. */
 export const LOD_NEAR = 80;
+/** Distance (m) beyond which a tree is drawn at LOD 2 (no shadow). */
+export const LOD_FAR = 220;
+const LODS: Lod[] = [0, 1, 2];
 
 /**
  * All the trees of a scene: one instanced mesh per variant and level of detail. `update(eye)` moves each tree to
@@ -234,21 +245,21 @@ export class TreeField {
   readonly group = new THREE.Group();
   private meshes: THREE.InstancedMesh[][] = [];
   private lodOf: Int8Array;
-  readonly triangles: [number, number];
+  readonly triangles: [number, number, number];
 
   private depth = treeDepthMaterial();
 
   constructor(private trees: TreeInstance[], mat: THREE.Material, layer: number) {
     const per = Array.from({ length: N_VARIANTS }, (_, v) => trees.filter((t) => t.variant % N_VARIANTS === v).length);
-    const tris: [number, number] = [0, 0];
+    const tris: [number, number, number] = [0, 0, 0];
     for (let v = 0; v < N_VARIANTS; v++) {
       const row: THREE.InstancedMesh[] = [];
-      for (const lod of [0, 1] as const) {
+      for (const lod of LODS) {
         const g = sharedGeometry(v, lod);
         tris[lod] = Math.max(tris[lod], (g.index?.count ?? 0) / 3);
         const m = new THREE.InstancedMesh(g, mat, Math.max(1, per[v]));
         m.count = 0;
-        m.castShadow = true;
+        m.castShadow = lod < 2;
         m.customDepthMaterial = this.depth;
         m.receiveShadow = true;
         m.frustumCulled = false;
@@ -264,9 +275,12 @@ export class TreeField {
   }
 
   update(eye: readonly number[]): boolean {
-    const want = this.trees.map((t) => (Math.hypot(t.x - eye[0], t.y - eye[1], t.z + t.height * 0.5 - eye[2]) < LOD_NEAR ? 0 : 1));
+    const want = this.trees.map((t) => {
+      const d = Math.hypot(t.x - eye[0], t.y - eye[1], t.z + t.height * 0.5 - eye[2]);
+      return d < LOD_NEAR ? 0 : d < LOD_FAR ? 1 : 2;
+    });
     if (want.every((w, i) => w === this.lodOf[i])) return false;
-    const counts = this.meshes.map(() => [0, 0]);
+    const counts = this.meshes.map(() => [0, 0, 0]);
     const m4 = new THREE.Matrix4();
     const c = new THREE.Color();
     this.trees.forEach((t, i) => {

@@ -90,7 +90,9 @@ export function placeAt([lon, lat]: [number, number], infos: (TerrainInfo | null
   return infos.find((i) => i && lon >= i.bounds[0] && lon <= i.bounds[2] && lat >= i.bounds[1] && lat <= i.bounds[3])?.place ?? null;
 }
 
-const sourceOf = (place: string) => `terrain-${place}`;
+/** The raster-dem source the terrain of a place is drawn from. */
+export const terrainSourceId = (place: string) => `terrain-${place}`;
+const sourceOf = terrainSourceId;
 
 /** The layer right above `id` in the map's style (the hillshade goes there: over the aerial, under the data). */
 export function layerAfter(map: MLMap, id: string): string | undefined {

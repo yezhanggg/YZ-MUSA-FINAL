@@ -24,10 +24,26 @@ async function open(page: Page, l: { lot: string; tract: string }) {
   await siteSection(page).scrollIntoViewIfNeeded();
 }
 
-/** Scan the site view for the point where the cursor turns to "grab" (the unit box). */
+/** Find the point where the cursor turns to "grab" (the unit box): first around where the site view says the box's
+ *  centre is (data-unit-px, set once the map is idle), then a scan of the whole view. The full scan alone took over a
+ *  minute on a loaded machine. */
 async function findBox(page: Page) {
   const canvas = siteMap(page).locator('canvas').first();
   const bb = (await canvas.boundingBox())!;
+  const grab = async (x: number, y: number) => {
+    await page.mouse.move(x, y);
+    return (await canvas.evaluate((n) => (n as HTMLElement).style.cursor)) === 'grab';
+  };
+  await expect(siteSection(page)).toHaveAttribute('data-idle', '1', { timeout: 60_000 });
+  const px = await siteMap(page).getAttribute('data-unit-px');
+  if (px) {
+    const [cx, cy] = px.split(',').map(Number);
+    for (let r = 0; r <= 48; r += 6)
+      for (let a = 0; a < (r ? 360 : 1); a += 30) {
+        const x = bb.x + cx + r * Math.cos((a * Math.PI) / 180), y = bb.y + cy + r * Math.sin((a * Math.PI) / 180);
+        if (x > bb.x + 4 && x < bb.x + bb.width - 4 && y > bb.y + 4 && y < bb.y + bb.height - 4 && (await grab(x, y))) return { x, y };
+      }
+  }
   for (let y = bb.y + 24; y < bb.y + bb.height - 24; y += 8)
     for (let x = bb.x + 24; x < bb.x + bb.width - 64; x += 8) {
       await page.mouse.move(x, y);
@@ -43,7 +59,9 @@ test.describe('ground terrain in 3D', () => {
     await open(page, STEEP);
     await expect(siteMap(page)).toHaveAttribute('data-terrain', 'pittsburgh');
     // The steep lot turns to look across its slope, a little lower than the usual 50 degrees.
-    await expect.poll(() => siteSection(page).getAttribute('data-pitch'), { timeout: 30_000 }).toBe('60.0');
+    // It turns once the ground's tiles are in (SiteView reads the slope on the terrain source's data, not at the first
+    // idle, which waits for every aerial photo tile): allow for a loaded machine.
+    await expect.poll(() => siteSection(page).getAttribute('data-pitch'), { timeout: 60_000 }).toBe('60.0');
     await siteSection(page).getByRole('radio', { name: 'Top' }).click();
     await expect(siteMap(page)).not.toHaveAttribute('data-terrain', /./);
     await siteSection(page).getByRole('radio', { name: '3D' }).click();
@@ -60,8 +78,7 @@ test.describe('ground terrain in 3D', () => {
   test('the unit box still drags in the 3D site view with terrain on', async ({ page }) => {
     await open(page, BEACON);
     await expect(siteMap(page)).toHaveAttribute('data-terrain', 'pittsburgh');
-    await page.waitForTimeout(4000); // ground tiles, and the turn across the slope
-    const box = await findBox(page);
+    const box = await findBox(page); // waits for the view to settle (data-idle)
     expect(box, 'unit box under the cursor').not.toBeNull();
     await page.mouse.down();
     const seen: (string | null)[] = [];

@@ -14,18 +14,41 @@ const verdict = (page: Page) => page.locator('section[aria-label="Verdict"]').fi
 const title = (page: Page) => page.locator('aside[aria-label="Ask and report"] h2');
 const main = (page: Page) => page.locator('[aria-label^="Map of Pennsylvania"]');
 
-/** Find the unit box on the main map: the point near the open map's centre where the cursor turns to "grab". */
+/** Main map state the app writes for tests (MapCanvas.tsx): still and drawn, at what zoom, the unit box's centre. */
+const mapState = (page: Page) =>
+  main(page).evaluate((n) => {
+    const d = (n as HTMLElement).dataset;
+    return { idle: d.idle === '1', zoom: Number(d.zoom ?? 0), unit: d.unitPx ?? null };
+  });
+
+/** Wait until the main map has landed and drawn: still at lot zoom or closer, and the same over two reads 400 ms apart
+ *  (a flight to a lot can start up to 120 ms after the lot opens, frame.ts). With `unit`, the unit box is drawn too. */
+async function settled(page: Page, o: { unit?: boolean } = {}) {
+  let last = '';
+  await expect
+    .poll(
+      async () => {
+        const s = await mapState(page);
+        const key = JSON.stringify(s);
+        const ok = s.idle && s.zoom >= 14 && (!o.unit || !!s.unit) && key === last;
+        last = key;
+        return ok;
+      },
+      { intervals: [400], timeout: 60_000 },
+    )
+    .toBe(true);
+}
+
+/** The unit box on the main map, from where the app drew it: the point the cursor turns to "grab" over. */
 async function findBox(page: Page) {
+  await settled(page, { unit: true });
   const canvas = main(page).locator('canvas').first();
-  const l = (await page.locator('aside[aria-label="Search and map controls"]').boundingBox())!;
-  const r = (await page.locator('aside[aria-label="Ask and report"]').boundingBox())!;
-  const cx = (l.x + l.width + r.x) / 2;
-  const cy = 450;
-  for (let dy = -60; dy <= 60; dy += 4)
-    for (let dx = -60; dx <= 60; dx += 4) {
-      await page.mouse.move(cx + dx, cy + dy);
-      if ((await canvas.evaluate((n) => (n as HTMLElement).style.cursor)) === 'grab') return { x: cx + dx, y: cy + dy, canvas };
-    }
+  const m = (await main(page).boundingBox())!;
+  const [ux, uy] = (await mapState(page)).unit!.split(',').map(Number);
+  for (const [dx, dy] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [8, 8], [-8, -8]]) {
+    await page.mouse.move(m.x + ux + dx, m.y + uy + dy);
+    if ((await canvas.evaluate((n) => (n as HTMLElement).style.cursor)) === 'grab') return { x: m.x + ux + dx, y: m.y + uy + dy, canvas };
+  }
   return null;
 }
 
@@ -36,14 +59,15 @@ test.describe('linked views and selection', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/#/?view=test&lot=${LOT}&tract=${TRACT}`);
     await expect(verdict(page)).toBeVisible();
-    await page.waitForTimeout(3000); // the fly to the lot
-    const box = await findBox(page);
+    const box = await findBox(page); // waits for the fly to the lot to land
     expect(box, 'unit box under the cursor').not.toBeNull();
     await page.mouse.down();
     const seen: (string | null)[] = [];
+    // Each move is drawn on the next animation frame: wait for that frame, not a fixed pause (slow software WebGL).
     for (let i = 1; i <= 5; i++) {
+      const prev = seen[seen.length - 1] ?? null;
       await page.mouse.move(box!.x - i * 3, box!.y + i * 2);
-      await page.waitForTimeout(60);
+      await expect.poll(() => main(page).getAttribute('data-unit-at')).not.toBe(prev);
       seen.push(await main(page).getAttribute('data-unit-at'));
     }
     // During the drag: the main map moved the box several times, and the site view drew the same box.
@@ -65,7 +89,7 @@ test.describe('linked views and selection', () => {
     // second click goes to that centre.
     await openCard(page, 'Testable Lots');
     await page.locator('[data-place="pittsburgh"]').click();
-    await page.waitForTimeout(4000);
+    await settled(page); // the fly to Pittsburgh has landed and the lots are drawn
     const l = (await page.locator('aside[aria-label="Search and map controls"]').boundingBox())!;
     const r = (await page.locator('aside[aria-label="Ask and report"]').boundingBox())!;
     const xs = [0.5, 0.35, 0.65].map((f) => l.x + l.width + 12 + (r.x - l.x - l.width - 24) * f);
@@ -81,7 +105,7 @@ test.describe('linked views and selection', () => {
     }
     expect(opened, 'a lot opened').toBe(true);
     const picked = await title(page).innerText();
-    await page.waitForTimeout(2500); // the fly to the lot ends with the clicked point in the middle
+    await settled(page); // the fly to the lot ends with the clicked point in the middle
     const r2 = (await page.locator('aside[aria-label="Ask and report"]').boundingBox())!;
     const cx = (l.x + l.width + r2.x) / 2;
     // The unit box may sit at the centre: a press there is a drag, not a pick. Step off it inside the same lot.
