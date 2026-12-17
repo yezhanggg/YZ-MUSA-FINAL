@@ -3,11 +3,13 @@
 // The lot record holds the rules, the buildable ground (setbacks and spacing from the house already cut out)
 // and the pipeline's own best fit. This module tests the user's own size, height and position against them,
 // so dragging a size gives an answer at once without a server. The box test is fitBox.ts on the saved
-// buildable polygon. Distances to lot lines and the house only explain a failure. They never overrule the
-// polygon, which went through the exact geometry in the pipeline.
-import { fitBox, type BoxSpec } from '../fitBox.js';
-import { areaFeet, boxToArea, boxToLine, centroid, bounds, frameOf, lineAngle, lineFeet, longSideAngle, type Frame, type Poly, type Pt } from './geometry.js';
+// buildable polygon. The distances to the lot lines (with the setback each line was cut with: lineNeeds), the house
+// and the neighbors' buildings are measured too, for every spot: the saved polygon is simplified and the box is tested
+// a little smaller, so a spot may creep a few tenths of a foot past them, and a shortfall over TOL_FT fails.
+import { boxCorners, fitBox, type BoxSpec } from '../fitBox.js';
+import { areaFeet, boxToArea, boxToAreaClosest, boxToLine, boxToLineClosest, centroid, bounds, frameOf, inPoly, lineAngle, lineFeet, longSideAngle, type Frame, type Poly, type Pt } from './geometry.js';
 import { APPROVAL_PATHS, type AduType, type ApprovalPath, type Citation, type FitResult, type LotRecord, type Rules, type Scenario, SCENARIOS } from './types.js';
+import { nearBuildings } from './near.js';
 import { SCENARIO_PHRASE, SCENARIO_TITLE, TYPE_LABEL, ftText, isNum, largestText, overCeiling, pctText, sqftText } from './words.js';
 
 // Mirrors pipeline/fit.py so the browser and the pipeline agree.
@@ -28,6 +30,8 @@ const SEARCH_POINTS = 900;
 const OUTLINE_SLACK_FT = 0.25;
 /** Fine steps around the pipeline's own spot, where a tight yard leaves only tenths of a foot to spare. */
 const NEAR_STEPS = [-1, -0.5, -0.25, 0, 0.25, 0.5, 1];
+/** Finest grid step for the honest miss box (missRing), ft. */
+const MISS_STEP_FT = 2;
 
 export type Status = 'fits' | 'fits_with_changes' | 'does_not_fit' | 'not_allowed' | 'check_needed';
 
@@ -413,6 +417,25 @@ interface Ground {
   frame: Frame;
   keep: Poly[];
   clear: Poly[];
+  /** Other lots' buildings next to this lot (near.ts), local feet. The buildable ground does not cut them out. */
+  others: Poly[];
+  /** How far the unit keeps from them, ft (neighborGapFt). */
+  otherGap: number;
+  /** This lot's main buildings, local feet, and the distance the rule asks from them (null: no number to check). */
+  mains: Poly[];
+  separation: number | null;
+  /** The lot lines with their setbacks (lineNeeds), local feet. Empty without rules. */
+  lines: LineNeed[];
+}
+
+/**
+ * The space a unit keeps from a neighbor's building. A building on the next lot normally stands past the lot line, so
+ * the setbacks already keep the unit away. Where its outline reaches over the line into this yard (or the setback is
+ * smaller than this), the unit keeps from its wall the distance under which a wall must be fire rated (IRC R302.1,
+ * 5 ft), as if the lot line ran along that wall. An assumption: the rule files give no number for it.
+ */
+export function neighborGapFt(rules: Rules | undefined): number {
+  return rules ? fireWallFt(rules) : FIRE_WALL_FT;
 }
 
 function groundOf(lot: LotRecord, scenario: Scenario): Ground {
@@ -420,7 +443,28 @@ function groundOf(lot: LotRecord, scenario: Scenario): Ground {
   const b = lot.buildable[scenario];
   const keep = b?.keep ? areaFeet(b.keep, frame) : [];
   const clear = b?.clear ? areaFeet(b.clear, frame) : keep;
-  return { frame, keep, clear };
+  const others = nearBuildings(lot).flatMap((g) => areaFeet(g, frame));
+  const rules = lot.rules[scenario];
+  const sep = rules?.separation_ft;
+  return {
+    frame, keep, clear, others, otherGap: neighborGapFt(rules),
+    mains: mainBuildings(lot).flatMap((b) => areaFeet(b.polygon, frame)),
+    separation: rules && isNum(sep) && sep > 0 && !unchecked(rules, 'separation_ft') ? sep : null,
+    lines: rules ? lineNeeds(lot, rules, frame) : [],
+  };
+}
+
+/**
+ * The spacing the buildable ground does not hold on its own. The distance from the house is cut out of the ground in
+ * the pipeline, but the saved outline is simplified and the box is tested a little smaller (OUTLINE_SLACK_FT), so a
+ * tight yard can let it creep up to 0.6 ft inside that distance: it is measured here too, for every spot (kept or
+ * cleared ground, asked or found). The neighbors' buildings are not in the ground at all (near.ts).
+ */
+function spaced(g: Ground, box: BoxSpec): boolean {
+  if (g.separation !== null && g.mains.length && boxToArea(box, g.mains) < g.separation - TOL_FT) return false;
+  // The setbacks too: the ground holds them, up to the same creep. A spot judged "fits" never reads short of one.
+  if (setbackLines(g.lines).some((l) => boxToLine(box, l.line) < l.need - TOL_FT)) return false;
+  return !g.others.length || boxToArea(box, g.others) >= g.otherGap - TOL_FT;
 }
 
 /** Direction of the first front lot line, the pipeline's default unit direction. */
@@ -444,8 +488,9 @@ const slack = (b: BoxSpec): BoxSpec => ({ ...b, width: b.width - 2 * OUTLINE_SLA
 
 const sideSorted = (u: UnitInput): [number, number] => [Math.min(u.width_ft, u.depth_ft), Math.max(u.width_ft, u.depth_ft)];
 
-/** First fitting box among the candidate centers and angles, else the fitting box with the most room. */
-function search(polys: Poly[], short: number, long: number, angles: number[], firsts: Pt[]): { box: BoxSpec; clearance: number } | null {
+/** First fitting box among the candidate centers and angles, else the fitting box with the most room. `ok` is the
+ *  test the ground cannot hold (the neighbors' buildings). */
+function search(polys: Poly[], short: number, long: number, angles: number[], firsts: Pt[], ok: (b: BoxSpec) => boolean): { box: BoxSpec; clearance: number } | null {
   if (!polys.length) return null;
   for (const [x0, y0] of firsts) {
     for (const dx of NEAR_STEPS) {
@@ -453,7 +498,7 @@ function search(polys: Poly[], short: number, long: number, angles: number[], fi
         for (const angle of angles) {
           const box = { x: x0 + dx, y: y0 + dy, width: short, depth: long, angle };
           const r = fitBox(polys, slack(box));
-          if (r.fits) return { box, clearance: r.clearance };
+          if (r.fits && ok(box)) return { box, clearance: r.clearance };
         }
       }
     }
@@ -466,18 +511,27 @@ function search(polys: Poly[], short: number, long: number, angles: number[], fi
       for (const angle of angles) {
         const box = { x, y, width: short, depth: long, angle };
         const r = fitBox(polys, slack(box));
-        if (r.fits && (!best || r.clearance > best.clearance)) best = { box, clearance: r.clearance };
+        if (r.fits && (!best || r.clearance > best.clearance) && ok(box)) best = { box, clearance: r.clearance };
       }
     }
   }
   return best;
 }
 
-function place(lot: LotRecord, unit: UnitInput, g: Ground, stored: FitResult | undefined): Placement | null {
+/**
+ * Where the unit goes: the user's spot when it fits there (keeping sheds and trees, else clearing them), else the
+ * pipeline's spot or the roomiest one. Every spot keeps the distance from the house and from the neighbors' buildings
+ * (spaced; `ignoreOthers` drops the neighbors, to tell whether they are what blocks the unit).
+ */
+function place(lot: LotRecord, unit: UnitInput, g: Ground, stored: FitResult | undefined, ignoreOthers = false): Placement | null {
   const [short, long] = sideSorted(unit);
   if (!(short > 0) || !(long > 0)) return null;
   const angle = unitAngle(lot, unit, g, stored);
-  const try1 = (polys: Poly[], box: BoxSpec) => fitBox(polys, slack(box));
+  const ok = (box: BoxSpec) => spaced(ignoreOthers ? { ...g, others: [] } : g, box);
+  const try1 = (polys: Poly[], box: BoxSpec) => {
+    const r = fitBox(polys, slack(box));
+    return { fits: r.fits && ok(box), clearance: r.clearance };
+  };
 
   if (unit.position !== 'best') {
     const [x, y] = g.frame.toFeet([unit.position.lon, unit.position.lat]);
@@ -490,10 +544,51 @@ function place(lot: LotRecord, unit: UnitInput, g: Ground, stored: FitResult | u
   const firsts: Pt[] = [];
   if (stored?.spot) firsts.push(centroid(areaFeet(stored.spot, g.frame)));
   const angles = [angle, angle + 90];
-  const keep = search(g.keep, short, long, angles, firsts);
+  const keep = search(g.keep, short, long, angles, firsts, ok);
   if (keep) return { ...keep, where: 'best', needsClearing: false };
-  const clear = g.clear === g.keep ? null : search(g.clear, short, long, angles, firsts);
+  const clear = g.clear === g.keep ? null : search(g.clear, short, long, angles, firsts, ok);
   return clear ? { ...clear, where: 'best', needsClearing: true } : null;
+}
+
+/**
+ * Where to draw a unit that has no spot (an honest miss): the box the user asked for, put where it stands clear of
+ * every building (this lot's and the neighbors', at least 1 ft) and as far inside the lot as it gets, near the open
+ * yard. It is drawn as a miss, never as a fit. For a unit whose verdict has no spot (`placed` null); null when no
+ * such place exists (draw no box). Lon / lat ring, closed.
+ */
+export function missRing(lot: LotRecord, unit: UnitInput): Pt[] | null {
+  if (unit.type !== 'detached_new' || !lot.rules[unit.scenario]) return null;
+  const [short, long] = sideSorted(unit);
+  if (!(short > 0) || !(long > 0)) return null;
+  const stored = lot.fit[unit.scenario]?.[unit.type];
+  const g = groundOf(lot, unit.scenario);
+  const lotPolys = areaFeet(lot.lot.polygon, g.frame);
+  const blocks = [...lot.buildings.flatMap((b) => areaFeet(b.polygon, g.frame)), ...g.others];
+  const yard = g.clear.length ? g.clear : g.keep;
+  const anchor = stored?.spot ? centroid(areaFeet(stored.spot, g.frame)) : yard.length ? centroid(yard) : centroid(lotPolys);
+  const angle = unitAngle(lot, unit, g, stored);
+  const need = lot.rules[unit.scenario]?.separation_ft;
+  const cap = isNum(need) && need > 0 ? need : 10;
+  const [x0, y0, x1, y1] = bounds(lotPolys);
+  const step = Math.max(MISS_STEP_FT, Math.sqrt(((x1 - x0) * (y1 - y0)) / SEARCH_POINTS));
+  let best: { box: BoxSpec; score: number } | null = null;
+  for (let x = x0; x <= x1; x += step) {
+    for (let y = y0; y <= y1; y += step) {
+      for (const a of [angle, angle + 90]) {
+        const box = { x, y, width: short, depth: long, angle: a };
+        const corners = boxCorners(box);
+        const inLot = corners.filter((c) => lotPolys.some((p) => inPoly(c, p))).length + (lotPolys.some((p) => inPoly([x, y], p)) ? 1 : 0);
+        if (inLot < 1) continue;
+        const gap = blocks.length ? boxToArea(box, blocks) : Infinity;
+        if (gap < 1) continue;
+        const score = inLot * 1000 + Math.min(gap, cap) * 10 - Math.hypot(x - anchor[0], y - anchor[1]) / 10;
+        if (!best || score > best.score) best = { box, score };
+      }
+    }
+  }
+  if (!best) return null;
+  const ring = boxCorners(best.box).map((c) => g.frame.toLonLat(c));
+  return [...ring, ring[0]];
 }
 
 /** The asked box, for the distance checks when nothing fits there. */
@@ -507,13 +602,16 @@ function askedBox(unit: UnitInput, g: Ground, angle: number): BoxSpec | null {
 // ------------------------------------------------------------------ setback and spacing checks
 interface Distances {
   /** Worst margin per lot line role: distance, required. */
-  roles: { role: 'front' | 'rear' | 'side'; dist: number; need: number; key: string }[];
+  roles: { role: 'front' | 'rear' | 'side'; dist: number; need: number; key: string; partyWall: boolean }[];
   /** Lot line roles whose setback the rule file gives no number for (not checked). */
   unchecked: ('front' | 'rear' | 'side')[];
   house: number | null;
   /** Overlaps a garage or other hard building. */
   hardOverlap: boolean;
   lotLine: number | null;
+  /** Distance to the nearest neighbor's building (near.ts), and the space it needs. Null with none on file. */
+  other: number | null;
+  otherGap: number;
 }
 
 /** Rule key and value of the setback for one lot line role. Newer records name the rear one that applies. */
@@ -526,17 +624,53 @@ function setbackFor(role: 'front' | 'rear' | 'side', lot: LotRecord, rules: Rule
   return { key, need };
 }
 
-function distances(lot: LotRecord, rules: Rules, box: BoxSpec, f: Frame): Distances {
+/** Side street lot lines (Allentown, build_lots.classify_abc): an outbuilding keeps no closer than the house, stored
+ *  as that line's own setback. The record keeps only the note, not which line, so these numbers are the candidates. */
+const SIDE_STREET_RE = /side street lot line: an outbuilding keeps ([\d.]+) ft/;
+
+/** One lot line, local feet, with the setback the pipeline cut the buildable ground with. */
+interface LineNeed {
+  role: 'front' | 'rear' | 'side';
+  line: Pt[];
+  key: string;
+  /** Null: no number to check (unchecked, or none in the rule file). */
+  need: number | null;
+  /** A side line shared with an attached neighbor: no side yard there (pipeline mark_party_walls, 0 ft). */
+  partyWall: boolean;
+}
+
+/**
+ * The setback of each lot line, as the pipeline applied it (fit.buildable_area): the rule's number for the line's role,
+ * except a party wall (0 ft: no side yard) and a side street line (the house's own distance from it, at most the
+ * rule's side number). Measuring against the plain role number made a row house's yard read "0 ft from the side lot
+ * line, the rule asks for 10 ft" on ground the pipeline left open on purpose.
+ */
+function lineNeeds(lot: LotRecord, rules: Rules, f: Frame): LineNeed[] {
+  const street = (lot.lot.shape_notes ?? []).map((n) => SIDE_STREET_RE.exec(n)).filter((m): m is RegExpExecArray => !!m).map((m) => Number(m[1]));
+  return (lot.lot.edges ?? []).map((e) => {
+    const { key, need: rule } = setbackFor(e.role, lot, rules);
+    let need = !isNum(rule) || unchecked(rules, key) ? null : rule;
+    const partyWall = e.role === 'side' && !!e.party_wall;
+    if (need !== null && partyWall) need = 0;
+    else if (need !== null && e.role === 'side' && street.length && (e.length_ft ?? Infinity) >= 15) need = Math.min(need, ...street);
+    return { role: e.role, line: lineFeet(e.line, f), key, need, partyWall };
+  });
+}
+
+/** The lot lines' setbacks the buildable ground should already hold, with numbers (for spaced). */
+const setbackLines = (lines: LineNeed[]) => lines.filter((l): l is LineNeed & { need: number } => l.need !== null && l.need > 0);
+
+function distances(lot: LotRecord, rules: Rules, box: BoxSpec, f: Frame, g?: Ground): Distances {
   const roles: Distances['roles'] = [];
   let lotLine: number | null = null;
-  for (const e of lot.lot.edges ?? []) {
-    const d = boxToLine(box, lineFeet(e.line, f));
+  for (const e of g?.lines ?? lineNeeds(lot, rules, f)) {
+    const d = boxToLine(box, e.line);
     lotLine = lotLine === null ? d : Math.min(lotLine, d);
-    const { key, need } = setbackFor(e.role, lot, rules);
-    if (!isNum(need) || unchecked(rules, key)) continue;
+    const { key, need, partyWall } = e;
+    if (need === null) continue;
     const prev = roles.find((r) => r.role === e.role);
-    if (!prev) roles.push({ role: e.role, dist: d, need, key });
-    else if (d - need < prev.dist - prev.need) Object.assign(prev, { dist: d, need });
+    if (!prev) roles.push({ role: e.role, dist: d, need, key, partyWall });
+    else if (d - need < prev.dist - prev.need) Object.assign(prev, { dist: d, need, partyWall });
   }
   if (lotLine === null) {
     // No classified edges: measure to the lot outline itself.
@@ -551,7 +685,75 @@ function distances(lot: LotRecord, rules: Rules, box: BoxSpec, f: Frame): Distan
     house,
     hardOverlap: hard.some((b) => boxToArea(slack(box), areaFeet(b.polygon, f)) === 0),
     lotLine,
+    other: g?.others.length ? boxToArea(box, g.others) : null,
+    otherGap: g?.otherGap ?? neighborGapFt(rules),
   };
+}
+
+// ------------------------------------------------------------------ the distances, drawn
+/** One measured distance and where it runs: `from` on the unit's outline, `to` on the lot line or the house (feet,
+ *  in `frame`). No points when the two touch or overlap. */
+export interface MeasuredGap {
+  dist: number;
+  from: Pt | null;
+  to: Pt | null;
+  /** The lot line's role, for a lot line (null when the lot lines are not classified). */
+  role?: 'front' | 'rear' | 'side' | null;
+}
+
+export interface UnitMeasures {
+  frame: Frame;
+  /** The box the setback and spacing checks measure (the one drawn on the site view), local feet. */
+  box: BoxSpec;
+  /** Its corners, counterclockwise (feet). */
+  corners: Pt[];
+  /** The nearest lot line. */
+  lotLine: MeasuredGap | null;
+  /** The lot line the Setbacks check shows (its value), when it is not the nearest one. */
+  setback: MeasuredGap | null;
+  /** The main house (the Distance from the house check's value). */
+  house: MeasuredGap | null;
+}
+
+/**
+ * The distances the Setbacks and Distance from the house checks measure for a new backyard unit, with the points
+ * they run between, for drawing them. Same box (the user's spot, else the tool's), same functions, same numbers.
+ * Null for other unit types, a lot without rules, or no spot.
+ */
+export function unitMeasures(lot: LotRecord, unit: UnitInput): UnitMeasures | null {
+  const rules = lot.rules[unit.scenario];
+  if (unit.type !== 'detached_new' || !rules) return null;
+  const stored = lot.fit[unit.scenario]?.[unit.type];
+  const g = groundOf(lot, unit.scenario);
+  const p = place(lot, unit, g, stored);
+  const asked = askedBox(unit, g, unitAngle(lot, unit, g, stored));
+  const box = asked ?? p?.box ?? null;
+  if (!box) return null;
+  const d = distances(lot, rules, box, g.frame, g);
+  const gap = (c: { d: number; a: Pt | null; b: Pt | null } | null, role?: MeasuredGap['role']): MeasuredGap | null =>
+    c && Number.isFinite(c.d) ? { dist: c.d, from: c.d > 0 ? c.a : null, to: c.d > 0 ? c.b : null, role } : null;
+  const edges = (lot.lot.edges ?? []).map((e) => ({ role: e.role, c: boxToLineClosest(box, lineFeet(e.line, g.frame)) }));
+  let lotLine: MeasuredGap | null = null;
+  if (edges.length) {
+    const e = edges.find((x) => x.c && x.c.d === d.lotLine);
+    lotLine = e ? gap(e.c, e.role) : null;
+  } else {
+    const rings = areaFeet(lot.lot.polygon, g.frame).flat();
+    const c = rings.map((r) => boxToLineClosest(box, r)).find((x) => x && x.d === d.lotLine) ?? null;
+    lotLine = gap(c, null);
+  }
+  const worst = d.roles.slice().sort((a, b) => a.dist - a.need - (b.dist - b.need))[0];
+  let setback: MeasuredGap | null = null;
+  if (worst && worst.dist !== d.lotLine) {
+    const e = edges.find((x) => x.role === worst.role && x.c && x.c.d === worst.dist);
+    setback = e ? gap(e.c, e.role) : null;
+  }
+  let house: MeasuredGap | null = null;
+  if (d.house !== null) {
+    const c = mainBuildings(lot).map((b) => boxToAreaClosest(box, areaFeet(b.polygon, g.frame))).find((x) => x.d === d.house) ?? null;
+    house = gap(c);
+  }
+  return { frame: g.frame, box, corners: boxCorners(box), lotLine, setback, house };
 }
 
 const ROLE_WORD = { front: 'front', rear: 'rear', side: 'side' } as const;
@@ -568,9 +770,12 @@ function setbackCheck(lot: LotRecord, rules: Rules, d: Distances | null, inside:
   const worst = d?.roles.slice().sort((a, b) => a.dist - a.need - (b.dist - b.need))[0];
   const failed = worst && worst.dist < worst.need - TOL_FT ? worst : undefined;
   const open = d?.unchecked ?? uncheckedRoles(lot, rules);
-  let pass: boolean | null = inside ? true : d ? !failed : null;
+  // A measured shortfall fails even inside the buildable ground: the ground and the measure use the same setbacks
+  // (lineNeeds), so the two can only disagree by the outline's creep, which TOL_FT covers.
+  let pass: boolean | null = failed ? false : inside ? true : d ? true : null;
   let text: string;
   if (failed) text = `It is ${ftText(failed.dist)} from the ${ROLE_WORD[failed.role]} lot line. The rule asks for ${ftText(failed.need)}.`;
+  else if (worst?.partyWall && worst.need === 0) text = `Closest lot line: ${ftText(worst.dist)} from a side line shared with the attached house next door (a party wall), where there is no side yard.`;
   else if (worst) text = `Closest lot line: ${ftText(worst.dist)} from the ${ROLE_WORD[worst.role]} line, ${ftText(worst.need)} needed.`;
   else if (inside) text = 'It stays out of the setbacks.';
   else text = d ? 'The lot lines are not classified here, so setbacks could not be measured.' : 'There is no spot to measure from.';
@@ -585,6 +790,12 @@ function setbackCheck(lot: LotRecord, rules: Rules, d: Distances | null, inside:
 }
 
 function separationCheck(rules: Rules, d: Distances | null, inside: boolean): VerdictCheck {
+  // A neighbor's building over the lot line: the buildable ground does not cut it out, so it is tested here even
+  // inside the ground (a spot the tool found never comes this close).
+  if (d && isNum(d.other) && d.other < d.otherGap - TOL_FT) {
+    const text = d.other <= 0 ? "It overlaps a neighbor's building." : `It is ${ftText(d.other)} from a neighbor's building. Keep at least ${ftText(d.otherGap)} from it.`;
+    return check(rules, { key: 'separation', label: 'Distance from the house', pass: false, value: d.house, limit: rules.separation_ft, unit: 'ft', text, rule_key: 'separation_ft' });
+  }
   if (unchecked(rules, 'separation_ft') && !d?.hardOverlap) {
     // The rule file gives no distance from the house: the build used 0 ft, so this is not checked.
     const dist = d?.house ?? null;
@@ -1003,6 +1214,10 @@ interface Ground3 {
   lotLine: number | null;
   /** "Move it" or "remove the shed" when the unit fits only that way. */
   change: string | null;
+  /** No spot: the open yard has room, but only too close to a neighbor's building. */
+  nearNeighbor: boolean;
+  /** No spot: whether the pipeline's largest size (its own width and depth) finds one, so "make it smaller" helps. */
+  smallerFits: boolean;
 }
 
 /** Room, setbacks and spacing for a new backyard unit. */
@@ -1014,12 +1229,20 @@ function groundChecks(lot: LotRecord, rules: Rules, unit: UnitInput, stored: Fit
   // Inside the buildable ground at the spot being judged: setbacks and spacing hold by construction.
   const inside = !!p && !p.needsClearing && (p.where === 'asked' || unit.position === 'best');
   const measured = asked ?? p?.box ?? null;
-  const d = measured ? distances(lot, rules, measured, g.frame) : null;
-  const lotLine = p ? distances(lot, rules, p.box, g.frame).lotLine : (d?.lotLine ?? null);
+  const d = measured ? distances(lot, rules, measured, g.frame, g) : null;
+  const lotLine = p ? distances(lot, rules, p.box, g.frame, g).lotLine : (d?.lotLine ?? null);
   // The open rectangle the yard holds, before any size rule trims it.
   const largest = stored?.checks.room?.value ?? stored?.largest_sqft ?? null;
+  // No spot, and neighbors' buildings on file: is it them that block it, and does the pipeline's smaller size still
+  // find a spot clear of them? (The pipeline's largest size does not know the neighbors.)
+  const nearNeighbor = !p && g.others.length > 0 && !!place(lot, unit, g, stored, true);
+  let smallerFits = true;
+  if (!p && g.others.length > 0 && stored && isNum(stored.width_ft) && isNum(stored.depth_ft) && stored.width_ft > 0 && stored.depth_ft > 0) {
+    smallerFits = !!place(lot, { ...unit, width_ft: Math.floor(stored.width_ft), depth_ft: Math.floor(stored.depth_ft), position: 'best' }, g, stored);
+  }
   let roomText: string;
-  if (!p) roomText = isNum(largest) && largest > 0 ? `It is too big for the open yard. The largest spot is about ${sqftText(largest)}.` : 'There is no open space left in the yard.';
+  if (!p && nearNeighbor) roomText = `The open yard has room for it only too close to a neighbor's building (keep ${ftText(g.otherGap)} from it).`;
+  else if (!p) roomText = isNum(largest) && largest > 0 && smallerFits ? `It is too big for the open yard. The largest spot is about ${sqftText(largest)}.` : 'There is no open space left in the yard.';
   else if (p.needsClearing) roomText = 'It fits only if a shed or trees go.';
   else if (inside) roomText = 'It fits in the open yard.';
   else roomText = 'It does not fit where you put it, but it fits elsewhere on the lot.';
@@ -1032,6 +1255,8 @@ function groundChecks(lot: LotRecord, rules: Rules, unit: UnitInput, stored: Fit
     placed: p ? placedOf(p, g.frame) : null,
     lotLine,
     change: parts.length ? parts.join(' ') : null,
+    nearNeighbor,
+    smallerFits,
   };
 }
 
@@ -1121,7 +1346,7 @@ export function unitVerdict(lot: LotRecord, unit: UnitInput): UnitVerdict {
   let changes: string[] = [];
   if (ground?.change) changes.push(ground.change);
   const roomFailed = failed.some((c) => c.key === 'room');
-  if (roomFailed && unit.type === 'detached_new' && !placed && stored.fits && stored.largest_sqft > 0) {
+  if (roomFailed && unit.type === 'detached_new' && !placed && stored.fits && stored.largest_sqft > 0 && ground?.smallerFits !== false) {
     changes.push(`Make the footprint ${sqftText(Math.floor(stored.largest_sqft))} or less.`);
   }
   for (const c of failed) {
@@ -1149,7 +1374,9 @@ export function unitVerdict(lot: LotRecord, unit: UnitInput): UnitVerdict {
 
   const first = LIMIT_ORDER.map((k) => failed.find((c) => c.key === k)).find((c): c is VerdictCheck => !!c);
   let limit: Limit;
-  if (status === 'does_not_fit' && roomFailed && unit.type === 'detached_new') limit = { code: stored.limiting, text: limitText(stored.limiting, rules, stored) };
+  // The pipeline's limit, unless the neighbors' buildings (which it does not know) are what leaves no spot.
+  const neighborsBlock = !!ground && (ground.nearNeighbor || !ground.smallerFits);
+  if (status === 'does_not_fit' && roomFailed && unit.type === 'detached_new' && !neighborsBlock) limit = { code: stored.limiting, text: limitText(stored.limiting, rules, stored) };
   else if (first) limit = { code: first.key, text: first.text };
   else if (status === 'check_needed') limit = { code: unknown[0].key === 'share_of_house' ? 'house_size_unknown' : 'unknown', text: unknown[0].text };
   else limit = { code: stored.limiting, text: limitText(stored.limiting, rules, stored) };
