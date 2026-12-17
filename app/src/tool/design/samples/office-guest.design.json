@@ -1,0 +1,896 @@
+{
+ "version": 1,
+ "id": "sample-office",
+ "name": "Home office + guest",
+ "footprint": {
+  "stories": 1,
+  "ceiling": 2.74,
+  "floorDepth": 0.3,
+  "roof": {
+   "form": "gable",
+   "pitchDeg": 35,
+   "ridgeAxis": "y",
+   "overhang": 0.35
+  },
+  "w": 4.8768,
+  "d": 9.144
+ },
+ "walls": [
+  {
+   "id": "office-w0",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "b": {
+    "x": 4.8018,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "office-w1",
+   "level": 0,
+   "a": {
+    "x": 4.8018,
+    "y": 0.075
+   },
+   "b": {
+    "x": 4.8018,
+    "y": 9.069
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "office-w2",
+   "level": 0,
+   "a": {
+    "x": 4.8018,
+    "y": 9.069
+   },
+   "b": {
+    "x": 0.075,
+    "y": 9.069
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "office-w3",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 9.069
+   },
+   "b": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "office-w4",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 3.55
+   },
+   "b": {
+    "x": 4.8018,
+    "y": 3.55
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  },
+  {
+   "id": "office-w5",
+   "level": 0,
+   "a": {
+    "x": 3,
+    "y": 0.075
+   },
+   "b": {
+    "x": 3,
+    "y": 2.55
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  },
+  {
+   "id": "office-w6",
+   "level": 0,
+   "a": {
+    "x": 3,
+    "y": 2.55
+   },
+   "b": {
+    "x": 4.8018,
+    "y": 2.55
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  }
+ ],
+ "openings": [
+  {
+   "id": "office-o0",
+   "wallId": "office-w6",
+   "kind": "door",
+   "type": "door.pocket",
+   "t": 0.55,
+   "width": 0.762,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "a"
+  },
+  {
+   "id": "office-o1",
+   "wallId": "office-w1",
+   "kind": "window",
+   "type": "window.awning",
+   "t": 2.045,
+   "width": 0.6096,
+   "sill": 1.5,
+   "height": 0.508
+  },
+  {
+   "id": "office-o2",
+   "wallId": "office-w0",
+   "kind": "window",
+   "type": "window.awning",
+   "t": 1.475,
+   "width": 1.2192,
+   "sill": 1.5,
+   "height": 0.508
+  },
+  {
+   "id": "office-o3",
+   "wallId": "office-w3",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 7.819,
+   "width": 0.762,
+   "sill": 0.914,
+   "height": 1.2192
+  },
+  {
+   "id": "office-o4",
+   "wallId": "office-w4",
+   "kind": "door",
+   "type": "door.single",
+   "t": 2.125,
+   "width": 0.813,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": true,
+   "hinge": "b"
+  },
+  {
+   "id": "office-o5",
+   "wallId": "office-w3",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 4.402,
+   "width": 0.762,
+   "sill": 1.22,
+   "height": 0.9144
+  },
+  {
+   "id": "office-o6",
+   "wallId": "office-w1",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 6.425,
+   "width": 0.9144,
+   "sill": 0.914,
+   "height": 1.2192
+  },
+  {
+   "id": "office-o7",
+   "wallId": "office-w2",
+   "kind": "window",
+   "type": "window.picture",
+   "t": 1.4018,
+   "width": 1.2192,
+   "sill": 1.45,
+   "height": 0.762
+  },
+  {
+   "id": "office-o8",
+   "wallId": "office-w3",
+   "kind": "window",
+   "type": "window.doublehung",
+   "t": 1.469,
+   "width": 0.762,
+   "sill": 0.762,
+   "height": 1.524
+  },
+  {
+   "id": "office-o9",
+   "wallId": "office-w2",
+   "kind": "door",
+   "type": "door.entry",
+   "t": 3.5018,
+   "width": 0.914,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "b"
+  }
+ ],
+ "items": [
+  {
+   "id": "office-i0",
+   "type": "bath.shower",
+   "level": 0,
+   "pos": {
+    "x": 3.5072,
+    "y": 0.6072
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.9144,
+    "d": 0.9144,
+    "h": 2.032
+   },
+   "elev": 0,
+   "finish": "metal.black"
+  },
+  {
+   "id": "office-i1",
+   "type": "bath.vanity",
+   "level": 0,
+   "pos": {
+    "x": 4.3456,
+    "y": 0.4294
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.7624,
+    "d": 0.5588,
+    "h": 1.08
+   },
+   "elev": 0,
+   "finish": "cabinet.slab.oak"
+  },
+  {
+   "id": "office-i2",
+   "type": "bath.mirror",
+   "level": 0,
+   "pos": {
+    "x": 4.3456,
+    "y": 0.1627
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.6096,
+    "d": 0.0254,
+    "h": 0.813
+   },
+   "elev": 1.15
+  },
+  {
+   "id": "office-i3",
+   "type": "bath.toilet",
+   "level": 0,
+   "pos": {
+    "x": 4.3712,
+    "y": 1.55
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.4826,
+    "d": 0.7112,
+    "h": 0.787
+   },
+   "elev": 0
+  },
+  {
+   "id": "office-i4",
+   "type": "bath.towel",
+   "level": 0,
+   "pos": {
+    "x": 3.1008,
+    "y": 1.95
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.6096,
+    "d": 0.1016,
+    "h": 0.5
+   },
+   "elev": 1.1,
+   "finish": "fabric.linen"
+  },
+  {
+   "id": "office-i5",
+   "type": "bed.queen",
+   "level": 0,
+   "pos": {
+    "x": 1.55,
+    "y": 1.2422
+   },
+   "rot": 0,
+   "size": {
+    "w": 1.6002,
+    "d": 2.1844,
+    "h": 1.168
+   },
+   "elev": 0,
+   "finish": "fabric.linen"
+  },
+  {
+   "id": "office-i6",
+   "type": "nightstand",
+   "level": 0,
+   "pos": {
+    "x": 0.4959,
+    "y": 0.3532
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.508,
+    "d": 0.4064,
+    "h": 0.61
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "office-i7",
+   "type": "nightstand",
+   "level": 0,
+   "pos": {
+    "x": 2.6041,
+    "y": 0.3532
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.508,
+    "d": 0.4064,
+    "h": 0.61
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "office-i8",
+   "type": "light.sconce",
+   "level": 0,
+   "pos": {
+    "x": 0.4959,
+    "y": 0.2516
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.1524,
+    "d": 0.2032,
+    "h": 0.3
+   },
+   "elev": 1.25,
+   "finish": "metal.brass"
+  },
+  {
+   "id": "office-i9",
+   "type": "light.sconce",
+   "level": 0,
+   "pos": {
+    "x": 2.6041,
+    "y": 0.2516
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.1524,
+    "d": 0.2032,
+    "h": 0.3
+   },
+   "elev": 1.25,
+   "finish": "metal.brass"
+  },
+  {
+   "id": "office-i10",
+   "type": "dresser",
+   "level": 0,
+   "pos": {
+    "x": 0.962,
+    "y": 3.2587
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 1.524,
+    "d": 0.4826,
+    "h": 0.813
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "office-i11",
+   "type": "art.frame",
+   "level": 0,
+   "pos": {
+    "x": 0.962,
+    "y": 3.4873
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 0.6096,
+    "d": 0.0254,
+    "h": 0.813
+   },
+   "elev": 1.3
+  },
+  {
+   "id": "office-i12",
+   "type": "plant.fiddle",
+   "level": 0,
+   "pos": {
+    "x": 4.35,
+    "y": 3.1
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.7,
+    "d": 0.7,
+    "h": 1.7
+   },
+   "elev": 0
+  },
+  {
+   "id": "office-i13",
+   "type": "rug.rect",
+   "level": 0,
+   "pos": {
+    "x": 1.55,
+    "y": 1.975
+   },
+   "rot": 0,
+   "size": {
+    "w": 2.2,
+    "d": 1.55,
+    "h": 0.02
+   },
+   "elev": 0,
+   "finish": "fabric.wool"
+  },
+  {
+   "id": "office-i14",
+   "type": "kitchen.fridge24",
+   "level": 0,
+   "pos": {
+    "x": 0.5055,
+    "y": 3.905
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.61,
+    "d": 0.711,
+    "h": 1.727
+   },
+   "elev": 0
+  },
+  {
+   "id": "office-i15",
+   "type": "kitchen.sink",
+   "level": 0,
+   "pos": {
+    "x": 0.4675,
+    "y": 4.667
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.914,
+    "d": 0.635,
+    "h": 1.27
+   },
+   "elev": 0,
+   "finish": "cabinet.slab.oak"
+  },
+  {
+   "id": "office-i16",
+   "type": "kitchen.range",
+   "level": 0,
+   "pos": {
+    "x": 0.48,
+    "y": 5.505
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.762,
+    "d": 0.66,
+    "h": 0.965
+   },
+   "elev": 0
+  },
+  {
+   "id": "office-i17",
+   "type": "kitchen.drawers",
+   "level": 0,
+   "pos": {
+    "x": 0.4675,
+    "y": 6.1145
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.457,
+    "d": 0.635,
+    "h": 0.914
+   },
+   "elev": 0,
+   "finish": "cabinet.slab.oak"
+  },
+  {
+   "id": "office-i18",
+   "type": "kitchen.hood",
+   "level": 0,
+   "pos": {
+    "x": 0.404,
+    "y": 5.505
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.762,
+    "d": 0.508,
+    "h": 0.914
+   },
+   "elev": 1.676,
+   "finish": "metal.black"
+  },
+  {
+   "id": "office-i19",
+   "type": "shelf.wall",
+   "level": 0,
+   "pos": {
+    "x": 0.277,
+    "y": 6.1145
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.4572,
+    "d": 0.254,
+    "h": 0.3
+   },
+   "elev": 1.5,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "office-i20",
+   "type": "table.round",
+   "level": 0,
+   "pos": {
+    "x": 2.75,
+    "y": 4.85
+   },
+   "rot": 0,
+   "size": {
+    "w": 1.067,
+    "d": 1.067,
+    "h": 0.762
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "office-i21",
+   "type": "chair.dining",
+   "level": 0,
+   "pos": {
+    "x": 2.75,
+    "y": 4.07
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.457,
+    "d": 0.533,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "wood.black"
+  },
+  {
+   "id": "office-i22",
+   "type": "chair.dining",
+   "level": 0,
+   "pos": {
+    "x": 3.53,
+    "y": 4.85
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.457,
+    "d": 0.533,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "wood.black"
+  },
+  {
+   "id": "office-i23",
+   "type": "chair.dining",
+   "level": 0,
+   "pos": {
+    "x": 2.75,
+    "y": 5.63
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 0.457,
+    "d": 0.533,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "wood.black"
+  },
+  {
+   "id": "office-i24",
+   "type": "light.lantern",
+   "level": 0,
+   "pos": {
+    "x": 2.75,
+    "y": 4.85
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.46,
+    "d": 0.46,
+    "h": 0.9
+   },
+   "elev": 1.84
+  },
+  {
+   "id": "office-i25",
+   "type": "sofa.loveseat",
+   "level": 0,
+   "pos": {
+    "x": 4.2696,
+    "y": 6.5
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.5748,
+    "d": 0.9144,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "fabric.boucle"
+  },
+  {
+   "id": "office-i26",
+   "type": "table.coffee",
+   "level": 0,
+   "pos": {
+    "x": 3.0876,
+    "y": 6.5
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.2192,
+    "d": 0.6096,
+    "h": 0.432
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "office-i27",
+   "type": "chair.lounge",
+   "level": 0,
+   "pos": {
+    "x": 1.9564,
+    "y": 6.5
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.7112,
+    "d": 0.8128,
+    "h": 0.762
+   },
+   "elev": 0,
+   "finish": "fabric.leather"
+  },
+  {
+   "id": "office-i28",
+   "type": "rug.rect",
+   "level": 0,
+   "pos": {
+    "x": 2.9134,
+    "y": 6.5
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 2,
+    "d": 3.0268,
+    "h": 0.02
+   },
+   "elev": 0,
+   "finish": "fabric.wool"
+  },
+  {
+   "id": "office-i29",
+   "type": "desk",
+   "level": 0,
+   "pos": {
+    "x": 3.4,
+    "y": 8.6511
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 1.3716,
+    "d": 0.6858,
+    "h": 0.762
+   },
+   "elev": 0,
+   "finish": "wood.walnut"
+  },
+  {
+   "id": "office-i30",
+   "type": "chair.office",
+   "level": 0,
+   "pos": {
+    "x": 3.4,
+    "y": 8.0582
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 0.66,
+    "d": 0.66,
+    "h": 1.016
+   },
+   "elev": 0
+  },
+  {
+   "id": "office-i31",
+   "type": "office.monitor",
+   "level": 0,
+   "pos": {
+    "x": 3.4,
+    "y": 8.8416
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 0.61,
+    "d": 0.203,
+    "h": 0.457
+   },
+   "elev": 0.762
+  },
+  {
+   "id": "office-i32",
+   "type": "light.table",
+   "level": 0,
+   "pos": {
+    "x": 3.9,
+    "y": 8.8159
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 0.356,
+    "d": 0.356,
+    "h": 0.61
+   },
+   "elev": 0.762
+  },
+  {
+   "id": "office-i33",
+   "type": "bookshelf",
+   "level": 0,
+   "pos": {
+    "x": 4.5617,
+    "y": 7.75
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.9144,
+    "d": 0.3302,
+    "h": 1.829
+   },
+   "elev": 0,
+   "finish": "wood.walnut"
+  },
+  {
+   "id": "office-i34",
+   "type": "light.linear",
+   "level": 0,
+   "pos": {
+    "x": 3.4,
+    "y": 8.494
+   },
+   "rot": 0,
+   "size": {
+    "w": 1.22,
+    "d": 0.1,
+    "h": 0.8
+   },
+   "elev": 1.94
+  },
+  {
+   "id": "office-i35",
+   "type": "storage.coat",
+   "level": 0,
+   "pos": {
+    "x": 0.3786,
+    "y": 8.7654
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.457,
+    "d": 0.457,
+    "h": 1.778
+   },
+   "elev": 0,
+   "finish": "wood.walnut"
+  },
+  {
+   "id": "office-i36",
+   "type": "plant.snake",
+   "level": 0,
+   "pos": {
+    "x": 0.5,
+    "y": 6.7
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.4,
+    "d": 0.4,
+    "h": 0.95
+   },
+   "elev": 0
+  }
+ ],
+ "rooms": [
+  {
+   "id": "office-r0",
+   "level": 0,
+   "name": "Guest room",
+   "kind": "bedroom",
+   "seed": {
+    "x": 1.2,
+    "y": 2.85
+   },
+   "floor": "floor.oak"
+  },
+  {
+   "id": "office-r1",
+   "level": 0,
+   "name": "Bath",
+   "kind": "bath",
+   "seed": {
+    "x": 3.6,
+    "y": 1.8
+   },
+   "floor": "floor.terrazzo"
+  },
+  {
+   "id": "office-r2",
+   "level": 0,
+   "name": "Studio office",
+   "kind": "office",
+   "seed": {
+    "x": 1.8,
+    "y": 5.8
+   },
+   "floor": "floor.oak.herringbone"
+  }
+ ],
+ "finishes": {
+  "exterior": "ext.lap.blue",
+  "roof": "roof.asphalt.charcoal",
+  "trim": "trim.white",
+  "defaultFloor": "floor.oak",
+  "defaultWall": "wall.paint.chalk",
+  "bathTile": "tile.zellige.white",
+  "backsplash": "tile.terracotta",
+  "cabinets": "cabinet.slab.oak",
+  "counters": "counter.butcher"
+ },
+ "meta": {
+  "source": "template",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z"
+ }
+}

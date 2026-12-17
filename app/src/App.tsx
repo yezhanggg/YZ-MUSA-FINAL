@@ -2,18 +2,20 @@ import { Suspense, lazy, useEffect } from 'react';
 import { usePage } from './lib/router';
 import TopBar from './components/SiteNav';
 
-// Four pages: Home, Slides, Method and the tool. The tool fills the screen with the glass nav pill over the map.
+// Pages: Home, Slides, Method, the tool and the Design Studio (#/design). The tool fills the screen with the glass nav pill over the map.
 // The map (MapLibre) and each page load in their own chunk.
 const ToolPage = lazy(() => import('./tool/ToolPage'));
 const Method = lazy(() => import('./pages/Research'));
 const Home = lazy(() => import('./pages/Home'));
 const Slides = lazy(() => import('./pages/Slides'));
+const DesignPage = lazy(() => import('./tool/design/ui/DesignPage'));
 
 export default function App() {
   const page = usePage();
   if (page === 'home') return <Suspense fallback={null}><Home /></Suspense>;
   if (page === 'slides') return <Suspense fallback={null}><Slides /></Suspense>;
   if (page === 'method') return <Suspense fallback={null}><Method /></Suspense>;
+  if (page === 'design') return <Suspense fallback={null}><DesignPage /></Suspense>;
   return <Tool />;
 }
 

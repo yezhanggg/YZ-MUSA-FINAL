@@ -154,6 +154,12 @@ The code in this repository is under the Apache License 2.0 (`LICENSE`). The det
 | typescript | 7.0.2 | Apache-2.0 | Types |
 | @anthropic-ai/sdk | 1.8.0 | Apache-2.0 | The server function behind the Ask assistant |
 
+## Code and designs adapted from other projects
+
+| Project | License | What was used | Where |
+|---|---|---|---|
+| wy51ai/floorplan-3d (https://github.com/wy51ai/floorplan-3d) | MIT, Copyright (c) 2026 wuyi | Furniture proportions, silhouettes and plan-symbol ideas for the Design Studio catalog, rewritten in TypeScript (no file copied) | `app/src/tool/design/catalog/` |
+
 ## Services the app calls
 
 | Service | Used for | Terms |

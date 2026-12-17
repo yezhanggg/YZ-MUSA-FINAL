@@ -1,0 +1,1230 @@
+{
+ "version": 1,
+ "id": "sample-carriage",
+ "name": "Two-story carriage house",
+ "footprint": {
+  "stories": 2,
+  "ceiling": 2.74,
+  "floorDepth": 0.3,
+  "roof": {
+   "form": "hip",
+   "pitchDeg": 30,
+   "ridgeAxis": "y",
+   "overhang": 0.45
+  },
+  "w": 6.7056000000000004,
+  "d": 7.315200000000001
+ },
+ "walls": [
+  {
+   "id": "carriage-w0",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "b": {
+    "x": 6.6306,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "carriage-w1",
+   "level": 0,
+   "a": {
+    "x": 6.6306,
+    "y": 0.075
+   },
+   "b": {
+    "x": 6.6306,
+    "y": 7.240200000000001
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "carriage-w2",
+   "level": 0,
+   "a": {
+    "x": 6.6306,
+    "y": 7.240200000000001
+   },
+   "b": {
+    "x": 0.075,
+    "y": 7.240200000000001
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "carriage-w3",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 7.240200000000001
+   },
+   "b": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "carriage-w4",
+   "level": 1,
+   "a": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "b": {
+    "x": 6.6306,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "carriage-w5",
+   "level": 1,
+   "a": {
+    "x": 6.6306,
+    "y": 0.075
+   },
+   "b": {
+    "x": 6.6306,
+    "y": 7.240200000000001
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "carriage-w6",
+   "level": 1,
+   "a": {
+    "x": 6.6306,
+    "y": 7.240200000000001
+   },
+   "b": {
+    "x": 0.075,
+    "y": 7.240200000000001
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "carriage-w7",
+   "level": 1,
+   "a": {
+    "x": 0.075,
+    "y": 7.240200000000001
+   },
+   "b": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "carriage-w8",
+   "level": 0,
+   "a": {
+    "x": 5,
+    "y": 0.075
+   },
+   "b": {
+    "x": 5,
+    "y": 1.95
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  },
+  {
+   "id": "carriage-w9",
+   "level": 0,
+   "a": {
+    "x": 5,
+    "y": 1.95
+   },
+   "b": {
+    "x": 6.6306,
+    "y": 1.95
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  },
+  {
+   "id": "carriage-w10",
+   "level": 1,
+   "a": {
+    "x": 1.05,
+    "y": 0.075
+   },
+   "b": {
+    "x": 1.05,
+    "y": 1.1144
+   },
+   "thickness": 0.1,
+   "kind": "interior",
+   "height": 0.91
+  },
+  {
+   "id": "carriage-w11",
+   "level": 1,
+   "a": {
+    "x": 1.05,
+    "y": 1.1144
+   },
+   "b": {
+    "x": 4.91,
+    "y": 1.1144
+   },
+   "thickness": 0.1,
+   "kind": "interior",
+   "height": 0.91
+  },
+  {
+   "id": "carriage-w12",
+   "level": 1,
+   "a": {
+    "x": 0.075,
+    "y": 2.2
+   },
+   "b": {
+    "x": 6.6306,
+    "y": 2.2
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  },
+  {
+   "id": "carriage-w13",
+   "level": 1,
+   "a": {
+    "x": 4.05,
+    "y": 2.2
+   },
+   "b": {
+    "x": 4.05,
+    "y": 7.2402
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  },
+  {
+   "id": "carriage-w14",
+   "level": 1,
+   "a": {
+    "x": 4.05,
+    "y": 4.65
+   },
+   "b": {
+    "x": 6.6306,
+    "y": 4.65
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  }
+ ],
+ "openings": [
+  {
+   "id": "carriage-o0",
+   "wallId": "carriage-w9",
+   "kind": "door",
+   "type": "door.pocket",
+   "t": 1.05,
+   "width": 0.762,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "a"
+  },
+  {
+   "id": "carriage-o1",
+   "wallId": "carriage-w1",
+   "kind": "window",
+   "type": "window.awning",
+   "t": 1.325,
+   "width": 0.6096,
+   "sill": 1.5,
+   "height": 0.508
+  },
+  {
+   "id": "carriage-o2",
+   "wallId": "carriage-w1",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 4.503,
+   "width": 0.9144,
+   "sill": 1.22,
+   "height": 0.9144
+  },
+  {
+   "id": "carriage-o3",
+   "wallId": "carriage-w3",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 2.6402,
+   "width": 0.9144,
+   "sill": 0.914,
+   "height": 1.2192
+  },
+  {
+   "id": "carriage-o4",
+   "wallId": "carriage-w3",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 5.5402,
+   "width": 0.762,
+   "sill": 0.914,
+   "height": 1.2192
+  },
+  {
+   "id": "carriage-o5",
+   "wallId": "carriage-w2",
+   "kind": "window",
+   "type": "window.grid",
+   "t": 5.3306,
+   "width": 1.2192,
+   "sill": 0.457,
+   "height": 1.8288
+  },
+  {
+   "id": "carriage-o6",
+   "wallId": "carriage-w2",
+   "kind": "door",
+   "type": "door.entry",
+   "t": 3.6306,
+   "width": 0.914,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "b"
+  },
+  {
+   "id": "carriage-o7",
+   "wallId": "carriage-w2",
+   "kind": "window",
+   "type": "window.grid",
+   "t": 1.7306,
+   "width": 1.2192,
+   "sill": 0.457,
+   "height": 1.8288
+  },
+  {
+   "id": "carriage-o8",
+   "wallId": "carriage-w6",
+   "kind": "window",
+   "type": "window.picture",
+   "t": 3.6306,
+   "width": 1.2192,
+   "sill": 1.45,
+   "height": 0.762
+  },
+  {
+   "id": "carriage-o9",
+   "wallId": "carriage-w6",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 5.4306,
+   "width": 0.762,
+   "sill": 0.914,
+   "height": 1.2192
+  },
+  {
+   "id": "carriage-o10",
+   "wallId": "carriage-w7",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 4.2402,
+   "width": 0.762,
+   "sill": 0.914,
+   "height": 1.2192
+  },
+  {
+   "id": "carriage-o11",
+   "wallId": "carriage-w12",
+   "kind": "door",
+   "type": "door.single",
+   "t": 0.925,
+   "width": 0.813,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "a"
+  },
+  {
+   "id": "carriage-o12",
+   "wallId": "carriage-w12",
+   "kind": "door",
+   "type": "door.pocket",
+   "t": 4.725,
+   "width": 0.762,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "a"
+  },
+  {
+   "id": "carriage-o13",
+   "wallId": "carriage-w5",
+   "kind": "window",
+   "type": "window.awning",
+   "t": 3.375,
+   "width": 0.6096,
+   "sill": 1.5,
+   "height": 0.508
+  },
+  {
+   "id": "carriage-o14",
+   "wallId": "carriage-w13",
+   "kind": "door",
+   "type": "door.single",
+   "t": 3.8,
+   "width": 0.762,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": true,
+   "hinge": "b"
+  },
+  {
+   "id": "carriage-o15",
+   "wallId": "carriage-w6",
+   "kind": "window",
+   "type": "window.awning",
+   "t": 1.6306,
+   "width": 0.762,
+   "sill": 1.5,
+   "height": 0.508
+  }
+ ],
+ "items": [
+  {
+   "id": "carriage-i0",
+   "type": "stair.straight",
+   "level": 0,
+   "pos": {
+    "x": 3.005,
+    "y": 0.6072
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.9144,
+    "d": 3.81,
+    "h": 3.04
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "carriage-i1",
+   "type": "bath.toilet",
+   "level": 0,
+   "pos": {
+    "x": 6.2,
+    "y": 0.6
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.4826,
+    "d": 0.7112,
+    "h": 0.787
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i2",
+   "type": "bath.pedestal",
+   "level": 0,
+   "pos": {
+    "x": 5.2786,
+    "y": 1.4
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.5588,
+    "d": 0.4572,
+    "h": 1.06
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i3",
+   "type": "bath.mirror",
+   "level": 0,
+   "pos": {
+    "x": 5.0627,
+    "y": 1.4
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.508,
+    "d": 0.0254,
+    "h": 0.813
+   },
+   "elev": 1.15
+  },
+  {
+   "id": "carriage-i4",
+   "type": "kitchen.fridge",
+   "level": 0,
+   "pos": {
+    "x": 6.1621,
+    "y": 3.207
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.914,
+    "d": 0.787,
+    "h": 1.778
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i5",
+   "type": "kitchen.drawers",
+   "level": 0,
+   "pos": {
+    "x": 6.2381,
+    "y": 3.8925
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.457,
+    "d": 0.635,
+    "h": 0.914
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i6",
+   "type": "kitchen.sink",
+   "level": 0,
+   "pos": {
+    "x": 6.2381,
+    "y": 4.578
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.914,
+    "d": 0.635,
+    "h": 1.27
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i7",
+   "type": "kitchen.dishwasher",
+   "level": 0,
+   "pos": {
+    "x": 6.2381,
+    "y": 5.34
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.61,
+    "d": 0.635,
+    "h": 0.914
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i8",
+   "type": "kitchen.range",
+   "level": 0,
+   "pos": {
+    "x": 6.2256,
+    "y": 6.026
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.762,
+    "d": 0.66,
+    "h": 0.965
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i9",
+   "type": "kitchen.base",
+   "level": 0,
+   "pos": {
+    "x": 6.2381,
+    "y": 6.712
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.61,
+    "d": 0.635,
+    "h": 0.914
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i10",
+   "type": "kitchen.hood",
+   "level": 0,
+   "pos": {
+    "x": 6.3016,
+    "y": 6.026
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.762,
+    "d": 0.508,
+    "h": 0.914
+   },
+   "elev": 1.676
+  },
+  {
+   "id": "carriage-i11",
+   "type": "kitchen.wall",
+   "level": 0,
+   "pos": {
+    "x": 6.3905,
+    "y": 3.8925
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.4572,
+    "d": 0.3302,
+    "h": 0.762
+   },
+   "elev": 1.37
+  },
+  {
+   "id": "carriage-i12",
+   "type": "kitchen.wall",
+   "level": 0,
+   "pos": {
+    "x": 6.3905,
+    "y": 5.34
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.6096,
+    "d": 0.3302,
+    "h": 0.762
+   },
+   "elev": 1.37
+  },
+  {
+   "id": "carriage-i13",
+   "type": "kitchen.wall",
+   "level": 0,
+   "pos": {
+    "x": 6.3905,
+    "y": 6.712
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.6096,
+    "d": 0.3302,
+    "h": 0.762
+   },
+   "elev": 1.37
+  },
+  {
+   "id": "carriage-i14",
+   "type": "kitchen.island",
+   "level": 0,
+   "pos": {
+    "x": 4.3966,
+    "y": 4.5144
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.8288,
+    "d": 0.9144,
+    "h": 0.914
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i15",
+   "type": "stool.counter",
+   "level": 0,
+   "pos": {
+    "x": 3.7194,
+    "y": 3.93
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.406,
+    "d": 0.406,
+    "h": 0.66
+   },
+   "elev": 0,
+   "finish": "metal.black"
+  },
+  {
+   "id": "carriage-i16",
+   "type": "stool.counter",
+   "level": 0,
+   "pos": {
+    "x": 3.7194,
+    "y": 4.51
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.406,
+    "d": 0.406,
+    "h": 0.66
+   },
+   "elev": 0,
+   "finish": "metal.black"
+  },
+  {
+   "id": "carriage-i17",
+   "type": "stool.counter",
+   "level": 0,
+   "pos": {
+    "x": 3.7194,
+    "y": 5.09
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.406,
+    "d": 0.406,
+    "h": 0.66
+   },
+   "elev": 0,
+   "finish": "metal.black"
+  },
+  {
+   "id": "carriage-i18",
+   "type": "light.dome",
+   "level": 0,
+   "pos": {
+    "x": 4.3966,
+    "y": 4.1
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.41,
+    "d": 0.41,
+    "h": 0.8
+   },
+   "elev": 1.94
+  },
+  {
+   "id": "carriage-i19",
+   "type": "light.dome",
+   "level": 0,
+   "pos": {
+    "x": 4.3966,
+    "y": 4.93
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.41,
+    "d": 0.41,
+    "h": 0.8
+   },
+   "elev": 1.94
+  },
+  {
+   "id": "carriage-i20",
+   "type": "sofa.3",
+   "level": 0,
+   "pos": {
+    "x": 0.6199,
+    "y": 4.6
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 2.1336,
+    "d": 0.9398,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "fabric.canvas"
+  },
+  {
+   "id": "carriage-i21",
+   "type": "table.coffee",
+   "level": 0,
+   "pos": {
+    "x": 1.8146,
+    "y": 4.6
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 1.2192,
+    "d": 0.6096,
+    "h": 0.432
+   },
+   "elev": 0,
+   "finish": "wood.walnut"
+  },
+  {
+   "id": "carriage-i22",
+   "type": "chair.arm",
+   "level": 0,
+   "pos": {
+    "x": 2.9318,
+    "y": 4.6
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.8636,
+    "d": 0.8636,
+    "h": 0.813
+   },
+   "elev": 0,
+   "finish": "fabric.leather"
+  },
+  {
+   "id": "carriage-i23",
+   "type": "rug.rect",
+   "level": 0,
+   "pos": {
+    "x": 1.8,
+    "y": 4.6
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 2.4,
+    "d": 2.4,
+    "h": 0.02
+   },
+   "elev": 0,
+   "finish": "fabric.wool"
+  },
+  {
+   "id": "carriage-i24",
+   "type": "plant.fiddle",
+   "level": 0,
+   "pos": {
+    "x": 0.55,
+    "y": 2.9
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.7,
+    "d": 0.7,
+    "h": 1.7
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i25",
+   "type": "bed.queen",
+   "level": 1,
+   "pos": {
+    "x": 1.2422,
+    "y": 4.9
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 1.6002,
+    "d": 2.1844,
+    "h": 1.168
+   },
+   "elev": 0,
+   "finish": "fabric.linen"
+  },
+  {
+   "id": "carriage-i26",
+   "type": "nightstand",
+   "level": 1,
+   "pos": {
+    "x": 0.3532,
+    "y": 3.8459
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.508,
+    "d": 0.4064,
+    "h": 0.61
+   },
+   "elev": 0,
+   "finish": "wood.walnut"
+  },
+  {
+   "id": "carriage-i27",
+   "type": "nightstand",
+   "level": 1,
+   "pos": {
+    "x": 0.3532,
+    "y": 5.9541
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.508,
+    "d": 0.4064,
+    "h": 0.61
+   },
+   "elev": 0,
+   "finish": "wood.walnut"
+  },
+  {
+   "id": "carriage-i28",
+   "type": "light.sconce",
+   "level": 1,
+   "pos": {
+    "x": 0.2516,
+    "y": 3.8459
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.1524,
+    "d": 0.2032,
+    "h": 0.3
+   },
+   "elev": 1.25,
+   "finish": "metal.brass"
+  },
+  {
+   "id": "carriage-i29",
+   "type": "light.sconce",
+   "level": 1,
+   "pos": {
+    "x": 0.2516,
+    "y": 5.9541
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.1524,
+    "d": 0.2032,
+    "h": 0.3
+   },
+   "elev": 1.25,
+   "finish": "metal.brass"
+  },
+  {
+   "id": "carriage-i30",
+   "type": "art.canvas",
+   "level": 1,
+   "pos": {
+    "x": 0.1754,
+    "y": 4.9
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 1.2192,
+    "d": 0.0508,
+    "h": 0.762
+   },
+   "elev": 1.35
+  },
+  {
+   "id": "carriage-i31",
+   "type": "rug.rect",
+   "level": 1,
+   "pos": {
+    "x": 2.15,
+    "y": 4.9
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 2.4,
+    "d": 2,
+    "h": 0.02
+   },
+   "elev": 0,
+   "finish": "fabric.wool"
+  },
+  {
+   "id": "carriage-i32",
+   "type": "dresser",
+   "level": 1,
+   "pos": {
+    "x": 3.7587,
+    "y": 3.65
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.524,
+    "d": 0.4826,
+    "h": 0.813
+   },
+   "elev": 0,
+   "finish": "wood.walnut"
+  },
+  {
+   "id": "carriage-i33",
+   "type": "desk",
+   "level": 1,
+   "pos": {
+    "x": 3,
+    "y": 6.8223
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 1.3716,
+    "d": 0.6858,
+    "h": 0.762
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "carriage-i34",
+   "type": "chair.office",
+   "level": 1,
+   "pos": {
+    "x": 3,
+    "y": 6.2294
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 0.66,
+    "d": 0.66,
+    "h": 1.016
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i35",
+   "type": "light.table",
+   "level": 1,
+   "pos": {
+    "x": 3.5,
+    "y": 6.9871
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 0.356,
+    "d": 0.356,
+    "h": 0.61
+   },
+   "elev": 0.762
+  },
+  {
+   "id": "carriage-i36",
+   "type": "fan.ceiling",
+   "level": 1,
+   "pos": {
+    "x": 2.1,
+    "y": 4.9
+   },
+   "rot": 0,
+   "size": {
+    "w": 1.321,
+    "d": 1.321,
+    "h": 0.356
+   },
+   "elev": 2.384
+  },
+  {
+   "id": "carriage-i37",
+   "type": "bath.tub",
+   "level": 1,
+   "pos": {
+    "x": 5.7936,
+    "y": 4.219
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 1.524,
+    "d": 0.762,
+    "h": 0.508
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i38",
+   "type": "bath.toilet",
+   "level": 1,
+   "pos": {
+    "x": 6.2,
+    "y": 2.95
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.4826,
+    "d": 0.7112,
+    "h": 0.787
+   },
+   "elev": 0
+  },
+  {
+   "id": "carriage-i39",
+   "type": "bath.vanity",
+   "level": 1,
+   "pos": {
+    "x": 4.3794,
+    "y": 3.2
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.762,
+    "d": 0.5588,
+    "h": 1.08
+   },
+   "elev": 0,
+   "finish": "cabinet.shaker.navy"
+  },
+  {
+   "id": "carriage-i40",
+   "type": "bath.mirror",
+   "level": 1,
+   "pos": {
+    "x": 4.1127,
+    "y": 3.2
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.6096,
+    "d": 0.0254,
+    "h": 0.813
+   },
+   "elev": 1.15
+  },
+  {
+   "id": "carriage-i41",
+   "type": "storage.closet",
+   "level": 1,
+   "pos": {
+    "x": 6.2508,
+    "y": 5.33
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.2192,
+    "d": 0.6096,
+    "h": 2.134
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "carriage-i42",
+   "type": "storage.shelving",
+   "level": 1,
+   "pos": {
+    "x": 6.327,
+    "y": 6.66
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.9144,
+    "d": 0.4572,
+    "h": 1.829
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "carriage-i43",
+   "type": "mirror.round",
+   "level": 1,
+   "pos": {
+    "x": 4.1127,
+    "y": 5.2
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.762,
+    "d": 0.0254,
+    "h": 0.762
+   },
+   "elev": 1.2
+  },
+  {
+   "id": "carriage-i44",
+   "type": "bench.slatted",
+   "level": 1,
+   "pos": {
+    "x": 2.8,
+    "y": 1.62
+   },
+   "rot": -3.141592653589793,
+   "size": {
+    "w": 1.524,
+    "d": 0.381,
+    "h": 0.457
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "carriage-r0",
+   "level": 0,
+   "name": "Living + kitchen",
+   "kind": "living",
+   "seed": {
+    "x": 2.5,
+    "y": 3
+   },
+   "floor": "floor.walnut"
+  },
+  {
+   "id": "carriage-r1",
+   "level": 0,
+   "name": "Powder",
+   "kind": "bath",
+   "seed": {
+    "x": 5.7,
+    "y": 1.2
+   },
+   "floor": "floor.hex"
+  },
+  {
+   "id": "carriage-r2",
+   "level": 1,
+   "name": "Hall",
+   "kind": "hall",
+   "seed": {
+    "x": 3,
+    "y": 1.9
+   },
+   "floor": "floor.walnut"
+  },
+  {
+   "id": "carriage-r3",
+   "level": 1,
+   "name": "Bedroom",
+   "kind": "bedroom",
+   "seed": {
+    "x": 1.6,
+    "y": 2.9
+   },
+   "floor": "floor.walnut"
+  },
+  {
+   "id": "carriage-r4",
+   "level": 1,
+   "name": "Bath",
+   "kind": "bath",
+   "seed": {
+    "x": 5.3,
+    "y": 3.5
+   },
+   "floor": "floor.hex"
+  },
+  {
+   "id": "carriage-r5",
+   "level": 1,
+   "name": "Dressing room",
+   "kind": "closet",
+   "seed": {
+    "x": 5,
+    "y": 5.5
+   },
+   "floor": "floor.walnut"
+  }
+ ],
+ "finishes": {
+  "exterior": "ext.bnb.charcoal",
+  "roof": "roof.seam.charcoal",
+  "trim": "trim.cedar",
+  "defaultFloor": "floor.walnut",
+  "defaultWall": "wall.paint.white",
+  "bathTile": "tile.marble.herringbone",
+  "backsplash": "tile.zellige.white",
+  "cabinets": "cabinet.shaker.navy",
+  "counters": "counter.soapstone"
+ },
+ "meta": {
+  "source": "template",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z"
+ }
+}

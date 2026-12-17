@@ -1,0 +1,555 @@
+{
+ "version": 1,
+ "id": "sample-micro",
+ "name": "Micro cottage",
+ "footprint": {
+  "stories": 1,
+  "ceiling": 2.74,
+  "floorDepth": 0.3,
+  "roof": {
+   "form": "shed",
+   "pitchDeg": 14,
+   "ridgeAxis": "x",
+   "overhang": 0.35
+  },
+  "w": 4.2672,
+  "d": 6.096
+ },
+ "walls": [
+  {
+   "id": "micro-w0",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "b": {
+    "x": 4.1922,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "micro-w1",
+   "level": 0,
+   "a": {
+    "x": 4.1922,
+    "y": 0.075
+   },
+   "b": {
+    "x": 4.1922,
+    "y": 6.021
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "micro-w2",
+   "level": 0,
+   "a": {
+    "x": 4.1922,
+    "y": 6.021
+   },
+   "b": {
+    "x": 0.075,
+    "y": 6.021
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "micro-w3",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 6.021
+   },
+   "b": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "micro-w4",
+   "level": 0,
+   "a": {
+    "x": 2.4,
+    "y": 0.075
+   },
+   "b": {
+    "x": 2.4,
+    "y": 2.05
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  },
+  {
+   "id": "micro-w5",
+   "level": 0,
+   "a": {
+    "x": 2.4,
+    "y": 2.05
+   },
+   "b": {
+    "x": 4.1922,
+    "y": 2.05
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  }
+ ],
+ "openings": [
+  {
+   "id": "micro-o0",
+   "wallId": "micro-w4",
+   "kind": "door",
+   "type": "door.pocket",
+   "t": 1.425,
+   "width": 0.762,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "a"
+  },
+  {
+   "id": "micro-o1",
+   "wallId": "micro-w1",
+   "kind": "window",
+   "type": "window.awning",
+   "t": 0.925,
+   "width": 0.6096,
+   "sill": 1.5,
+   "height": 0.508
+  },
+  {
+   "id": "micro-o2",
+   "wallId": "micro-w0",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 1.142,
+   "width": 0.762,
+   "sill": 1.22,
+   "height": 0.9144
+  },
+  {
+   "id": "micro-o3",
+   "wallId": "micro-w1",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 4.425,
+   "width": 0.9144,
+   "sill": 0.914,
+   "height": 1.2192
+  },
+  {
+   "id": "micro-o4",
+   "wallId": "micro-w3",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 1.021,
+   "width": 0.762,
+   "sill": 0.914,
+   "height": 1.2192
+  },
+  {
+   "id": "micro-o5",
+   "wallId": "micro-w2",
+   "kind": "window",
+   "type": "window.grid",
+   "t": 3.1922,
+   "width": 0.9144,
+   "sill": 0.457,
+   "height": 1.8288
+  },
+  {
+   "id": "micro-o6",
+   "wallId": "micro-w2",
+   "kind": "door",
+   "type": "door.entry",
+   "t": 1.5922,
+   "width": 0.914,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "b"
+  }
+ ],
+ "items": [
+  {
+   "id": "micro-i0",
+   "type": "bath.shower",
+   "level": 0,
+   "pos": {
+    "x": 2.9072,
+    "y": 0.6072
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.9144,
+    "d": 0.9144,
+    "h": 2.032
+   },
+   "elev": 0,
+   "finish": "metal.black"
+  },
+  {
+   "id": "micro-i1",
+   "type": "bath.vanity",
+   "level": 0,
+   "pos": {
+    "x": 3.7408,
+    "y": 0.4294
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.7528,
+    "d": 0.5588,
+    "h": 1.08
+   },
+   "elev": 0,
+   "finish": "cabinet.slab.oak"
+  },
+  {
+   "id": "micro-i2",
+   "type": "bath.mirror",
+   "level": 0,
+   "pos": {
+    "x": 3.7408,
+    "y": 0.1627
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.5588,
+    "d": 0.0254,
+    "h": 0.813
+   },
+   "elev": 1.15
+  },
+  {
+   "id": "micro-i3",
+   "type": "bath.toilet",
+   "level": 0,
+   "pos": {
+    "x": 3.7616,
+    "y": 1.5
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.4826,
+    "d": 0.7112,
+    "h": 0.787
+   },
+   "elev": 0
+  },
+  {
+   "id": "micro-i4",
+   "type": "kitchen.fridge24",
+   "level": 0,
+   "pos": {
+    "x": 0.455,
+    "y": 0.5055
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.61,
+    "d": 0.711,
+    "h": 1.727
+   },
+   "elev": 0
+  },
+  {
+   "id": "micro-i5",
+   "type": "kitchen.sink",
+   "level": 0,
+   "pos": {
+    "x": 1.217,
+    "y": 0.4675
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.914,
+    "d": 0.635,
+    "h": 1.27
+   },
+   "elev": 0,
+   "finish": "cabinet.slab.oak"
+  },
+  {
+   "id": "micro-i6",
+   "type": "kitchen.range",
+   "level": 0,
+   "pos": {
+    "x": 1.9788,
+    "y": 0.48
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.6096,
+    "d": 0.66,
+    "h": 0.965
+   },
+   "elev": 0
+  },
+  {
+   "id": "micro-i7",
+   "type": "kitchen.hood",
+   "level": 0,
+   "pos": {
+    "x": 1.9788,
+    "y": 0.404
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.6096,
+    "d": 0.508,
+    "h": 0.914
+   },
+   "elev": 1.676,
+   "finish": "metal.black"
+  },
+  {
+   "id": "micro-i8",
+   "type": "bed.full",
+   "level": 0,
+   "pos": {
+    "x": 1.1787,
+    "y": 3.31
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 1.4224,
+    "d": 2.0574,
+    "h": 1.118
+   },
+   "elev": 0,
+   "finish": "fabric.linen"
+  },
+  {
+   "id": "micro-i9",
+   "type": "nightstand",
+   "level": 0,
+   "pos": {
+    "x": 0.3532,
+    "y": 2.3448
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.508,
+    "d": 0.4064,
+    "h": 0.61
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "micro-i10",
+   "type": "light.sconce",
+   "level": 0,
+   "pos": {
+    "x": 0.2516,
+    "y": 2.3448
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.1524,
+    "d": 0.2032,
+    "h": 0.3
+   },
+   "elev": 1.25,
+   "finish": "metal.brass"
+  },
+  {
+   "id": "micro-i11",
+   "type": "art.canvas",
+   "level": 0,
+   "pos": {
+    "x": 0.1754,
+    "y": 3.31
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 1.2192,
+    "d": 0.0508,
+    "h": 0.762
+   },
+   "elev": 1.3
+  },
+  {
+   "id": "micro-i12",
+   "type": "table.bistro",
+   "level": 0,
+   "pos": {
+    "x": 2.95,
+    "y": 2.75
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.762,
+    "d": 0.762,
+    "h": 0.762
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "micro-i13",
+   "type": "chair.dining",
+   "level": 0,
+   "pos": {
+    "x": 2.53,
+    "y": 2.75
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.457,
+    "d": 0.533,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "micro-i14",
+   "type": "chair.dining",
+   "level": 0,
+   "pos": {
+    "x": 3.37,
+    "y": 2.75
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.457,
+    "d": 0.533,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "micro-i15",
+   "type": "light.lantern",
+   "level": 0,
+   "pos": {
+    "x": 2.95,
+    "y": 2.75
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.46,
+    "d": 0.46,
+    "h": 0.9
+   },
+   "elev": 1.84
+  },
+  {
+   "id": "micro-i16",
+   "type": "sofa.loveseat",
+   "level": 0,
+   "pos": {
+    "x": 3.66,
+    "y": 4.5
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.5748,
+    "d": 0.9144,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "fabric.boucle"
+  },
+  {
+   "id": "micro-i17",
+   "type": "table.side",
+   "level": 0,
+   "pos": {
+    "x": 2.75,
+    "y": 4.5
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.508,
+    "d": 0.508,
+    "h": 0.559
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "micro-i18",
+   "type": "rug.round",
+   "level": 0,
+   "pos": {
+    "x": 2.8,
+    "y": 4.5
+   },
+   "rot": 0,
+   "size": {
+    "w": 1.6,
+    "d": 1.6,
+    "h": 0.02
+   },
+   "elev": 0,
+   "finish": "fabric.wool"
+  },
+  {
+   "id": "micro-i19",
+   "type": "plant.cone",
+   "level": 0,
+   "pos": {
+    "x": 0.42,
+    "y": 4.3
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.5,
+    "d": 0.5,
+    "h": 1.5
+   },
+   "elev": 0
+  }
+ ],
+ "rooms": [
+  {
+   "id": "micro-r0",
+   "level": 0,
+   "name": "Studio",
+   "kind": "studio",
+   "seed": {
+    "x": 1.2,
+    "y": 4.7
+   },
+   "floor": "floor.maple"
+  },
+  {
+   "id": "micro-r1",
+   "level": 0,
+   "name": "Bath",
+   "kind": "bath",
+   "seed": {
+    "x": 2.9,
+    "y": 1.5
+   },
+   "floor": "floor.hex"
+  }
+ ],
+ "finishes": {
+  "exterior": "ext.lap.sage",
+  "roof": "roof.seam.galvalume",
+  "trim": "trim.white",
+  "defaultFloor": "floor.maple",
+  "defaultWall": "wall.paint.white",
+  "bathTile": "tile.zellige.white",
+  "backsplash": "tile.zellige.green",
+  "cabinets": "cabinet.slab.oak",
+  "counters": "counter.quartz"
+ },
+ "meta": {
+  "source": "template",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z"
+ }
+}

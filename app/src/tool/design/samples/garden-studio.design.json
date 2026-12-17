@@ -1,0 +1,771 @@
+{
+ "version": 1,
+ "id": "sample-garden",
+ "name": "Garden studio",
+ "footprint": {
+  "stories": 1,
+  "ceiling": 2.74,
+  "floorDepth": 0.3,
+  "roof": {
+   "form": "gable",
+   "pitchDeg": 35,
+   "ridgeAxis": "x",
+   "overhang": 0.35
+  },
+  "w": 7.315200000000001,
+  "d": 4.8768
+ },
+ "walls": [
+  {
+   "id": "garden-w0",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "b": {
+    "x": 7.240200000000001,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "garden-w1",
+   "level": 0,
+   "a": {
+    "x": 7.240200000000001,
+    "y": 0.075
+   },
+   "b": {
+    "x": 7.240200000000001,
+    "y": 4.8018
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "garden-w2",
+   "level": 0,
+   "a": {
+    "x": 7.240200000000001,
+    "y": 4.8018
+   },
+   "b": {
+    "x": 0.075,
+    "y": 4.8018
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "garden-w3",
+   "level": 0,
+   "a": {
+    "x": 0.075,
+    "y": 4.8018
+   },
+   "b": {
+    "x": 0.075,
+    "y": 0.075
+   },
+   "thickness": 0.15,
+   "kind": "exterior"
+  },
+  {
+   "id": "garden-w4",
+   "level": 0,
+   "a": {
+    "x": 5.1652,
+    "y": 0.075
+   },
+   "b": {
+    "x": 5.1652,
+    "y": 2.45
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  },
+  {
+   "id": "garden-w5",
+   "level": 0,
+   "a": {
+    "x": 5.1652,
+    "y": 2.45
+   },
+   "b": {
+    "x": 7.2402,
+    "y": 2.45
+   },
+   "thickness": 0.1,
+   "kind": "interior"
+  }
+ ],
+ "openings": [
+  {
+   "id": "garden-o0",
+   "wallId": "garden-w5",
+   "kind": "door",
+   "type": "door.pocket",
+   "t": 1.519,
+   "width": 0.762,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": true,
+   "hinge": "a"
+  },
+  {
+   "id": "garden-o1",
+   "wallId": "garden-w0",
+   "kind": "window",
+   "type": "window.awning",
+   "t": 5.5466,
+   "width": 0.6096,
+   "sill": 1.4,
+   "height": 0.508
+  },
+  {
+   "id": "garden-o2",
+   "wallId": "garden-w0",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 3.9734,
+   "width": 0.762,
+   "sill": 1.22,
+   "height": 0.9144
+  },
+  {
+   "id": "garden-o3",
+   "wallId": "garden-w0",
+   "kind": "window",
+   "type": "window.casement",
+   "t": 1.4908,
+   "width": 0.9144,
+   "sill": 0.9,
+   "height": 1.2192
+  },
+  {
+   "id": "garden-o4",
+   "wallId": "garden-w2",
+   "kind": "door",
+   "type": "door.double",
+   "t": 4.0402,
+   "width": 1.524,
+   "sill": 0,
+   "height": 2.032,
+   "swingLeft": false,
+   "hinge": "a"
+  },
+  {
+   "id": "garden-o5",
+   "wallId": "garden-w2",
+   "kind": "window",
+   "type": "window.grid",
+   "t": 1.7902,
+   "width": 1.0668,
+   "sill": 0.76,
+   "height": 1.524
+  }
+ ],
+ "items": [
+  {
+   "id": "garden-i0",
+   "type": "bath.shower",
+   "level": 0,
+   "pos": {
+    "x": 6.708,
+    "y": 0.6072
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.9144,
+    "d": 0.9144,
+    "h": 2.032
+   },
+   "elev": 0,
+   "finish": "metal.black"
+  },
+  {
+   "id": "garden-i1",
+   "type": "bath.toilet",
+   "level": 0,
+   "pos": {
+    "x": 5.6216,
+    "y": 0.5056
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.4826,
+    "d": 0.7112,
+    "h": 0.787
+   },
+   "elev": 0
+  },
+  {
+   "id": "garden-i2",
+   "type": "bath.vanity",
+   "level": 0,
+   "pos": {
+    "x": 5.4946,
+    "y": 1.82
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.762,
+    "d": 0.5588,
+    "h": 1.08
+   },
+   "elev": 0,
+   "finish": "cabinet.slab.oak"
+  },
+  {
+   "id": "garden-i3",
+   "type": "bath.mirror",
+   "level": 0,
+   "pos": {
+    "x": 5.2279,
+    "y": 1.82
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.6096,
+    "d": 0.0254,
+    "h": 0.813
+   },
+   "elev": 1.15
+  },
+  {
+   "id": "garden-i4",
+   "type": "bath.towel",
+   "level": 0,
+   "pos": {
+    "x": 7.1144,
+    "y": 1.95
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.6096,
+    "d": 0.1016,
+    "h": 0.5
+   },
+   "elev": 0.85,
+   "finish": "fabric.linen"
+  },
+  {
+   "id": "garden-i5",
+   "type": "kitchen.drawers",
+   "level": 0,
+   "pos": {
+    "x": 2.6006,
+    "y": 0.4675
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.4572,
+    "d": 0.635,
+    "h": 0.914
+   },
+   "elev": 0,
+   "finish": "cabinet.slab.oak"
+  },
+  {
+   "id": "garden-i6",
+   "type": "kitchen.range",
+   "level": 0,
+   "pos": {
+    "x": 3.2102,
+    "y": 0.4802
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.762,
+    "d": 0.6604,
+    "h": 0.965
+   },
+   "elev": 0
+  },
+  {
+   "id": "garden-i7",
+   "type": "kitchen.sink",
+   "level": 0,
+   "pos": {
+    "x": 4.0484,
+    "y": 0.4675
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.9144,
+    "d": 0.635,
+    "h": 1.27
+   },
+   "elev": 0,
+   "finish": "cabinet.slab.oak"
+  },
+  {
+   "id": "garden-i8",
+   "type": "kitchen.fridge24",
+   "level": 0,
+   "pos": {
+    "x": 4.8104,
+    "y": 0.5056
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.6096,
+    "d": 0.7112,
+    "h": 1.727
+   },
+   "elev": 0
+  },
+  {
+   "id": "garden-i9",
+   "type": "kitchen.hood",
+   "level": 0,
+   "pos": {
+    "x": 3.2102,
+    "y": 0.404
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.762,
+    "d": 0.508,
+    "h": 0.914
+   },
+   "elev": 1.676,
+   "finish": "metal.black"
+  },
+  {
+   "id": "garden-i10",
+   "type": "shelf.wall",
+   "level": 0,
+   "pos": {
+    "x": 2.6006,
+    "y": 0.277
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.4572,
+    "d": 0.254,
+    "h": 0.3
+   },
+   "elev": 1.5,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "garden-i11",
+   "type": "kitchen.espresso",
+   "level": 0,
+   "pos": {
+    "x": 2.6006,
+    "y": 0.3532
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.305,
+    "d": 0.381,
+    "h": 0.381
+   },
+   "elev": 0.9194
+  },
+  {
+   "id": "garden-i12",
+   "type": "art.grid",
+   "level": 0,
+   "pos": {
+    "x": 5.0898,
+    "y": 1.7112
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.2192,
+    "d": 0.0508,
+    "h": 1.219
+   },
+   "elev": 1,
+   "label": "KEY VISUAL ARTWORK",
+   "lift": true,
+   "accent": true
+  },
+  {
+   "id": "garden-i13",
+   "type": "wardrobe",
+   "level": 0,
+   "pos": {
+    "x": 0.4548,
+    "y": 0.7596
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 1.2192,
+    "d": 0.6096,
+    "h": 2.134
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "garden-i14",
+   "type": "nightstand",
+   "level": 0,
+   "pos": {
+    "x": 0.3532,
+    "y": 1.6232
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.508,
+    "d": 0.4064,
+    "h": 0.61
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "garden-i15",
+   "type": "bed.full",
+   "level": 0,
+   "pos": {
+    "x": 1.1787,
+    "y": 2.5884
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 1.4224,
+    "d": 2.0574,
+    "h": 1.118
+   },
+   "elev": 0,
+   "finish": "fabric.linen"
+  },
+  {
+   "id": "garden-i16",
+   "type": "nightstand",
+   "level": 0,
+   "pos": {
+    "x": 0.3532,
+    "y": 3.5536
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.508,
+    "d": 0.4064,
+    "h": 0.61
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "garden-i17",
+   "type": "light.sconce",
+   "level": 0,
+   "pos": {
+    "x": 0.2516,
+    "y": 1.6232
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.1524,
+    "d": 0.2032,
+    "h": 0.3
+   },
+   "elev": 1.25,
+   "finish": "metal.brass"
+  },
+  {
+   "id": "garden-i18",
+   "type": "light.sconce",
+   "level": 0,
+   "pos": {
+    "x": 0.2516,
+    "y": 3.5536
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.1524,
+    "d": 0.2032,
+    "h": 0.3
+   },
+   "elev": 1.25,
+   "finish": "metal.brass"
+  },
+  {
+   "id": "garden-i19",
+   "type": "art.canvas",
+   "level": 0,
+   "pos": {
+    "x": 0.1754,
+    "y": 2.5884
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 1.2192,
+    "d": 0.0508,
+    "h": 0.762
+   },
+   "elev": 1.3
+  },
+  {
+   "id": "garden-i20",
+   "type": "rug.rect",
+   "level": 0,
+   "pos": {
+    "x": 1.875,
+    "y": 2.5884
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 2.0224,
+    "d": 1.45,
+    "h": 0.02
+   },
+   "elev": 0,
+   "finish": "fabric.wool"
+  },
+  {
+   "id": "garden-i21",
+   "type": "plant.cone",
+   "level": 0,
+   "pos": {
+    "x": 0.45,
+    "y": 4.4268
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.5,
+    "d": 0.5,
+    "h": 1.5
+   },
+   "elev": 0
+  },
+  {
+   "id": "garden-i22",
+   "type": "bookshelf.low",
+   "level": 0,
+   "pos": {
+    "x": 1.5658,
+    "y": 0.3151
+   },
+   "rot": 0,
+   "size": {
+    "w": 1.2192,
+    "d": 0.3302,
+    "h": 0.762
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "garden-i23",
+   "type": "sofa.loveseat",
+   "level": 0,
+   "pos": {
+    "x": 6.708,
+    "y": 3.55
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.5748,
+    "d": 0.9144,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "fabric.boucle"
+  },
+  {
+   "id": "garden-i24",
+   "type": "ac.minisplit",
+   "level": 0,
+   "pos": {
+    "x": 7.0509,
+    "y": 3.55
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.8382,
+    "d": 0.2286,
+    "h": 0.3
+   },
+   "elev": 2.1,
+   "label": "MINI-SPLIT AC",
+   "lift": true
+  },
+  {
+   "id": "garden-i25",
+   "type": "table.coffee",
+   "level": 0,
+   "pos": {
+    "x": 5.5514,
+    "y": 3.55
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.0668,
+    "d": 0.5588,
+    "h": 0.432
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "garden-i26",
+   "type": "chair.lounge",
+   "level": 0,
+   "pos": {
+    "x": 4.4656,
+    "y": 2.9756
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.7112,
+    "d": 0.8128,
+    "h": 0.762
+   },
+   "elev": 0,
+   "finish": "fabric.leather"
+  },
+  {
+   "id": "garden-i27",
+   "type": "rug.rect",
+   "level": 0,
+   "pos": {
+    "x": 5.3008,
+    "y": 3.55
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 1.9,
+    "d": 2.6,
+    "h": 0.02
+   },
+   "elev": 0,
+   "finish": "fabric.wool"
+  },
+  {
+   "id": "garden-i28",
+   "type": "light.lantern",
+   "level": 0,
+   "pos": {
+    "x": 5.5514,
+    "y": 3.55
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.46,
+    "d": 0.46,
+    "h": 0.9
+   },
+   "elev": 1.84,
+   "label": "PAPER LANTERN",
+   "lift": true
+  },
+  {
+   "id": "garden-i29",
+   "type": "plant.tree",
+   "level": 0,
+   "pos": {
+    "x": 4.45,
+    "y": 4.3004
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.8,
+    "d": 0.8,
+    "h": 1.8
+   },
+   "elev": 0,
+   "label": "POTTED TREE",
+   "lift": true
+  },
+  {
+   "id": "garden-i30",
+   "type": "table.bistro",
+   "level": 0,
+   "pos": {
+    "x": 1.45,
+    "y": 4.05
+   },
+   "rot": 0,
+   "size": {
+    "w": 0.762,
+    "d": 0.762,
+    "h": 0.762
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "garden-i31",
+   "type": "chair.dining",
+   "level": 0,
+   "pos": {
+    "x": 1.03,
+    "y": 4.05
+   },
+   "rot": -1.5707963267948966,
+   "size": {
+    "w": 0.457,
+    "d": 0.533,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  },
+  {
+   "id": "garden-i32",
+   "type": "chair.dining",
+   "level": 0,
+   "pos": {
+    "x": 1.87,
+    "y": 4.05
+   },
+   "rot": 1.5707963267948966,
+   "size": {
+    "w": 0.457,
+    "d": 0.533,
+    "h": 0.838
+   },
+   "elev": 0,
+   "finish": "wood.oak"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "garden-r0",
+   "level": 0,
+   "name": "Garden room",
+   "kind": "studio",
+   "seed": {
+    "x": 3.2,
+    "y": 2.6
+   },
+   "floor": "floor.oak"
+  },
+  {
+   "id": "garden-r1",
+   "level": 0,
+   "name": "Bath",
+   "kind": "bath",
+   "seed": {
+    "x": 6.1902,
+    "y": 1.575
+   },
+   "floor": "floor.hex"
+  }
+ ],
+ "finishes": {
+  "exterior": "ext.bnb.white",
+  "roof": "roof.seam.charcoal",
+  "trim": "trim.black",
+  "defaultFloor": "floor.oak",
+  "defaultWall": "wall.paint.white",
+  "bathTile": "tile.zellige.white",
+  "backsplash": "tile.zellige.green",
+  "cabinets": "cabinet.slab.oak",
+  "counters": "counter.quartz"
+ },
+ "meta": {
+  "source": "template",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z"
+ }
+}

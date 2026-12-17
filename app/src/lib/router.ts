@@ -47,14 +47,16 @@ export function openView(v: ToolView) {
   window.location.hash = `#/?${q.toString()}`;
 }
 
-/** Which page the hash shows. Old tool links (#/?view=..., #/research/6950) keep opening the tool. */
-export type Page = 'home' | 'slides' | 'tool' | 'method';
+/** Which page the hash shows. Old tool links (#/?view=..., #/research/6950) keep opening the tool.
+ *  #/design is the Design Studio on its own (#/design?doc=... opens a shared design). */
+export type Page = 'home' | 'slides' | 'tool' | 'method' | 'design';
 
 export function pageOf(hash: string): Page {
   const h = hash.replace(/^#/, '');
   if (h === '' || h === '/') return 'home';
   const path = h.replace(/^\//, '').split('?')[0];
   if (path === 'slides' || path.startsWith('slides/')) return 'slides';
+  if (path === 'design' || path.startsWith('design/')) return 'design';
   // The Method page; older Research links (#/?research=6950, #/research/6950) open it too.
   if (path === 'method' || researchOf(hash)) return 'method';
   return 'tool';
@@ -76,3 +78,4 @@ export const HOME_HREF = '#/';
 /** The public repository and the Method page, linked from the glass nav pill. */
 export const REPO_HREF = 'https://github.com/yezhanggg/YZ-MUSA-FINAL';
 export const METHOD_HREF = '#/method';
+export const DESIGN_HREF = '#/design';

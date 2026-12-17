@@ -18,4 +18,8 @@ describe('pageOf', () => {
     for (const h of ['#/method', '#/?research=6950', '#/research/6950']) expect(pageOf(h)).toBe('method');
     expect(researchOf('#/?research=6950')).toBe('6950');
   });
+  it('opens the Design Studio at #/design, with or without a shared design', () => {
+    for (const h of ['#/design', '#/design?doc=z.abc', '#design']) expect(pageOf(h)).toBe('design');
+    expect(pageOf('#/?view=test&design=1')).toBe('tool');
+  });
 });

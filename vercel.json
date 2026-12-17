@@ -21,6 +21,10 @@
     "api/agent.ts": {
       "maxDuration": 30,
       "memory": 512
+    },
+    "api/design.ts": {
+      "maxDuration": 60,
+      "memory": 512
     }
   }
 }
