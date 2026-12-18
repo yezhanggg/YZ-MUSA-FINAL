@@ -1,6 +1,6 @@
 // The lot in the site view, drawn by three.js inside MapLibre (a custom 3D layer that shares the map's depth, so the
-// hill hides what it should): the lot's own buildings with their roofs and the warm wall palette of the full-screen
-// view (buildings.ts), and the cottage from the same unit as the MapLibre pieces (cottageMesh, dressed with the
+// hill hides what it should): the lot's own buildings as generated houses (houses.ts: walls, roofs, windows, doors
+// and porches from the assessor's look record, as the full-screen view), and the cottage from the same unit as the MapLibre pieces (cottageMesh, dressed with the
 // Blender kit once cottage_kit.glb has loaded, plain colours until then). The cottage is rebuilt on every drag frame;
 // both are rebuilt when the ground under them loads. Loaded on demand (three.js is a chunk of its own). The map's
 // light and this layer's sun come from the same place (SUN in siteLayers.ts). While the layer shows, the MapLibre
@@ -9,12 +9,14 @@ import * as THREE from 'three';
 import { MercatorCoordinate, type CustomLayerInterface, type CustomRenderMethodInput, type Map as MLMap } from 'maplibre-gl';
 import type { Pt } from '../../lib/fitBox';
 import { lotBounds, SITE_FIT, SITE_MISS, SUN, watchSite, watchUnit, type SiteData } from '../siteLayers';
-import { buildingGeometry, footprintsOf } from './buildings';
-import { facadeMaterial, roofingMaterial } from './buildingLook';
+import { lotHouses } from './houses';
+import { houseGlassMaterial, houseRoofMaterial, houseTrimMaterial, houseWallMaterial } from './houseLook';
 import { addKitParts, cottageKitOf, planarUVs, TILE_M } from './cottageKit';
 import { cottageMaterials, cottageMesh, disposeCottage, FT, type PartName } from './cottageMesh';
 import { makeFrame, type Frame } from './ground';
 import { loadKit, type LoadedKit } from './kit';
+import { designForBox, designMaterials, watchLotDesign } from './designCottage';
+import type { DesignDoc } from '../design/model';
 
 export const COTTAGE_LAYER = 'site-cottage-three';
 const BUILDINGS_LAYER = 'site-buildings-3d';
@@ -24,23 +26,6 @@ export function sunVector(azimuthDeg = SUN.azimuth, altitudeDeg = SUN.altitude):
   const az = (azimuthDeg * Math.PI) / 180;
   const alt = (altitudeDeg * Math.PI) / 180;
   return new THREE.Vector3(Math.sin(az) * Math.cos(alt), Math.cos(az) * Math.cos(alt), Math.sin(alt));
-}
-
-/** Roofing colours (sRGB 0..1) typical of the city: charcoal and grey asphalt, weathered brown, a dull red. */
-const ROOFS: [number, number, number][] = [
-  [0.25, 0.25, 0.26],
-  [0.33, 0.32, 0.31],
-  [0.4, 0.39, 0.37],
-  [0.36, 0.3, 0.26],
-  [0.42, 0.29, 0.24],
-  [0.29, 0.28, 0.3],
-];
-
-/** A stable number in [0, 1) from a string. */
-function hash01(s: string) {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return (h >>> 0) / 4294967296;
 }
 
 export interface CottageLayer extends CustomLayerInterface {
@@ -77,9 +62,11 @@ export function cottageLayer(): CottageLayer {
   camera.matrixAutoUpdate = false;
   camera.matrixWorldAutoUpdate = false;
   const plain: Record<PartName, THREE.MeshStandardMaterial> = cottageMaterials(SITE_FIT);
-  // The full-screen view's facades (palette, foundation band, recessed windows) and shingled roofs.
-  const wallMat = facadeMaterial();
-  const roofMat = roofingMaterial();
+  // The houses' materials, as the full-screen view (houseLook.ts).
+  const wallMat = houseWallMaterial();
+  const roofMat = houseRoofMaterial();
+  const trimMat = houseTrimMaterial();
+  const glassMat = houseGlassMaterial();
   /**
    * Window frames, fascia and corner boards in the panel: dark (modern black frames), so the openings still read
    * when the cottage is ~120 px wide. A copy of the kit's trim, so the full-screen view keeps its own.
@@ -103,6 +90,12 @@ export function cottageLayer(): CottageLayer {
   scene.add(world);
   let blds: THREE.Group | null = null;
   let cottage: { group: THREE.Object3D; dispose: () => void } | null = null;
+  // The studio's design for this lot (designCottage.ts), followed live; the side its front faces is the map's view
+  // direction when the lot's design was first drawn.
+  let design: DesignDoc | null = null;
+  let designLot: string | null = null;
+  let unwatchDesign: (() => void) | null = null;
+  let designFacing: [number, number] | null = null;
 
   // Sun and sky fill, set so a white wall in the sun lands near 0.9 and the shaded side at about 60 % of it.
   const hemi = new THREE.HemisphereLight('#e8eff8', '#cbc2b0', 3.0);
@@ -135,14 +128,14 @@ export function cottageLayer(): CottageLayer {
     const fallback = ref?.elev ?? 0;
     const groundAt = (x: number, y: number) => elev(f.toLonLat([x, y])) ?? fallback;
     blds = new THREE.Group();
-    // The building a unit goes in keeps the same look; a violet line on the ground marks it (siteLayers).
-    // Roof colours: the full-screen view reads them off the aerial photo, which the panel does not hold; a plausible
-    // roofing colour chosen by the building's id stands in (the same one every time).
-    for (const fp of footprintsOf(site.lot.buildings, f)) {
-      const roof = ROOFS[Math.floor(hash01(fp.key) * ROOFS.length) % ROOFS.length];
-      const g = buildingGeometry([fp], groundAt, undefined, { sample: () => roof });
-      blds.add(new THREE.Mesh(g.walls, wallMat), new THREE.Mesh(g.roofs, roofMat));
-    }
+    // The houses as in the full-screen view (houses.ts: assessor look, street side, party walls), without the photo's
+    // roof tint (the panel does not hold the photo). The building a unit goes in keeps the same look; a violet line on
+    // the ground marks it (siteLayers).
+    const h = lotHouses(site.lot, f, groundAt, () => {
+      buildBuildings();
+      map?.triggerRepaint();
+    });
+    blds.add(new THREE.Mesh(h.geo.walls, wallMat), new THREE.Mesh(h.geo.roofs, roofMat), new THREE.Mesh(h.geo.trim, trimMat), new THREE.Mesh(h.geo.glass, glassMat));
     world.add(blds);
   };
 
@@ -153,11 +146,18 @@ export function cottageLayer(): CottageLayer {
       cottage = null;
     }
     if (!unit || !frame || !map) return;
-    const g = gradeOf(unit.ring, elev) ?? { grade: ref?.elev ?? 0, low: ref?.elev ?? 0, corners: [0, 0, 0, 0].map(() => ref?.elev ?? 0) };
+    if (design && !designFacing) {
+      const b = (map.getBearing() * Math.PI) / 180;
+      designFacing = [-Math.sin(b), -Math.cos(b)];
+    }
+    const lotId = site?.lot.lot.id;
+    const designed = design && lotId ? designForBox(design, unit.ring, { facing: designFacing, useSize: true }) : null;
+    const ring = designed?.ring ?? unit.ring;
+    const g = gradeOf(ring, elev) ?? { grade: ref?.elev ?? 0, low: ref?.elev ?? 0, corners: [0, 0, 0, 0].map(() => ref?.elev ?? 0) };
     const dropFt = (g.grade - g.low) / FT;
     const cornerDropFt = g.corners.map((c) => Math.max(0, g.grade - c) / FT) as [number, number, number, number];
     const accent = unit.fits ? SITE_FIT : SITE_MISS;
-    const input = { ring: unit.ring, heightFt: unit.heightFt, stories: unit.stories ?? 1, roofColor: accent, dropFt, cornerDropFt };
+    const input = { ring, heightFt: unit.heightFt, stories: unit.stories ?? 1, roofColor: accent, dropFt, cornerDropFt, exterior: designed?.exterior ?? null };
     let built: { group: THREE.Object3D; origin: Pt; dispose: () => void };
     if (kit) {
       // Dressed as the full-screen view does it (cottageKit.buildCottage), with the corner ground for the walk-out.
@@ -178,7 +178,10 @@ export function cottageLayer(): CottageLayer {
         calmRoof.roughness = 0.55;
         calmRoof.metalness = 0.25;
       }
-      const m = cottageMesh({ ...input, kit: { ...k, materials: { ...k.materials, accent: plain.accent, ...(darkTrim ? { trim: darkTrim } : {}), ...(calmRoof ? { roof: calmRoof, seam: plain.seam } : {}) } } });
+      const panelMats = { ...k.materials, accent: plain.accent, ...(darkTrim ? { trim: darkTrim } : {}), ...(calmRoof ? { roof: calmRoof, seam: plain.seam } : {}) };
+      // A design's own siding, roof and trim (copies; freed with the model).
+      const dressed = designed ? designMaterials(panelMats, designed.exterior) : null;
+      const m = cottageMesh({ ...input, kit: { ...k, materials: dressed?.materials ?? panelMats } });
       plain.accent.color.set(accent);
       for (const c of [...m.group.children]) {
         const mesh = c as THREE.Mesh;
@@ -188,23 +191,45 @@ export function cottageLayer(): CottageLayer {
           mesh.geometry.dispose();
           continue;
         }
-        planarUVs(mesh.geometry, TILE_M[mesh.name as PartName] ?? 1, m.frame.A);
+        planarUVs(mesh.geometry, dressed?.uvTile[mesh.name as PartName] ?? TILE_M[mesh.name as PartName] ?? 1, m.frame.A);
       }
       addKitParts(m, kit);
-      // Kit parts are copies sharing the kit's materials: their trim takes the panel's dark trim (on the copy only).
-      if (darkTrim) {
-        const t = darkTrim;
+      // Kit parts are copies sharing the kit's materials: their trim takes the panel's dark trim (on the copy only),
+      // or the design's trim.
+      const kitTrim = (dressed?.materials.trim !== panelMats.trim ? dressed?.materials.trim : null) ?? darkTrim;
+      if (kitTrim) {
+        const t = kitTrim;
         m.group.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (mesh.isMesh && mesh.material === kit!.materials.trim_paint) mesh.material = t;
         });
       }
       const own = m.group.children.filter((c) => (c as THREE.Mesh).isMesh && !c.name.startsWith('kit-')) as THREE.Mesh[];
-      built = { group: m.group, origin: m.origin, dispose: () => own.forEach((x) => x.geometry.dispose()) };
+      built = { group: m.group, origin: m.origin, dispose: () => (own.forEach((x) => x.geometry.dispose()), dressed?.made.forEach((x) => x.dispose())) };
     } else {
       plain.accent.color.set(accent);
-      const m = cottageMesh({ ...input, kit: { materials: plain } });
-      built = { group: m.group, origin: m.origin, dispose: () => disposeCottage(m.group) };
+      const dressed = designed ? designMaterials(plain, designed.exterior) : null;
+      const m = cottageMesh({ ...input, kit: { materials: dressed?.materials ?? plain } });
+      built = { group: m.group, origin: m.origin, dispose: () => (disposeCottage(m.group), dressed?.made.forEach((x) => x.dispose())) };
+    }
+    if (!unit.fits) {
+      // A unit that does not fit where it stands is a see-through ghost, so it never reads as a finished cottage.
+      const ghosts: THREE.Material[] = [];
+      built.group.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const ghost = (m: THREE.Material) => {
+          const c = m.clone();
+          c.transparent = true;
+          c.opacity = 0.42;
+          c.depthWrite = false;
+          ghosts.push(c);
+          return c;
+        };
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(ghost) : ghost(mesh.material);
+      });
+      const done = built.dispose;
+      built = { ...built, dispose: () => (done(), ghosts.forEach((m) => m.dispose())) };
     }
     const [x, y] = frame.toLocal(built.origin);
     built.group.position.set(x, y, g.grade);
@@ -215,6 +240,21 @@ export function cottageLayer(): CottageLayer {
 
   const setSite = (d: SiteData | null) => {
     site = d;
+    const lotId = d?.lot.lot.id ?? null;
+    if (lotId !== designLot) {
+      unwatchDesign?.();
+      unwatchDesign = null;
+      design = null;
+      designFacing = null;
+      designLot = lotId;
+      if (lotId) {
+        unwatchDesign = watchLotDesign(lotId, (doc) => {
+          design = doc;
+          buildCottageModel();
+          map?.triggerRepaint();
+        });
+      }
+    }
     if (d) {
       const [w, s, e, n] = lotBounds(d.lot);
       const c: Pt = [(w + e) / 2, (s + n) / 2];
@@ -274,10 +314,12 @@ export function cottageLayer(): CottageLayer {
     },
     onRemove() {
       for (const u of unwatch) u();
+      unwatchDesign?.();
+      unwatchDesign = null;
       window.clearTimeout(pendingBuild);
       cottage?.dispose();
       blds?.traverse((o) => (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.dispose());
-      for (const x of [...Object.values(plain), wallMat, roofMat]) x.dispose();
+      for (const x of [...Object.values(plain), wallMat, roofMat, trimMat, glassMat]) x.dispose();
       darkTrim?.dispose();
       calmRoof?.dispose();
       renderer?.dispose();

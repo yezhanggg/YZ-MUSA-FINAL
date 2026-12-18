@@ -1,24 +1,31 @@
-// The top bar (Test Site and Research) and the left panel footer: map credits in one line, no
-// attribution button on the map, no lot data dates.
+// The top bar (the glass page pill: Home, Slides, Tool, Method, GitHub) and the left panel footer: map credits in
+// one line, no attribution button on the map, no lot data dates.
 import { expect, test } from '@playwright/test';
 
 test.describe('features menu and footer', () => {
-  test('the top bar: Test Site and Research (MUSA 6950), no Features menu and no Explore', async ({ page }) => {
+  // Test Site and Research left the top bar on Nov 29, 2026 (components/SiteNav.tsx): the tool is Test Site only and
+  // Research is now the Method page (#/method).
+  test('the top bar: the page pill with Tool current, no Sections bar, no Features menu and no Explore', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#/?view=test');
-    const bar = page.getByRole('navigation', { name: 'Sections' });
-    await expect(bar.getByRole('button')).toHaveText(['Test Site', 'Research']);
-    await expect(bar.getByRole('button', { name: 'Test Site' })).toHaveAttribute('aria-current', 'page');
+    const bar = page.getByRole('navigation', { name: 'Pages' });
+    await expect(bar).toBeVisible();
+    expect(await bar.locator('.bh-pb').evaluateAll((els) => els.map((e) => e.getAttribute('title')))).toEqual(['Home', 'Slides', 'Tool', 'Method', 'GitHub']);
+    await expect(bar.locator('[aria-current="page"]')).toHaveAttribute('title', 'Tool');
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Features' })).toHaveCount(0);
-    await bar.getByRole('button', { name: 'Research' }).click();
-    await expect(page.getByRole('dialog', { name: 'Research' })).toContainText('Room on the lot');
-    await expect(page.getByRole('dialog', { name: 'Research' })).not.toContainText('Demand and payoff');
-    await bar.getByRole('button', { name: 'Test Site' }).click();
-    await expect(page.getByRole('dialog', { name: 'Research' })).toHaveCount(0);
-    // Old links: Explore and the MUSA 5500 page open Test Site.
+    await expect(page.getByRole('button', { name: 'Explore' })).toHaveCount(0);
+    // Method replaces the Research dialog: a page of its own.
+    await bar.getByRole('link', { name: 'Method' }).click();
+    await expect(page).toHaveURL(/#\/method$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Room on the lot' })).toBeVisible();
+    await expect(page.getByText('Demand and payoff')).toHaveCount(0);
+    // Old links: the MUSA 6950 Research link opens Method; Explore and the MUSA 5500 page open Test Site.
+    await page.goto('/#/?research=6950');
+    await expect(page.getByRole('heading', { level: 1, name: 'Room on the lot' })).toBeVisible();
     await page.goto('/#/?view=project&research=5500');
     await expect(page.locator('section[aria-label="Boundaries"]')).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'Research' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Room on the lot' })).toHaveCount(0);
   });
 
   test('the map shows one small OpenStreetMap credit, the left panel no credits and no footer link', async ({ page }) => {

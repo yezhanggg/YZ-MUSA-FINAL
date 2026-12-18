@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { homedir } from "node:os";
 
 import { lotDataDir } from "./app/devData";
 import { resolve, sep } from "node:path";
@@ -57,13 +58,42 @@ function devApi(): Plugin {
     name: "dev-api",
     apply: "serve",
     configureServer(server) {
-      const env = resolve(ROOT, ".env");
-      if (existsSync(env)) {
+      // Repo-root .env first, then the developer's private key file outside the repo (never bundled, never logged).
+      for (const env of [resolve(ROOT, ".env"), resolve(homedir(), ".config/yz-musa/anthropic.env")]) {
+        if (!existsSync(env)) continue;
         for (const line of readFileSync(env, "utf8").split("\n")) {
           const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
           if (m && m[2] && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
         }
       }
+      // Design Studio assistant (api/design.ts): local only, no live fallback (the endpoint is new).
+      server.middlewares.use("/api/design", async (req, res) => {
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const text = Buffer.concat(chunks).toString("utf8");
+        let code = 200;
+        let body: unknown = null;
+        const shim = {
+          status(c: number) {
+            code = c;
+            return shim;
+          },
+          json(b: unknown) {
+            body = b;
+          },
+          setHeader: (k: string, v: string) => res.setHeader(k, v),
+        };
+        try {
+          const mod = await server.ssrLoadModule(resolve(ROOT, "api/design.ts"));
+          await mod.default({ method: req.method, body: text, headers: req.headers, socket: req.socket }, shim);
+        } catch {
+          code = 500;
+          body = { type: "error", error: "upstream", message: "The design assistant failed to load." };
+        }
+        res.statusCode = code;
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify(body));
+      });
       let live = process.env.ASK_LIVE === "1" || !process.env.ANTHROPIC_API_KEY;
       const viaLive = async (text: string, res: ServerResponse) => {
         const r = await fetch(ASK_FALLBACK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: text });
@@ -164,7 +194,9 @@ export default defineConfig({
   publicDir: "public",
   plugins: [react(), tailwindcss(), lotIndex(), devLotData(), devApi(), devJsonImports()],
   // The docs (musa*/docs/*.md) and figures live outside app/, so dev needs to read the repo root.
-  server: { fs: { allow: [ROOT] } },
+  // E2E_STILL=1 (playwright.config.ts): no file watching and no hot reload, so an edit to the source during a browser
+  // test run (another lane at work, a config change) cannot reload the page under the test.
+  server: { fs: { allow: [ROOT] }, ...(process.env.E2E_STILL ? { hmr: false, watch: null } : {}) },
   build: { outDir: resolve(ROOT, "dist"), emptyOutDir: true, target: "es2022", chunkSizeWarningLimit: 1500 },
   // Unit tests live next to the code (app/src, api). `npm run eval:agent` adds the live agent eval (needs a key).
   test: {

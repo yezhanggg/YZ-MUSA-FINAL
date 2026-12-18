@@ -1,6 +1,8 @@
 // The camera for a clicked shape: a lot, a census tract or a county is fitted in the open map (between the left
 // panel, Details, the top bar and the search dock) with some of its surroundings, never closer than needed.
-//   lot:      the lot plus about five lot widths on each side (about the block), at most zoom 18
+//   lot:      the lot plus about five lot widths on each side (about the block, 40-100 m), at most zoom 18. A lot
+//             clicked at street zoom that already fits with two lot widths around it keeps the zoom: the map only pans
+//             (a click on the lot next door used to zoom out on every big lot).
 //   tract:    the whole tract and a margin, never street or lot zoom
 //   county:   the whole county and a margin (a town or a ZIP code: like a tract)
 // When the map is already near that zoom and the shape fits, the zoom is kept and the map only pans to it.
@@ -27,8 +29,12 @@ const LOT_MIN_ZOOM = 14;
 const LOT_KEEP_FROM = 15.5;
 export const TRACT_MAX_ZOOM = 13;
 export const COUNTY_MAX_ZOOM = 11;
-/** Lot widths of context on each side of a lot. */
+/** Lot widths of context on each side of a lot, kept between these many metres. */
 const LOT_CONTEXT = 5;
+const CONTEXT_MIN_M = 40;
+const CONTEXT_MAX_M = 100;
+/** From this zoom a lot that fits stays at the current zoom. */
+const LOT_STAY_FROM = 16;
 /** Margin around a tract or a county, in pixels. */
 const AREA_MARGIN = 40;
 
@@ -55,12 +61,13 @@ export const unionBox = (boxes: (BBox | null)[]): BBox | null =>
   boxes.reduce<BBox | null>((a, b) => (!b ? a : !a ? b : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]), null);
 
 /** A lot's box grown by `k` lot widths on each side (the lot width is its longer side, in metres). */
-export function lotContextBox(b: BBox, k = LOT_CONTEXT): BBox {
+export function lotContextBox(b: BBox, k = LOT_CONTEXT, lo = CONTEXT_MIN_M, hi = CONTEXT_MAX_M): BBox {
   const lat = ((b[1] + b[3]) / 2) * (Math.PI / 180);
   const mx = 111_320 * Math.cos(lat);
   const my = 110_540;
   const w = Math.max((b[2] - b[0]) * mx, (b[3] - b[1]) * my, 8);
-  return [b[0] - (k * w) / mx, b[1] - (k * w) / my, b[2] + (k * w) / mx, b[3] + (k * w) / my];
+  const m = Math.min(Math.max(k * w, lo), hi);
+  return [b[0] - m / mx, b[1] - m / my, b[2] + m / mx, b[3] + m / my];
 }
 
 /** The open map: mapPadding with room for the search dock. `report`: Details is open (or opens now). */
@@ -82,6 +89,13 @@ function inside(map: MLMap, b: BBox, p: PaddingOptions): boolean {
   const s = screenBox(map, b);
   const c = map.getCanvas();
   return s[0] >= p.left && s[1] >= p.top && s[2] <= c.clientWidth - p.right && s[3] <= c.clientHeight - p.bottom;
+}
+
+/** The box is no bigger on screen than the open map (it could be panned inside it). */
+function fitsAt(map: MLMap, b: BBox, p: PaddingOptions): boolean {
+  const s = screenBox(map, b);
+  const c = map.getCanvas();
+  return s[2] - s[0] <= c.clientWidth - p.left - p.right && s[3] - s[1] <= c.clientHeight - p.top - p.bottom;
 }
 
 /** The shape's box and the open map, on screen, once the camera rests. */
@@ -106,6 +120,8 @@ interface FrameOpts {
   keepFrom: (fit: number) => number;
   /** Details is open for this pick: open it now, so the padding leaves its room. */
   report: boolean;
+  /** When this box fits in the open map at a zoom from `stayFrom` up to maxZoom, keep the zoom and only pan. */
+  stay?: { box: BBox; from: number };
   pitch?: number;
   duration: number;
 }
@@ -130,10 +146,11 @@ export function frameBox(box: BBox, shape: BBox, o: FrameOpts) {
     const c = map.getCanvas();
     const room = Math.min((c.clientWidth - pad.left - pad.right - 2 * o.margin) / Math.max(s[2] - s[0], 1), (c.clientHeight - pad.top - pad.bottom - 2 * o.margin) / Math.max(s[3] - s[1], 1));
     const fit = Math.max(o.minZoom ?? 0, Math.min(z + Math.log2(Math.max(room, 1e-3)), o.maxZoom));
-    const keep = z <= fit + 1e-6 && z >= o.keepFrom(fit);
+    const stays = !!o.stay && z >= o.stay.from && z <= o.maxZoom + 1e-6 && fitsAt(map, o.stay.box, pad);
+    const keep = stays || (z <= fit + 1e-6 && z >= o.keepFrom(fit));
     const zoom = keep ? z : fit;
     const pitchSame = o.pitch === undefined || Math.abs(map.getPitch() - o.pitch) < 1;
-    if (keep && pitchSame && inside(map, box, grow(pad, o.margin))) return markFocus(map, shape, pad);
+    if (keep && pitchSame && inside(map, stays ? o.stay!.box : box, grow(pad, o.margin))) return markFocus(map, shape, pad);
     const center: [number, number] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
     map.flyTo({ center, zoom, padding: pad, ...(o.pitch === undefined ? {} : { pitch: o.pitch }), duration: o.duration, essential: true });
     markFocus(map, shape, pad);
@@ -144,7 +161,7 @@ export function frameBox(box: BBox, shape: BBox, o: FrameOpts) {
 
 /** A lot: the lot and about the block around it, at most zoom 18. */
 export function frameLot(lot: BBox, motion: { pitch?: number; duration: number }) {
-  frameBox(lotContextBox(lot), lot, { maxZoom: LOT_MAX_ZOOM, minZoom: LOT_MIN_ZOOM, margin: 0, keepFrom: (fit) => Math.min(LOT_KEEP_FROM, fit), report: true, ...motion });
+  frameBox(lotContextBox(lot), lot, { maxZoom: LOT_MAX_ZOOM, minZoom: LOT_MIN_ZOOM, margin: 0, keepFrom: (fit) => Math.min(LOT_KEEP_FROM, fit), report: true, stay: { box: lotContextBox(lot, 2, 8, Infinity), from: LOT_STAY_FROM }, ...motion });
 }
 
 /** A county, town, tract or ZIP code: the whole outline and a margin, at most `maxZoom`. Details opens for it. */

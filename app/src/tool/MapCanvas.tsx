@@ -12,7 +12,7 @@ import { RULE_KEY, RULE_ORDER, ruleFill, useRuleLayers } from './ruleLayers';
 import { useBoundaries } from './boundaries';
 import { RuleLegend } from './test/TractRules';
 import { aerialSource, watchAerial } from './aerial';
-import { addSiteLayers, updateSite } from './siteLayers';
+import { addSiteLayers, updateSite, watchUnit } from './siteLayers';
 import { attachBoxDrag, consumeBoxPress } from './boxDrag';
 import { siteData, unitInput } from './testState';
 import { LOT_PLACE_IDS, placeDataUrl } from '../lib/lot/load';
@@ -214,6 +214,29 @@ export default function MapCanvas() {
         if (alive) set({ status: 'error' });
       }
     });
+
+    // For the end-to-end tests: data-idle (with data-zoom) while the camera is still and the tiles are drawn, and
+    // data-unit-px, where the unit box's centre is on screen then. Tests wait on these, not on a fixed pause.
+    let unitRing: [number, number][] | null = null;
+    const unwatchUnit = watchUnit(map, (u) => (unitRing = u ? (u.ring as [number, number][]) : null));
+    map.on('idle', () => {
+      const el = map.getContainer();
+      el.dataset.idle = '1';
+      el.dataset.zoom = map.getZoom().toFixed(2);
+      if (unitRing && unitRing.length) {
+        const [a, z] = [unitRing[0], unitRing[unitRing.length - 1]];
+        const ring = unitRing.length > 1 && a[0] === z[0] && a[1] === z[1] ? unitRing.slice(0, -1) : unitRing;
+        const lng = ring.reduce((s, p) => s + p[0], 0) / ring.length;
+        const lat = ring.reduce((s, p) => s + p[1], 0) / ring.length;
+        const p = map.project([lng, lat]);
+        el.dataset.unitPx = `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      } else delete el.dataset.unitPx;
+    });
+    map.on('movestart', () => {
+      delete map.getContainer().dataset.idle;
+      delete map.getContainer().dataset.unitPx;
+    });
+    map.on('remove', unwatchUnit);
 
     map.on('pitchend', () => {
       const on = map.getPitch() > 8;

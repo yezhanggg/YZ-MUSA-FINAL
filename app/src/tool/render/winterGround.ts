@@ -5,6 +5,8 @@
 //   the 1-3 m scale, over a base colour that is the photo's own local average (a 16-pixel box mean of the z20
 //   mosaic, about 1.8 m), on unpaved ground only (a bright average reads as paving). The band comes from a mask
 //   texture of the lot polygon (1 inside, a smooth fall to 0 at 15 m out), so the photo shows through beyond.
+//   Everywhere on the inner photo: fine grain, leaf-litter speckle and a little sun-side relief on dark unpaved
+//   ground, the detail an 11 cm photo cannot hold when seen at 1-2 cm a pixel.
 // Fine procedural detail fades to its mean where a pixel covers more than its feature size (no shimmer).
 import * as THREE from 'three';
 import type { P2 } from './ground';
@@ -187,6 +189,15 @@ const WINTER = /* glsl */ `
     // fine grain the photo cannot hold (the stills' detail texture), a small multiplier around 1
     float grain = smoothstep(0.3, 0.7, bhNoise(vPlan, 9.0, 3, 0.65, fp) * 0.6 + bhNoise(vPlan, 38.0, 2, 0.6, fp) * 0.4);
     c *= mix(0.86, 1.12, grain);
+    // leaf litter at the 3-5 cm scale on dark unpaved ground (the stills' Voronoi speckle), and a little relief
+    // lit from the sun's side (south-west) so the 11 cm photo does not read as a flat smear close up; both fade to
+    // nothing where a pixel covers them
+    float dark = 1.0 - smoothstep(0.12, 0.25, dot(c, vec3(0.2126, 0.7152, 0.0722)));
+    float lc = bhCells(vPlan, 24.0, fp, 0.5, 1.8);
+    c *= mix(vec3(1.0), mix(vec3(0.82, 0.82, 0.85), vec3(1.16, 1.12, 1.02), lc), dark);
+    vec2 toSun = vec2(-0.7071, -0.7071) * 0.012;
+    float rel = bhNoise(vPlan + toSun, 26.0, 2, 0.6, fp) - bhNoise(vPlan, 26.0, 2, 0.6, fp);
+    c *= 1.0 + clamp(rel * 4.0, -0.12, 0.12) * dark;
     vec2 bq = (vPlan - bandBox.xy) / (bandBox.zw - bandBox.xy);
     float band = texture2D(bandMap, bq).r;
     if (band > 0.0) {
@@ -209,6 +220,10 @@ const WINTER = /* glsl */ `
       vec3 tone = pn < 0.5 ? mix(bhLin(vec3(0.424, 0.380, 0.322)), bhLin(vec3(0.486, 0.482, 0.384)), smoothstep(0.3, 0.5, pn))
         : mix(bhLin(vec3(0.486, 0.482, 0.384)), bhLin(vec3(0.639, 0.569, 0.435)), smoothstep(0.5, 0.7, pn));
       vec3 winter = mix(acol, tone, 0.55) * pattern;
+      // the photo's own detail kept under the winter tones (trunks, their shadows, paths): the photo over its local
+      // average, square root, held to 0.6-1.5 (as the stills); without it the band is a flat brown mush
+      float detail = clamp(sqrt(dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(acol, vec3(0.2126, 0.7152, 0.0722)), 0.005)), 0.6, 1.5);
+      winter *= detail;
       winter = mix(vec3(dot(winter, vec3(0.2126, 0.7152, 0.0722))), winter, 0.72);
       c = mix(c, winter, band * (1.0 - paved) * winterAmount);
     }

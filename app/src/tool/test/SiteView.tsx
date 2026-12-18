@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Map as MLMap } from 'maplibre-gl';
 import { Check, Crosshair, LocateFixed, Maximize2, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react';
 import { GLASS, GLASS_GROUP, GlassButton, Segmented } from '../../components/primitives';
+import { DesignInsideButton } from '../design/ui/DesignEntry';
 import { aerialSource, watchAerial } from '../aerial';
 import { addSiteLayers, lotBounds, updateSite, PARTY_COLOR, SITE_BUILDABLE, SITE_FIT, SITE_MISS, SUN } from '../siteLayers';
 import type { CottageLayer } from '../render/cottageLayer';
@@ -29,7 +30,7 @@ import type { LotResult } from './useLotResult';
 import type { LotRecord } from '../../lib/lot/types';
 import type { Pt } from '../../lib/fitBox';
 import { areaFeet, frameOf, longSideAngle } from '../../lib/lot/geometry';
-import { acrossSlopeBearing, applyTerrain, fitScale, groundPlane, HILLSHADE_LAYER, placeOfLot, sampleGround, terrainInfo, type TerrainInfo } from '../terrain';
+import { acrossSlopeBearing, applyTerrain, fitScale, groundPlane, HILLSHADE_LAYER, placeOfLot, sampleGround, terrainInfo, terrainSourceId, type TerrainInfo } from '../terrain';
 
 const PITCH_3D = 50;
 /** A sloping lot, turned to look across its slope: a little lower, so the hill shows in profile. */
@@ -253,6 +254,22 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
       }
     };
     map.on('moveend', showView);
+    // For the end-to-end tests: data-idle on the section while the camera is still and the tiles are drawn, and
+    // data-unit-px on the map, where the unit box's centre is on screen then (tests look for the box there first).
+    const sectionOf = () => container.closest('section');
+    map.on('idle', () => {
+      sectionOf()?.setAttribute('data-idle', '1');
+      const ring = unitRing();
+      if (ring && ring.length > 2) {
+        const pts = ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.slice(0, -1) : ring;
+        const p = map.project([pts.reduce((a, q) => a + q[0], 0) / pts.length, pts.reduce((a, q) => a + q[1], 0) / pts.length]);
+        container.dataset.unitPx = `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      } else delete container.dataset.unitPx;
+    });
+    map.on('movestart', () => {
+      sectionOf()?.removeAttribute('data-idle');
+      delete container.dataset.unitPx;
+    });
     // The panel can be resized: keep the canvas the size of its box, and keep the lot framed until the user moves the map.
     map.on('movestart', (e) => {
       if ((e as { originalEvent?: Event }).originalEvent) moved.current = true;
@@ -302,14 +319,15 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     }
   }, [record, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The ground of the lot's place (null: no terrain file, flat ground).
+  // The ground of the lot's place (null: no terrain file, flat ground). Keyed on the place, not the lot: a new lot in
+  // the same place keeps its ground (dropping it flattened the view and reloaded every terrain tile on each click).
   const lotId = record.lot.id;
+  const place = placeOfLot(lotId);
   useEffect(() => {
     let alive = true;
-    setGround(null);
-    void terrainInfo(placeOfLot(lotId)).then((g) => alive && setGround(g));
+    void terrainInfo(place).then((g) => alive && setGround((cur) => (cur?.url === g?.url ? cur : g)));
     return () => void (alive = false);
-  }, [lotId]);
+  }, [place]);
 
   // 3D on the ground, Top flat. Hillshade over the photo, under the lot drawing.
   useEffect(() => {
@@ -329,18 +347,42 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     const map = mapR.current;
     const lot = live.current.record;
     if (!map || !ready || !threeD || !ground || slopeTurn.current !== null || !slopedLot(lot)) return;
+    // Read as soon as the ground's own tiles are in (sourcedata), not only at the map's first idle: that waits for every
+    // aerial photo tile too, which on a slow imagery server (or a loaded machine) took up to a minute, so the view sat
+    // at the usual framing all that time. The idle reads stay as the fallback.
     let tries = 0;
-    const read = () => {
+    let done = false;
+    const src = terrainSourceId(ground.place);
+    const attempt = () => {
+      if (done) return true;
       const plane = groundPlane(sampleGround(map, lotBounds(lot)) ?? []);
-      if (!plane) {
-        if (++tries < 8) map.once('idle', read);
-        return;
-      }
+      if (!plane) return false;
+      done = true;
+      map.off('sourcedata', onData);
       slopeTurn.current = acrossSlopeBearing(plane.downhill, specBearing(lot, unitRing()) ?? longSideBearing(lot));
       if (!moved.current) frameLot(map, lot, pitchOf(true), reducedMotion() ? 0 : 700, slopeTurn.current, unitRing());
+      return true;
     };
-    map.once('idle', read);
-    return () => void map.off('idle', read);
+    const onIdle = () => {
+      if (!attempt() && ++tries < 8) map.once('idle', onIdle);
+    };
+    const onData = (e: { sourceId?: string }) => {
+      if (e.sourceId !== src) return;
+      let loaded = false;
+      try {
+        loaded = map.isSourceLoaded(src);
+      } catch {
+        return; // the source went away (flat ground now)
+      }
+      if (loaded) attempt();
+    };
+    map.on('sourcedata', onData);
+    map.once('idle', onIdle);
+    return () => {
+      done = true;
+      map.off('sourcedata', onData);
+      map.off('idle', onIdle);
+    };
   }, [ground, threeD, ready, lotId]);
 
   useEffect(() => {
@@ -371,6 +413,11 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
     frameLot(mapR.current, record, pitchOf(threeD), reducedMotion() ? 0 : 500, slopeTurn.current, unitRing());
   };
   const fitsNow = r.site.unit?.fits;
+  // The lot's saved studio design stands here (designSite.ts): its own size, fit checked again.
+  const designHere = r.site.unit?.design;
+  // The tool found no spot for this size and the user has not placed it: the red box (if any) is only where it would
+  // stand clear of the buildings (missRing), not a spot of its own.
+  const noSpot = cottage && !r.unit.at && !r.verdict.placed && r.verdict.status !== 'not_allowed';
   const atBest = !r.unit.at && r.unit.angle === null;
   const openRender = useTool((s) => s.setRenderOpen);
   // Phones get no live 3D: Expand only shows the Blender still, so it is offered only when one exists.
@@ -394,6 +441,7 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
               <Maximize2 className="h-4 w-4" />
             </GlassButton>
           )}
+          <DesignInsideButton record={record} r={r} />
           <div className={GLASS_GROUP} role="group" aria-label="Site view zoom" title={`${/Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd' : 'Ctrl'} + drag to turn the view`}>
             <GlassButton bare onClick={() => zoomBy(1)} disabled={!!zoom && zoom.z >= zoom.max - 0.01} aria-label="Zoom in on the site" title="Zoom in (or scroll)">
               <Plus className="h-4 w-4" />
@@ -408,10 +456,10 @@ export default function SiteView({ record, r }: { record: LotRecord; r: LotResul
             </GlassButton>
           </div>
         </div>
-        {cottage && fitsNow !== undefined && (
-          <div className={`pointer-events-none absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold text-slate-800 ${GLASS}`}>
+        {cottage && (fitsNow !== undefined || noSpot) && (
+          <div data-unit-badge={fitsNow ? 'fit' : noSpot ? 'no-spot' : 'miss'} data-design={designHere ? '1' : undefined} title={designHere && !fitsNow ? designHere.reasons[0] : undefined} className={`pointer-events-none absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold text-slate-800 ${GLASS}`}>
             <span className="h-2 w-2 rounded-full" style={{ background: fitsNow ? SITE_FIT : SITE_MISS }} />
-            {fitsNow ? 'Fits here' : 'Does not fit here'}
+            {designHere ? (fitsNow ? 'Your design fits here' : 'Your design does not fit here') : fitsNow ? 'Fits here' : noSpot ? 'No spot on this lot fits this size' : 'Does not fit here'}
           </div>
         )}
       </div>

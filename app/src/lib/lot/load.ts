@@ -10,6 +10,7 @@
 // or not the host sends Content-Encoding. GitHub Pages sends .json.gz as application/gzip, with no
 // Content-Encoding and no CORS header on a 404 (docs/HOSTING.md). A tract the manifest does not list is
 // reported as not_found without trusting the failed request.
+import { attachNearBuildings } from './near.js';
 import { COUNTY_SPLITS } from './countySplits.js';
 import { SCHEMA_VERSION, type AreaGeom, type LotRecord } from './types.js';
 
@@ -506,6 +507,8 @@ async function readTract(geoid: string, place: string, base: string, f: Fetcher,
     const geom = sameBuild(await getJson(geomUrl, f, signal), geomUrl);
     lots = joinGeometry(lots, geom.lots as GeomEntry[]);
   }
+  // Each lot sees the buildings of the lots around it, so a unit keeps clear of a neighbor's wall (near.ts).
+  attachNearBuildings(lots);
   return {
     geoid,
     place,
@@ -544,6 +547,7 @@ async function readShared(places: string[], read: (place: string, signal: AbortS
   if (!parts.length) throw new LotLoadError('not_found', `no lot file for tract ${places.join(' or ')}`);
   if (parts.length === 1) return parts[0];
   const lots = parts.flatMap((t) => t.lots);
+  attachNearBuildings(lots);
   return {
     ...parts[0],
     stale: parts.some((t) => t.stale),

@@ -4,11 +4,15 @@
 //   Meshes: an inner square (INNER_HALF either side of the origin) on a fine grid with a skirt, and an outer square
 //   out to OUTER_HALF on a coarse grid with the inner square left open; the far edge melts into the fog.
 //   Photo: PEMA tiles (aerial.ts) stitched into one canvas per mesh, z20 inside and z17 outside, so nothing shows a
-//   tile seam. A tile PEMA does not give comes from the fallback imagery (its z19 parent at most), and the credit line
-//   names whichever was used.
+//   tile seam. Each mesh's photo is one source only (aerialPolicy.ts: retries, a per-host queue, deadlines; PEMA, or
+//   the whole ring from the fallback imagery, colour-matched toward PEMA's leaf-off look), then the shade lift
+//   (aerialPolicy.ts shadeLift: a leaf-off wood no darker than open ground, its detail kept, as the stills). The inner
+//   photo draws over the outer one as its tiles arrive. Finished photos are kept for the session (reopening is
+//   instant).
 // Plan coordinates: metres, x east, y north, from the origin (lon0, lat0); heights in metres above the scene datum.
 import type { TerrainInfo } from '../terrain';
 import { AERIAL_TILES, FALLBACK_TILES } from '../aerial';
+import { applyTransform, channelStats, limiter, loadRing, matchTransform, POOL, shadeLift, tilePxM, type ColourTransform, type Source } from './aerialPolicy';
 
 export const INNER_HALF = 120;
 export const INNER_STEP = 2;
@@ -220,10 +224,26 @@ export interface Mosaic {
   y0: number;
   nx: number;
   ny: number;
-  /** Which imagery was used: 'pema', 'fallback' or both. */
-  sources: Set<'pema' | 'fallback'>;
-  /** Tiles that loaded from neither. */
+  /** The imagery on the canvas now: one source once final (a ring never mixes); while it loads, the outer photo
+   * under the arriving tiles can add a second. */
+  sources: Set<Source>;
+  /** Tiles that loaded from nothing (the ring's mean colour). */
   missing: number;
+  /** All tiles in (or the deadline passed); false while tiles still arrive over the backdrop. */
+  final: boolean;
+  /** The display adjustment on a fallback photo ('matched' from overlapping statistics, 'fixed' otherwise). */
+  adjust: ColourTransform['kind'] | null;
+}
+
+export interface StitchOpts {
+  signal?: AbortSignal;
+  /** A coarser photo of the same ground to show under the tiles until they arrive (the outer ring). */
+  backdrop?: Promise<Mosaic | null>;
+  /** Called (at most every PROGRESS_MS) with a fresh Mosaic object while tiles arrive. */
+  onProgress?: (m: Mosaic) => void;
+  /** Deadlines of the PEMA and fallback phases (ms). */
+  pemaMs?: number;
+  fallbackMs?: number;
 }
 
 /** Texture coordinates of a lon/lat on a mosaic (v up, as three.js flips canvas textures). */
@@ -240,74 +260,225 @@ function loadImage(url: string, signal?: AbortSignal): Promise<HTMLImageElement>
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
-    img.onload = () => (img.naturalWidth > 0 ? res(img) : rej(new Error('empty')));
-    img.onerror = () => rej(new Error('tile'));
-    signal?.addEventListener('abort', () => {
+    const stop = () => {
       img.src = '';
       rej(new Error('aborted'));
-    });
+    };
+    img.onload = () => {
+      signal?.removeEventListener('abort', stop);
+      if (img.naturalWidth > 0) res(img);
+      else rej(new Error('empty'));
+    };
+    img.onerror = () => {
+      signal?.removeEventListener('abort', stop);
+      rej(new Error('tile'));
+    };
+    signal?.addEventListener('abort', stop, { once: true });
     img.src = url;
   });
 }
 
-/** Run jobs with at most `k` at a time. */
-async function pool<T>(jobs: (() => Promise<T>)[], k: number): Promise<T[]> {
-  const out: T[] = new Array(jobs.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(k, jobs.length) }, async () => {
-      while (next < jobs.length) {
-        const i = next++;
-        out[i] = await jobs[i]();
-      }
-    }),
-  );
-  return out;
+/** One queue per server, shared by every photo of the session. */
+const pemaQueue = limiter(POOL);
+const fallbackQueue = limiter(POOL);
+const PROGRESS_MS = 1000;
+const NEUTRAL = '#8a8a80';
+
+/** Finished photos of this session by zoom and box (about 40 MB a lot, so only the last few lots). */
+const done = new Map<string, Mosaic>();
+const KEEP = 8;
+const keyOf = (box: [number, number, number, number], z: number) => `${z}:${box.map((v) => v.toFixed(7)).join(',')}`;
+/** For tests: forget the session's photos. */
+export const clearAerialCache = () => done.clear();
+
+/** A tile image and how to cut it: `k` > 1 is a coarser tile whose (x % k, y % k) part covers this tile. */
+interface Got {
+  img: HTMLImageElement;
+  k: number;
 }
 
 /**
- * The aerial photo over a lon/lat box at zoom z, as one canvas. Each tile: PEMA, then the fallback imagery (at most
- * z19, its parent tile's quarter scaled up). Tiles that load from neither stay a soft neutral.
+ * The aerial photo over a lon/lat box at zoom z, as one canvas of one source (aerialPolicy.ts). PEMA gaps come from
+ * PEMA's parent tile; a fallback ring is Esri (at most z19, its parent tile's part scaled up), colour-matched.
+ * Rejects only when the signal aborts.
  */
-export async function stitchAerial(box: [number, number, number, number], z: number, signal?: AbortSignal): Promise<Mosaic> {
+export async function stitchAerial(box: [number, number, number, number], z: number, opts: StitchOpts = {}): Promise<Mosaic> {
+  const key = keyOf(box, z);
+  const hit = done.get(key);
+  if (hit) {
+    done.delete(key);
+    done.set(key, hit);
+    return hit;
+  }
+  const { signal } = opts;
+  const t0 = performance.now();
   const r = tileRange(box, z);
   const nx = r.x1 - r.x0 + 1, ny = r.y1 - r.y0 + 1;
   const canvas = document.createElement('canvas');
   canvas.width = nx * 256;
   canvas.height = ny * 256;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#8a8a80';
+  const ctx = canvas.getContext('2d', { willReadFrequently: false })!;
+  ctx.fillStyle = NEUTRAL;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const m: Mosaic = { canvas, z, x0: r.x0, y0: r.y0, nx, ny, sources: new Set(), missing: 0 };
-  let pemaFails = 0;
-  const jobs: (() => Promise<void>)[] = [];
-  for (let x = r.x0; x <= r.x1; x++)
-    for (let y = r.y0; y <= r.y1; y++)
-      jobs.push(async () => {
-        const dx = (x - r.x0) * 256, dy = (y - r.y0) * 256;
-        // After several PEMA failures in a row the server is down: go straight to the fallback.
-        if (pemaFails < 6) {
-          try {
-            const img = await loadImage(tileUrl(AERIAL_TILES, z, x, y), signal);
-            ctx.drawImage(img, dx, dy, 256, 256);
-            m.sources.add('pema');
-            pemaFails = 0;
-            return;
-          } catch {
-            if (signal?.aborted) return;
-            pemaFails++;
-          }
-        }
-        const fz = Math.min(z, FALLBACK_MAX_Z), k = 2 ** (z - fz);
-        try {
-          const img = await loadImage(tileUrl(FALLBACK_TILES, fz, Math.floor(x / k), Math.floor(y / k)), signal);
-          const s = 256 / k;
-          ctx.drawImage(img, (x % k) * s, (y % k) * s, s, s, dx, dy, 256, 256);
-          m.sources.add('fallback');
-        } catch {
-          m.missing++;
-        }
-      });
-  await pool(jobs, 8);
+  const m: Mosaic = { canvas, z, x0: r.x0, y0: r.y0, nx, ny, sources: new Set(), missing: 0, final: false, adjust: null };
+  const keys: P2[] = [];
+  for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) keys.push([x, y]);
+
+  const draw = ([x, y]: P2, g: Got) => {
+    const s = 256 / g.k;
+    ctx.drawImage(g.img, (x % g.k) * s, (y % g.k) * s, s, s, (x - r.x0) * 256, (y - r.y0) * 256, 256, 256);
+  };
+
+  // Progressive drawing: tiles as they arrive, over the backdrop where they have not yet.
+  const drawn = new Set<string>();
+  const tileSources = new Set<Source>();
+  let backdrop = false, finished = false, timer: ReturnType<typeof setTimeout> | null = null;
+  const emit = () => {
+    timer = null;
+    if (finished || signal?.aborted || !opts.onProgress) return;
+    if (!backdrop && drawn.size < keys.length / 2) return;
+    // Between the PEMA tries and a switch to the fallback, both can be on the canvas: show nothing new until the
+    // final photo, rather than a patchwork.
+    if (tileSources.size > 1) return;
+    opts.onProgress({ ...m, sources: new Set(m.sources) });
+  };
+  const later = () => void (timer ??= setTimeout(emit, PROGRESS_MS));
+  void opts.backdrop?.then((b) => {
+    if (!b || finished || signal?.aborted) return;
+    const k = 2 ** (z - b.z);
+    if (!(k >= 1)) return;
+    const s = 256 / k;
+    for (const [x, y] of keys) {
+      if (drawn.has(`${x}/${y}`)) continue;
+      const bx = Math.floor(x / k) - b.x0, by = Math.floor(y / k) - b.y0;
+      if (bx < 0 || by < 0 || bx >= b.nx || by >= b.ny) continue;
+      ctx.drawImage(b.canvas as HTMLCanvasElement, bx * 256 + (x % k) * s, by * 256 + (y % k) * s, s, s, (x - r.x0) * 256, (y - r.y0) * 256, 256, 256);
+    }
+    b.sources.forEach((src) => m.sources.add(src));
+    backdrop = true;
+    later();
+  });
+
+  // Tiles of the ring's own source that come in after its deadline: drawn in (with the same colour match) later.
+  const late: [P2, Got][] = [];
+  let lateDraw: ((k: P2, g: Got) => void) | null = null;
+
+  // Fallback tiles: one coarser image can serve several tiles; ask for it once.
+  const fz = Math.min(z, FALLBACK_MAX_Z), fk = 2 ** (z - fz);
+  const shared = new Map<string, Promise<HTMLImageElement>>();
+  const fallback = ([x, y]: P2, s: AbortSignal): Promise<Got> => {
+    const url = tileUrl(FALLBACK_TILES, fz, Math.floor(x / fk), Math.floor(y / fk));
+    let p = shared.get(url);
+    if (!p) {
+      p = loadImage(url, s);
+      shared.set(url, p);
+      p.catch(() => shared.delete(url));
+    }
+    return p.then((img) => ({ img, k: fk }));
+  };
+
+  // PEMA's parent tiles for its gaps: four tiles share one parent; ask for it once.
+  const parents = new Map<string, Promise<HTMLImageElement>>();
+  const pemaGap = ([x, y]: P2, s: AbortSignal): Promise<Got> => {
+    const url = tileUrl(AERIAL_TILES, z - 1, x >> 1, y >> 1);
+    let p = parents.get(url);
+    if (!p) {
+      p = loadImage(url, s);
+      parents.set(url, p);
+      p.catch(() => parents.delete(url));
+    }
+    return p.then((img) => ({ img, k: 2 }));
+  };
+
+  const ring = await loadRing<P2, Got>(
+    keys,
+    {
+      pema: ([x, y], s) => loadImage(tileUrl(AERIAL_TILES, z, x, y), s).then((img) => ({ img, k: 1 })),
+      pemaGap,
+      fallback,
+      onLate: (k, g) => (lateDraw ? lateDraw(k, g) : late.push([k, g])),
+      onTile: (k, g, src) => {
+        draw(k, g);
+        drawn.add(`${k[0]}/${k[1]}`);
+        tileSources.add(src);
+        m.sources.add(src);
+        later();
+      },
+    },
+    { pemaQueue, fallbackQueue, signal, pemaMs: opts.pemaMs, fallbackMs: opts.fallbackMs },
+  );
+  finished = true;
+  if (timer) clearTimeout(timer);
+
+  // The final photo: only the ring's source, on a clear canvas (transparent where nothing loaded).
+  const paint = (list: Iterable<[P2, Got]>) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const [k, g] of list) draw(k, g);
+  };
+  const pixels = () => ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let adjust: ColourTransform | null = null;
+  if (ring.source === 'fallback' && ring.got.size) {
+    // Statistics of both sources over the tiles that loaded from both (PEMA first, then Esri, same cells).
+    const both = [...ring.got.keys()].filter((k) => ring.pemaGot.has(k));
+    let ref = null, src = null;
+    if (both.length >= 4) {
+      paint(both.map((k) => [k, ring.pemaGot.get(k)!] as [P2, Got]));
+      ref = channelStats(pixels().data, 3);
+      paint(both.map((k) => [k, ring.got.get(k)!] as [P2, Got]));
+      src = channelStats(pixels().data, 3);
+    }
+    adjust = matchTransform(ref, src);
+  }
+  paint(ring.got);
+  const img = pixels();
+  if (adjust) applyTransform(img.data, adjust);
+  const pxM = tilePxM(z, (box[1] + box[3]) / 2);
+  shadeLift(img.data, canvas.width, canvas.height, pxM);
+  const mean = channelStats(img.data, 5);
+  ctx.putImageData(img, 0, 0);
+  // Tiles that loaded from nothing: the ring's mean colour (or a soft neutral when nothing loaded).
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = mean.n ? `rgb(${mean.mean.map(Math.round).join(',')})` : NEUTRAL;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'source-over';
+
+  m.sources = new Set(ring.got.size ? [ring.source] : []);
+  m.missing = ring.missing.length;
+  m.adjust = adjust?.kind ?? null;
+  m.final = true;
+  const report = () => {
+    if (typeof window === 'undefined') return;
+    const w = window as { __bhAerial?: Record<string, unknown> };
+    w.__bhAerial = { ...w.__bhAerial, [`z${z}`]: { source: ring.source, tiles: keys.length, missing: m.missing, pemaFailed: ring.pemaFailed, adjust: m.adjust, ms: Math.round(performance.now() - t0) } };
+  };
+  const keep = () => {
+    if (m.missing) return; // a photo with holes is not kept: the next opening tries again
+    done.set(key, m);
+    while (done.size > KEEP) done.delete(done.keys().next().value!);
+  };
+  report();
+  keep();
+  let lateTimer: ReturnType<typeof setTimeout> | null = null;
+  lateDraw = (k, g) => {
+    if (signal?.aborted || !ring.missing.some((q) => q[0] === k[0] && q[1] === k[1])) return;
+    const t = document.createElement('canvas');
+    t.width = t.height = 256;
+    const tc = t.getContext('2d')!;
+    const s = 256 / g.k;
+    tc.drawImage(g.img, (k[0] % g.k) * s, (k[1] % g.k) * s, s, s, 0, 0, 256, 256);
+    const d = tc.getImageData(0, 0, 256, 256);
+    if (adjust) applyTransform(d.data, adjust);
+    shadeLift(d.data, 256, 256, pxM);
+    tc.putImageData(d, 0, 0);
+    ctx.drawImage(t, (k[0] - r.x0) * 256, (k[1] - r.y0) * 256);
+    m.missing = Math.max(0, m.missing - 1);
+    report();
+    keep();
+    lateTimer ??= setTimeout(() => {
+      lateTimer = null;
+      if (!signal?.aborted) opts.onProgress?.({ ...m, sources: new Set(m.sources) });
+    }, PROGRESS_MS);
+  };
+  for (const [k, g] of late.splice(0)) lateDraw(k, g);
   return m;
 }

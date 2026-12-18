@@ -2,8 +2,8 @@
 // address so a link opens the same lot, scenario and unit. Pure functions, tested in testState.test.ts.
 import { ASSUMPTIONS } from '../lib/money';
 import { ADU_TYPES, isAduType, isScenario, type AduType, type LotRecord, type RuleType, type Scenario } from '../lib/lot/types';
-import { NO_GARAGE, garageMissing, lotCondition, suggestedUnit, unitVerdict, type UnitInput, type UnitVerdict } from '../lib/lot/verdict';
-import { areaFeet, centroid, frameOf } from '../lib/lot/geometry';
+import { NO_GARAGE, garageMissing, lotCondition, missRing, suggestedUnit, unitVerdict, type UnitInput, type UnitVerdict } from '../lib/lot/verdict';
+import { areaFeet, frameOf } from '../lib/lot/geometry';
 import type { SiteData } from './siteLayers';
 import { SCENARIO_PHRASE } from '../lib/lot/words';
 import type { MoneyOptions } from '../lib/lot/summary';
@@ -240,7 +240,8 @@ export function boxRing(lot: LotRecord, center: Pt, angleDeg: number, width: num
 /**
  * What the site view draws for a verdict. A backyard cottage is the box where the user put it: green when it fits
  * there (fitBox on the buildable ground, inside the lot test), red when not, with the tool's own spot dashed.
- * With no spot of the user's own, the tool's spot, or the lot center in red when nothing fits.
+ * With no spot of the user's own, the tool's spot, or when nothing fits a red box clear of the buildings (missRing),
+ * or no box when there is no room even for that.
  */
 export function siteData(lot: LotRecord, u: UnitDraft, v: UnitVerdict): SiteData {
   const host = u.type === 'internal' ? 'main' : u.type === 'detached_new' ? null : 'garage';
@@ -248,8 +249,13 @@ export function siteData(lot: LotRecord, u: UnitDraft, v: UnitVerdict): SiteData
   const p = v.placed;
   const heightFt = v.height_ft ?? 15;
   if (p && (p.where === 'asked' || !u.at)) return { lot, scenario: v.scenario, unit: { ring: p.ring, fits: !p.needs_clearing, heightFt, stories: u.stories }, best: null, host };
-  const f = frameOf(lot);
-  const center: Pt = u.at ? [u.at.lon, u.at.lat] : f.toLonLat(centroid(areaFeet(lot.lot.polygon, f)));
+  if (!u.at) {
+    // No spot fits this size: an honest miss. The box in red where it stands clear of the buildings, or no box at all
+    // when there is no such place. Never at the lot center on top of the house.
+    const ring = missRing(lot, unitInput(u, v.scenario));
+    return { lot, scenario: v.scenario, unit: ring ? { ring, fits: false, heightFt, stories: u.stories } : null, best: null, host };
+  }
+  const center: Pt = [u.at.lon, u.at.lat];
   const ring = boxRing(lot, center, u.angle ?? p?.angle_deg ?? 0, u.width, u.depth);
   return { lot, scenario: v.scenario, unit: { ring, fits: false, heightFt, stories: u.stories }, best: p?.ring ?? null, host };
 }

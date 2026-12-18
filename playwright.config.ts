@@ -17,5 +17,8 @@ export default defineConfig({
     // MapLibre needs WebGL. Headless Chrome gets it from SwiftShader.
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
-  webServer: { command: `npx vite --port ${PORT} --strictPort`, url: `http://localhost:${PORT}`, reuseExistingServer: false, timeout: 60_000 },
+  // E2E_STILL: the dev server neither watches files nor hot-reloads (vite.config.ts), so an edit made while the tests
+  // run (another lane at work, a config change) cannot reload the page under a test. A run tests the code as it was
+  // when each module was first served.
+  webServer: { command: `npx vite --port ${PORT} --strictPort`, env: { E2E_STILL: '1' }, url: `http://localhost:${PORT}`, reuseExistingServer: false, timeout: 60_000 },
 });

@@ -2,9 +2,9 @@
 // for a county, census tract or ZIP code picked on the map (and the "Census tract around this lot" fold of a lot's
 // Results). Township or City: the municipality's own answer (TownAnswer), with the place rows Explore's Where to Build
 // shows. The answers and rows come from tractRules.ts, which reads the place table. Nothing here decides a rule.
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { flyToPilot } from '../actions';
 import { useLegendSlot } from '../layout';
@@ -48,27 +48,55 @@ const LEGEND: Record<BoundaryId, { label: string; title: string; lighter: string
   county: { label: 'County legend', title: 'Counties: rule for most people', lighter: `Lighter: under ${Math.round(THIN * 100)}% of people share one rule` },
 };
 
-/** The map legend for the coloured boundary level (one at a time): one swatch per rule, and what lighter means. */
+const PHONE_Q = '(max-width: 640px)';
+const isPhone = () => typeof window !== 'undefined' && !!window.matchMedia?.(PHONE_Q).matches;
+
+/**
+ * The map legend for the coloured boundary level (one at a time): one swatch per rule, and what lighter means. On a
+ * phone it starts folded to one line (the swatches and "Legend"), so it does not cover the map; a tap opens it.
+ */
 export function RuleLegend() {
   const view = useTool((s) => s.view);
   const on = useBoundaries((s) => s.on);
   const level = ruleLevel(view, on);
   const lots = useTool((s) => s.lotsLayer);
   const slot = useLegendSlot((s) => s.el);
+  const [open, setOpen] = useState(() => !isPhone());
   if (!level) return null;
   const L = LEGEND[level];
   const card = (
-    <div role="group" aria-label={L.label} data-rule-legend={level} className={cx('bg-white/95 ring-1 ring-black/5 backdrop-blur', slot ? 'rounded-2xl px-4 py-3 shadow-[0_10px_40px_-10px_rgba(15,23,42,0.28)]' : 'pointer-events-none absolute z-[5] max-w-[236px] rounded-xl px-3 py-2 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.35)]')} style={slot ? undefined : { left: 'var(--attr-left, 12px)', top: lots ? 200 : 76 }}>
-      <div className="text-caption font-semibold text-slate-900">{L.title}</div>
-      <ul className="mt-1 space-y-0.5">
-        {LEGEND_ORDER.map((s) => (
-          <li key={s} className="flex items-center gap-1.5 text-caption text-slate-700">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] ring-1 ring-black/10" style={{ background: STATUS_COLOR[s] }} />
-            {STATUS_NAME[s]}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-1 text-caption leading-snug text-slate-500">{L.lighter}</p>
+    <div role="group" aria-label={L.label} data-rule-legend={level} data-legend-open={open || undefined} className={cx('bg-white/95 ring-1 ring-black/5 backdrop-blur', slot ? (open ? 'rounded-2xl px-4 py-3' : 'w-fit rounded-full px-3 py-1.5') + ' shadow-[0_10px_40px_-10px_rgba(15,23,42,0.28)]' : 'pointer-events-none absolute z-[5] max-w-[236px] rounded-xl px-3 py-2 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.35)]')} style={slot ? undefined : { left: 'var(--attr-left, 12px)', top: lots ? 200 : 76 }}>
+      {open ? (
+        <>
+          <div className="flex items-start justify-between gap-2">
+            <div className="text-caption font-semibold text-slate-900">{L.title}</div>
+            {isPhone() && (
+              <button type="button" onClick={() => setOpen(false)} aria-expanded aria-label="Fold the legend" className="tap pointer-events-auto -mr-1 -mt-0.5 rounded-md p-0.5 text-slate-500 hover:text-slate-900">
+                <ChevronDown className="h-4 w-4 rotate-180" aria-hidden />
+              </button>
+            )}
+          </div>
+          <ul className="mt-1 space-y-0.5">
+            {LEGEND_ORDER.map((s) => (
+              <li key={s} className="flex items-center gap-1.5 text-caption text-slate-700">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] ring-1 ring-black/10" style={{ background: STATUS_COLOR[s] }} />
+                {STATUS_NAME[s]}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-caption leading-snug text-slate-500">{L.lighter}</p>
+        </>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={false} aria-label={`Show the legend: ${L.title}`} className="tap pointer-events-auto flex items-center gap-1.5 text-caption font-semibold text-slate-800">
+          <span className="flex gap-0.5" aria-hidden>
+            {LEGEND_ORDER.map((s) => (
+              <span key={s} className="h-2.5 w-2.5 rounded-[3px] ring-1 ring-black/10" style={{ background: STATUS_COLOR[s] }} />
+            ))}
+          </span>
+          Legend
+          <ChevronDown className="h-3.5 w-3.5 text-slate-500" aria-hidden />
+        </button>
+      )}
     </div>
   );
   return slot ? createPortal(card, slot) : card;

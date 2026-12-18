@@ -6,13 +6,13 @@ import type { LotRecord } from '../../lib/lot/types';
 import type { Pt } from '../../lib/fitBox';
 import { loadedLots } from '../../lib/lot/load';
 import { placeOfLot, terrainInfo } from '../terrain';
-import { FALLBACK_CREDIT } from '../aerial';
 import { boxOf, INNER_HALF, INNER_Z, loadHeights, makeFrame, OUTER_HALF, OUTER_Z, stitchAerial, type Frame, type HeightField, type Mosaic, type P2 } from './ground';
 import type { ViewSpec } from './camera';
 import { loadView } from './view';
 import { loadKit, type LoadedKit } from './kit';
 import { footprintsOf, heightOf, neighbourBuildings, type Footprint } from './buildings';
-import { loadTreeList, type TreeRec } from './trees';
+import { loadTrees, type TreeRec } from './trees';
+import { contextFootprints, loadContext, type ContextRec } from './contextBuildings';
 
 /** Plan points of every outer ring of the lot. */
 export function lotPoints(lot: LotRecord, f: Frame): P2[] {
@@ -41,7 +41,7 @@ export interface LotScene {
   kitDone: boolean;
   own: Footprint[];
   neighbours: Footprint[];
-  /** The stills' trees for this lot (renders/<lot>.trees.json); [] when there is no list. */
+  /** The trees under the scene's ground: the place's tree tiles, the lot's own list inside its square; [] when neither. */
   trees: TreeRec[];
   credits: string[];
 }
@@ -57,6 +57,7 @@ export function useLotScene(record: LotRecord): LotScene {
   const [view, setView] = useState<ViewSpec | null>(null);
   const [kit, setKit] = useState<{ kit: LoadedKit | null } | null>(null);
   const [trees, setTrees] = useState<{ id: string; list: TreeRec[] } | null>(null);
+  const [context, setContext] = useState<{ id: string; recs: ContextRec[] } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -69,17 +70,32 @@ export function useLotScene(record: LotRecord): LotScene {
     let alive = true;
     const ctl = new AbortController();
     setHeights(null);
-    void loadTreeList(id, record.lot.place ?? placeOfLot(id)).then((list) => alive && setTrees({ id, list }));
+    void loadTrees(id, record.lot.place ?? placeOfLot(id), frame, boxOf(frame, OUTER_HALF), INNER_HALF).then((list) => alive && setTrees({ id, list }));
+    // buildings on no lot record (churches, shops, schools): built too, not left as flat photo
+    void loadContext(record.lot.place ?? placeOfLot(id), boxOf(frame, INNER_HALF)).then((recs) => alive && setContext({ id, recs }));
     void terrainInfo(record.lot.place ?? placeOfLot(id))
       .then((info) => (info ? info : terrainInfo(placeOfLot(id))))
       .then((info) => loadHeights(info, boxOf(frame, OUTER_HALF + 40)))
       .then((hf) => alive && setHeights({ id, hf }));
-    // The inner photo first (it is what the eye lands on), then the outer.
-    void stitchAerial(boxOf(frame, INNER_HALF), INNER_Z, ctl.signal).then((inner) => {
-      if (!alive) return;
-      setMos({ id, inner, outer: null });
-      void stitchAerial(boxOf(frame, OUTER_HALF), OUTER_Z, ctl.signal).then((outer) => alive && setMos({ id, inner, outer }));
+    // The coarse outer photo first (a few dozen tiles: the scene is usable within seconds), and the inner photo at
+    // the same time, drawn over the outer one as its tiles arrive. Each part keeps its own state, so whichever is
+    // later does not wait for or overwrite the other.
+    const ignore = () => undefined;
+    const outerP = stitchAerial(boxOf(frame, OUTER_HALF), OUTER_Z, {
+      signal: ctl.signal,
+      pemaMs: 4000,
+      fallbackMs: 5000,
+      // once half its tiles are in, and again when late tiles arrive after it is final
+      onProgress: (outer) => alive && setMos((m) => (m.id === id ? { ...m, outer } : { id, inner: null, outer })),
     });
+    outerP.then((outer) => alive && setMos((m) => (m.id === id ? { ...m, outer } : { id, inner: null, outer })), ignore);
+    stitchAerial(boxOf(frame, INNER_HALF), INNER_Z, {
+      signal: ctl.signal,
+      pemaMs: 8000,
+      fallbackMs: 6000,
+      backdrop: outerP.catch(() => null),
+      onProgress: (inner) => alive && setMos((m) => (m.id === id ? { ...m, inner } : { id, inner, outer: null })),
+    }).then((inner) => alive && setMos((m) => (m.id === id ? { ...m, inner } : { id, inner, outer: null })), ignore);
     return () => {
       alive = false;
       ctl.abort();
@@ -87,16 +103,19 @@ export function useLotScene(record: LotRecord): LotScene {
   }, [id, frame, record.lot.place]);
 
   const own = useMemo(() => footprintsOf(record.buildings ?? [], frame, Infinity, `${id}/`), [record, frame, id]);
-  const neighbours = useMemo(() => neighbourBuildings(loadedLots(), id, frame, INNER_HALF - 6), [id, frame]);
+  const lotNeighbours = useMemo(() => neighbourBuildings(loadedLots(), id, frame, INNER_HALF - 6), [id, frame]);
+  const ctxRecs = context?.id === id ? context.recs : null;
+  const neighbours = useMemo(
+    () => (ctxRecs?.length ? [...lotNeighbours, ...contextFootprints(ctxRecs, frame, INNER_HALF - 6, [...own, ...lotNeighbours])] : lotNeighbours),
+    [lotNeighbours, ctxRecs, frame, own],
+  );
 
-  const inner = mos.id === id ? mos.inner : null;
   const outer = mos.id === id ? mos.outer : null;
-  const credits: string[] = [];
-  const used = new Set([...(inner?.sources ?? []), ...(outer?.sources ?? [])]);
-  if (used.has('pema')) credits.push('Aerial PEMA via PASDA');
-  if (used.has('fallback')) credits.push(FALLBACK_CREDIT.replace(/ \(PEMA did not load\)/, ''));
+  // Until the inner photo has its first tiles, the inner ground shows the outer photo (mosaicUV works on either).
+  const inner = mos.id === id ? (mos.inner ?? mos.outer) : null;
+  const credits = aerialCredits([inner, outer]);
   if (heights?.hf) credits.push('Ground USGS 3DEP');
-  if (trees?.id === id && trees.list.length) credits.push('Trees approx. from land cover');
+  if (trees?.id === id && trees.list.length) credits.push('Trees from land cover, positions approx.');
   return {
     frame,
     heights: heights?.id === id ? heights.hf : null,
@@ -111,6 +130,16 @@ export function useLotScene(record: LotRecord): LotScene {
     trees: trees?.id === id ? trees.list : [],
     credits,
   };
+}
+
+/** The credit lines for the photos shown: only the sources on screen, and the fallback's colour match named. */
+export function aerialCredits(shown: (Pick<Mosaic, 'sources' | 'adjust'> | null)[]): string[] {
+  const list = shown.filter((m): m is Pick<Mosaic, 'sources' | 'adjust'> => !!m);
+  const out: string[] = [];
+  if (list.some((m) => m.sources.has('pema'))) out.push('Aerial PEMA via PASDA');
+  if (list.some((m) => m.sources.has('fallback')))
+    out.push(`Aerial Esri, Maxar, Earthstar Geographics${list.some((m) => m.sources.has('fallback') && m.adjust) ? ' (colour adjusted)' : ''}`);
+  return out;
 }
 
 /** Ground height (metres) at a plan point, or `fallback` off the tiles. */

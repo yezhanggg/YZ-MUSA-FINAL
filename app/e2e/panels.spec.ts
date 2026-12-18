@@ -20,8 +20,33 @@ const body = (page: Page) => panel(page).locator('> div.scroll-quiet');
 const verdict = (page: Page) => page.locator('section[aria-label="Verdict"]').first();
 const panelWidth = (page: Page) => panel(page).evaluate((n) => Math.round(n.getBoundingClientRect().width));
 
+const title = (page: Page) => panel(page).locator('h2').first();
+const mainMap = (page: Page) => page.locator('[aria-label^="Map of Pennsylvania"]');
+
+/** The main map has landed and drawn its tiles (data-idle, MapCanvas.tsx) at lot zoom, the same over two reads 400 ms
+ *  apart (a flight to a lot can start up to 120 ms after the lot opens, frame.ts). */
+async function mapSettled(page: Page) {
+  let last = '';
+  await expect
+    .poll(
+      async () => {
+        const s = await mainMap(page).evaluate((n) => [(n as HTMLElement).dataset.idle, (n as HTMLElement).dataset.zoom].join(' '));
+        const ok = s.startsWith('1 ') && Number(s.split(' ')[1]) >= 14 && s === last;
+        last = s;
+        return ok;
+      },
+      { intervals: [400], timeout: 60_000 },
+    )
+    .toBe(true);
+}
+
 async function open(page: Page, l: typeof PGH) {
+  // A second lot in the same page is only a hash change: the last lot's answer stays on screen until the new record
+  // loads. Wait for the panel to show the new lot, not just any answer, before reading or clicking in it.
+  const shown = new URLSearchParams(new URL(page.url()).hash.split('?')[1] ?? '').get('lot');
+  const before = shown && shown !== l.lot && (await verdict(page).count()) ? await title(page).innerText() : null;
   await page.goto(url(l));
+  if (before) await expect(title(page)).not.toHaveText(before);
   await expect(verdict(page)).toBeVisible();
 }
 
@@ -65,7 +90,7 @@ test.describe('right panel', () => {
     await handle.focus();
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => panelWidth(page)).toBe(714);
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' }); // the app state below is the wait (tiles can hold "load" back)
     await expect(verdict(page)).toBeVisible();
     expect(await panelWidth(page)).toBe(714);
     // Never past the room the map needs, never under 360; a double-click goes back to 630.
@@ -78,16 +103,30 @@ test.describe('right panel', () => {
     await expect.poll(() => panelWidth(page)).toBe(630);
   });
 
-  test('the site view zooms (buttons, wheel after a rest), turns with Cmd + drag, and recentre frames the lot again', async ({ page }) => {
+  test('the site view zooms (buttons, wheel over it), turns with Cmd + drag, and recentre frames the lot again', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    // Flat ground here (terrain.spec.ts covers the ground): headless software WebGL draws terrain slowly enough that
-    // the pointer's 400 ms rest passes before the wheel arrives, and a sloping lot turns its view a few seconds in.
+    // Flat ground here (terrain.spec.ts covers the ground): headless software WebGL draws terrain slowly, and a sloping
+    // lot turns its view a few seconds in.
     await page.route('**/terrain.pmtiles', (r) => r.fulfill({ status: 404, body: 'not found' }));
     await open(page, PGH);
     const site = page.locator('section[aria-label="Aerial and site view"]');
     await site.scrollIntoViewIfNeeded();
     await expect(site).toHaveAttribute('data-zoom', /\d/);
     const zoom = async () => Number(await site.getAttribute('data-zoom'));
+    // The site view frames the lot more than once as it loads (the lot, then view.json's side): start from the frame
+    // it settles on, still and drawn, with the same zoom over two reads 500 ms apart.
+    let last = NaN;
+    await expect
+      .poll(
+        async () => {
+          const z = (await site.getAttribute('data-idle')) === '1' ? await zoom() : NaN;
+          const same = z === last;
+          last = z;
+          return same;
+        },
+        { intervals: [500], timeout: 60_000 },
+      )
+      .toBe(true);
     const z0 = await zoom();
     await site.getByRole('button', { name: 'Zoom in on the site' }).click();
     await expect.poll(zoom).toBeGreaterThan(z0 + 0.5);
@@ -99,24 +138,27 @@ test.describe('right panel', () => {
     await expect.poll(zoom).toBeLessThan(z0 - 0.5);
     await site.getByRole('button', { name: 'Recentre on the lot' }).click();
     await expect.poll(zoom).toBeCloseTo(z0, 1);
-    // A wheel that only passes over the site map scrolls the panel; once the pointer rests on the map, it zooms.
-    const before = await body(page).evaluate((n) => n.scrollTop);
-    const box = (await site.locator('canvas').first().boundingBox())!;
-    await page.mouse.move(box.x - 40, box.y + box.height / 2);
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    // Scroll toward whichever end has room (the panel may already sit at its bottom).
-    await page.mouse.wheel(0, before > 0 ? -300 : 300);
-    await expect.poll(() => body(page).evaluate((n) => n.scrollTop)).not.toBe(before);
-    await page.waitForTimeout(400);
-    expect(await zoom()).toBeCloseTo(z0, 1);
-    // The scroll above can leave the site map partly under the map legend below the panel: bring it into view first.
+    // The wheel over the site map zooms it at once and never scrolls the panel under it (SiteView.tsx, Nov 29 2026:
+    // the old wait-for-the-pointer-to-rest gate is gone). Off the map, the same wheel scrolls the panel.
     await site.scrollIntoViewIfNeeded();
-    const box2 = (await site.locator('canvas').first().boundingBox())!;
-    await page.mouse.move(box2.x + box2.width / 3, box2.y + box2.height / 2);
-    await page.mouse.move(box2.x + box2.width / 3 + 4, box2.y + box2.height / 2 + 2);
-    await page.waitForTimeout(700);
+    const scrollTop = () => body(page).evaluate((n) => n.scrollTop);
+    const before = await scrollTop();
+    const box = (await site.locator('canvas').first().boundingBox())!;
+    await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
     await page.mouse.wheel(0, -200);
     await expect.poll(zoom).toBeGreaterThan(z0 + 0.1);
+    expect(await scrollTop()).toBe(before);
+    // Off the map, over the panel's text: the panel scrolls (toward whichever end has room) and the map keeps its zoom.
+    const z1 = await zoom();
+    const answer = body(page).locator('section[aria-label="Verdict"]').first();
+    await answer.scrollIntoViewIfNeeded();
+    const t = (await answer.boundingBox())!;
+    await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2);
+    const top = await scrollTop();
+    const room = await body(page).evaluate((n) => n.scrollHeight - n.clientHeight - n.scrollTop);
+    await page.mouse.wheel(0, room > 0 ? 300 : -300);
+    await expect.poll(scrollTop).not.toBe(top);
+    expect(await zoom()).toBeCloseTo(z1, 5);
     // Cmd / Ctrl + drag turns the view (bearing and pitch).
     const b0 = Number(await site.getAttribute('data-bearing'));
     const mod = (await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform))) ? 'Meta' : 'Control';
@@ -145,7 +187,7 @@ test.describe('right panel', () => {
     await expect(page.getByRole('button', { name: 'Show the details' })).toBeVisible();
     await expect(page.getByRole('radiogroup', { name: 'Map view' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: /ask ParcelIQ/ })).toBeVisible();
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' }); // the app state below is the wait (tiles can hold "load" back)
     await expect(page.getByRole('button', { name: 'Show the controls' })).toBeVisible();
     await page.getByRole('button', { name: 'Show the controls' }).focus();
     await page.keyboard.press('Enter');
@@ -158,7 +200,7 @@ test.describe('right panel', () => {
   test('opening and closing Controls and Details leaves the map where it is', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, PGH);
-    await page.waitForTimeout(3000); // the flight to the lot lands and the tiles settle
+    await mapSettled(page); // the flight to the lot lands and the tiles settle
     // A patch of map that no panel covers in any of these states.
     const clip = { x: 380, y: 260, width: 360, height: 360 };
     const shot = () => page.screenshot({ clip, animations: 'disabled' });
@@ -168,7 +210,8 @@ test.describe('right panel', () => {
     await page.waitForTimeout(900);
     await page.getByRole('button', { name: 'Show the controls' }).click();
     await page.getByRole('button', { name: 'Show the details' }).click();
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(900); // the panels' slide-in
+    await mapSettled(page);
     expect((await shot()).equals(before)).toBe(true);
   });
 
@@ -184,7 +227,7 @@ test.describe('right panel', () => {
       await expect(page.getByRole('combobox', { name: 'Search an address in Pennsylvania' })).toBeEnabled();
       await openCard(page, 'Testable Lots');
       await page.locator('[data-place="pittsburgh"]').click();
-      await page.waitForTimeout(4000);
+      await mapSettled(page); // the fly to Pittsburgh has landed and its lots are drawn
       // Lots are dense in the Pittsburgh view: try points across the open map until one opens a lot record
       // (a street or a non-home lot opens none).
       let ok = false;

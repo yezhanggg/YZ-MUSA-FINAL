@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import type { Pt } from '../../lib/fitBox';
 import { SITE_FIT, SITE_MISS } from '../siteLayers';
-import { CAP_H, cottageMesh, disposeCottage, FT, OVERHANG_M, PLINTH_FT, ROOF_T, type CottageKit, type CottageMesh, type PartName } from './cottageMesh';
+import { cottageMesh, disposeCottage, FT, type CottageKit, type CottageMesh, type PartName } from './cottageMesh';
+import { designMaterials, glassGlow, type DesignedBox } from './designCottage';
 import type { LoadedKit } from './kit';
 
 /** Texture tile sizes (metres per repeat) from cottage_kit.json. */
@@ -78,32 +79,35 @@ function place(part: THREE.Object3D, at: THREE.Vector3, x: THREE.Vector3, out: T
   return o;
 }
 
-/** The kit's outside parts: stoop and light at the door, fascia and gutters along both eaves. */
+/**
+ * The kit's outside parts: stoop and light at the main door, fascia and gutters along the eaves (cottageMesh says
+ * where: `doors` and `eaves`, in frame coordinates).
+ */
 export function addKitParts(m: CottageMesh, kit: LoadedKit) {
   const f = m.frame;
-  const A = new THREE.Vector3(f.A[0], f.A[1], 0), B = new THREE.Vector3(f.B[0], f.B[1], 0);
+  const vec = (a: number, b: number) => new THREE.Vector3(a * f.A[0] + b * f.B[0], a * f.A[1] + b * f.B[1], 0);
   const at = (a: number, b: number, z: number) => new THREE.Vector3(f.base[0] + a * f.A[0] + b * f.B[0], f.base[1] + a * f.A[1] + b * f.B[1], z);
-  const floor = PLINTH_FT * FT;
-  const { L, W } = f;
+  const floor = m.floorM;
   const p = kit.parts;
   const add = (o: THREE.Object3D, name: string) => {
     o.name = name;
     m.group.add(o);
   };
-  // Door on the front wall (b = 0), facing -B; the handle and the light on the +A side.
-  if (p.stoop) add(place(p.stoop, at(L / 2, 0, floor), A, B.clone().negate()), 'kit-stoop');
-  if (p.door_light) add(place(p.door_light, at(L / 2 + 0.78, 0, floor + 1.85), A, B.clone().negate()), 'kit-door-light');
-  // Eaves: the slab's outer edge, its top at the roof surface there; the fascia covers the slab edge.
-  const k = (m.ridgeM - CAP_H - ROOF_T - m.eaveM) / (W / 2);
-  const topAtEdge = m.eaveM + k * -OVERHANG_M + ROOF_T;
-  const a0 = -OVERHANG_M, a1 = L + OVERHANG_M, run = a1 - a0;
-  for (const side of [0, 1] as const) {
-    const out = side === 0 ? B.clone().negate() : B.clone();
-    const x = side === 0 ? A.clone() : A.clone().negate();
-    const start = side === 0 ? at(a0, -OVERHANG_M, topAtEdge) : at(a1, W + OVERHANG_M, topAtEdge);
-    if (p.fascia_profile) add(place(p.fascia_profile, start, x, out, run), `kit-fascia-${side}`);
-    if (p.gutter_profile) add(place(p.gutter_profile, start.clone().addScaledVector(out, 0.025), x, out, run), `kit-gutter-${side}`);
+  // The main door: the stoop under it, the light on its right as seen from outside (the handle side).
+  const door = m.doors[0];
+  if (door) {
+    const along = vec(...door.along), out = vec(...door.out);
+    const lampAt = Math.max(0.78, door.width / 2 + 0.32);
+    if (p.stoop) add(place(p.stoop, at(door.a, door.b, floor), along, out), 'kit-stoop');
+    if (p.door_light) add(place(p.door_light, at(door.a + door.along[0] * lampAt, door.b + door.along[1] * lampAt, floor + 1.85), along, out), 'kit-door-light');
   }
+  // Eaves: the slab's outer edge, its top at the roof surface there; the fascia covers the slab edge.
+  m.eaves.forEach((e, i) => {
+    const out = vec(...e.out), x = vec(...e.dir);
+    const start = at(...e.from);
+    if (p.fascia_profile) add(place(p.fascia_profile, start, x, out, e.len), `kit-fascia-${i}`);
+    if (p.gutter_profile) add(place(p.gutter_profile, start.clone().addScaledVector(out, 0.025), x, out, e.len), `kit-gutter-${i}`);
+  });
 }
 
 export interface BuiltCottage {
@@ -112,24 +116,53 @@ export interface BuiltCottage {
   origin: Pt;
   mesh: CottageMesh;
   dispose: () => void;
+  /** Warm light in the windows, 0 (day) to 1 (dusk). */
+  setGlow: (glow: number) => void;
+  /** Built from the studio's design. */
+  designed: boolean;
+}
+
+/** Each corner of `to` takes the value of the nearest corner of `from` (both lon/lat rings, 4 values for `from`). */
+export function carryCorners(from: Pt[], values: number[], to: Pt[]): number[] {
+  return to.slice(0, 4).map((p) => {
+    let best = 0, bd = Infinity;
+    from.slice(0, 4).forEach((q, i) => {
+      const d = Math.hypot((q[0] - p[0]) * Math.cos((p[1] * Math.PI) / 180), q[1] - p[1]);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    return values[best];
+  });
 }
 
 /**
  * The cottage for the unit, dressed with the kit when there is one. `drop`: metres between the highest and lowest
  * ground corner. `cornerDrop`: metres each corner of the ring (ring order) lies below the highest; with it the
- * cottage is a walk-out on a slope (cottageMesh WALK_OUT_M).
+ * cottage is a walk-out on a slope (cottageMesh WALK_OUT_M). `design`: the studio's design for this box
+ * (designCottage.designForBox: its ring already turned so the design's front faces the camera).
  */
-export function buildCottage({ unit, drop, kit, facing, cornerDrop }: { unit: { ring: Pt[]; fits: boolean; heightFt: number; stories?: 1 | 2 }; drop: number; kit: LoadedKit | null; facing?: [number, number] | null; cornerDrop?: number[] | null }): BuiltCottage {
+export function buildCottage({ unit, drop, kit, facing, cornerDrop, design }: { unit: { ring: Pt[]; fits: boolean; heightFt: number; stories?: 1 | 2 }; drop: number; kit: LoadedKit | null; facing?: [number, number] | null; cornerDrop?: number[] | null; design?: DesignedBox | null }): BuiltCottage {
   const ft = (d: number[] | null | undefined) => (d && d.length === 4 ? (d.map((x) => Math.max(0, x) / FT) as [number, number, number, number]) : undefined);
-  const build = (ring: Pt[], cd: number[] | null | undefined) => cottageMesh({ ring, heightFt: unit.heightFt, stories: unit.stories ?? 1, roofColor: unit.fits ? SITE_FIT : SITE_MISS, dropFt: drop / FT, cornerDropFt: ft(cd), kit: kit ? cottageKitOf(kit) : undefined });
-  let m = build(unit.ring, cornerDrop);
-  // The door goes on the long wall that faces the camera (view.json "door"): the same rectangle started from its
-  // opposite corner puts cottageMesh's door side (b = 0, facing -B) on the other long wall.
-  if (facing && -(m.frame.B[0] * facing[0] + m.frame.B[1] * facing[1]) < 0) {
-    disposeCottage(m.group);
-    const open = unit.ring.length > 4 && unit.ring[0][0] === unit.ring[unit.ring.length - 1][0] && unit.ring[0][1] === unit.ring[unit.ring.length - 1][1] ? unit.ring.slice(0, -1) : unit.ring;
-    const turned = [open[2], open[3], open[0], open[1]];
-    m = build([...turned, turned[0]], cornerDrop && cornerDrop.length === 4 ? [cornerDrop[2], cornerDrop[3], cornerDrop[0], cornerDrop[1]] : null);
+  const baseKit = kit ? cottageKitOf(kit) : undefined;
+  const dressed = design ? designMaterials(baseKit?.materials ?? {}, design.exterior) : null;
+  const useKit: CottageKit | undefined = baseKit ? { ...baseKit, materials: dressed?.materials ?? baseKit.materials } : undefined;
+  const build = (ring: Pt[], cd: number[] | null | undefined) => cottageMesh({ ring, heightFt: unit.heightFt, stories: unit.stories ?? 1, roofColor: unit.fits ? SITE_FIT : SITE_MISS, dropFt: drop / FT, cornerDropFt: ft(cd), kit: useKit, exterior: design?.exterior ?? null });
+  let m: CottageMesh;
+  if (design) {
+    const open = unit.ring.slice(0, 4);
+    m = build(design.ring, cornerDrop && cornerDrop.length === 4 ? carryCorners(open, cornerDrop, design.ring) : null);
+  } else {
+    m = build(unit.ring, cornerDrop);
+    // The door goes on the long wall that faces the camera (view.json "door"): the same rectangle started from its
+    // opposite corner puts cottageMesh's door side (b = 0, facing -B) on the other long wall.
+    if (facing && -(m.frame.B[0] * facing[0] + m.frame.B[1] * facing[1]) < 0) {
+      disposeCottage(m.group);
+      const open = unit.ring.length > 4 && unit.ring[0][0] === unit.ring[unit.ring.length - 1][0] && unit.ring[0][1] === unit.ring[unit.ring.length - 1][1] ? unit.ring.slice(0, -1) : unit.ring;
+      const turned = [open[2], open[3], open[0], open[1]];
+      m = build([...turned, turned[0]], cornerDrop && cornerDrop.length === 4 ? [cornerDrop[2], cornerDrop[3], cornerDrop[0], cornerDrop[1]] : null);
+    }
   }
   if (kit) {
     for (const c of [...m.group.children]) {
@@ -141,9 +174,17 @@ export function buildCottage({ unit, drop, kit, facing, cornerDrop }: { unit: { 
         mesh.geometry.dispose();
         continue;
       }
-      planarUVs(mesh.geometry, TILE_M[mesh.name as PartName] ?? 1, m.frame.A);
+      planarUVs(mesh.geometry, dressed?.uvTile[mesh.name as PartName] ?? TILE_M[mesh.name as PartName] ?? 1, m.frame.A);
     }
     addKitParts(m, kit);
+    // Kit parts (windows, door frames, fascia) share the kit's trim paint: a design's own trim goes on them too.
+    const trim = dressed?.materials.trim;
+    if (trim && trim !== kit.materials.trim_paint) {
+      m.group.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (mesh.isMesh && mesh.material === kit.materials.trim_paint) mesh.material = trim;
+      });
+    }
   }
   m.group.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
@@ -151,8 +192,16 @@ export function buildCottage({ unit, drop, kit, facing, cornerDrop }: { unit: { 
       o.receiveShadow = true;
     }
   });
+  const glow = glassGlow(m.group);
   // Free the cottage's own geometry; the kit's parts share the kit's geometry and stay.
   const own = new THREE.Group();
   own.add(...m.group.children.filter((c) => (c as THREE.Mesh).isMesh).map((c) => (c as THREE.Mesh).clone(false)));
-  return { group: m.group, origin: m.origin, mesh: m, dispose: () => disposeCottage(own) };
+  return {
+    group: m.group, origin: m.origin, mesh: m, designed: !!design, setGlow: glow.set,
+    dispose: () => {
+      disposeCottage(own);
+      glow.dispose();
+      dressed?.made.forEach((x) => x.dispose());
+    },
+  };
 }

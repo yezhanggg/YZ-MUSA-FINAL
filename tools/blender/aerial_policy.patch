@@ -1,0 +1,93 @@
+--- a/tools/blender/lot_data.py	2026-12-15 21:09:58
++++ b/tools/blender/lot_data.py	2026-12-15 21:09:58
+@@ -15,6 +15,7 @@
+ import os
+ import shutil
+ import subprocess
++import time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ 
+@@ -252,26 +253,58 @@
+     return True
+ 
+ 
+-def fetch_tiles(z: int, tiles: list[tuple[int, int]], cache: Path, workers: int = 4) -> dict:
+-    """Aerial tiles (PEMA, else Esri World Imagery), cached as files. Returns {(x, y): (path, source)}."""
+-    out = {}
++# One source per ring (as the live view, app/src/tool/render/aerialPolicy.ts): every PEMA tile is tried with
++# retries; if more than MIX_LIMIT of a ring's tiles still fail, the whole ring comes from Esri, so a mosaic is never
++# a patchwork of leaf-off PEMA and summer Esri tiles. A PEMA ring's few gaps get the ring's mean colour.
++MIX_LIMIT = 0.15
++RETRY_DELAYS = (0.4, 1.2)
++
++
++def _fetch_retry(url: str, dest: Path) -> bool:
++    for i in range(len(RETRY_DELAYS) + 1):
++        if _fetch(url, dest):
++            return True
++        if i < len(RETRY_DELAYS):
++            time.sleep(RETRY_DELAYS[i])
++    return False
+ 
++
++def _fetch_source(src: str, url: str, z: int, tiles: list[tuple[int, int]], cache: Path, workers: int) -> dict:
+     def one(xy):
+         x, y = xy
+-        for src, url in (("pema", PEMA), ("esri", ESRI)):
+-            p = cache / src / str(z) / str(x) / f"{y}.img"
+-            if p.exists() and p.stat().st_size > 200:
+-                return xy, (p, src)
+-            p.parent.mkdir(parents=True, exist_ok=True)
+-            if _fetch(url.format(z=z, x=x, y=y), p):
+-                return xy, (p, src)
+-        return xy, (None, None)
++        p = cache / src / str(z) / str(x) / f"{y}.img"
++        if p.exists() and p.stat().st_size > 200:
++            return xy, p
++        p.parent.mkdir(parents=True, exist_ok=True)
++        return xy, (p if _fetch_retry(url.format(z=z, x=x, y=y), p) else None)
+     with ThreadPoolExecutor(max_workers=workers) as ex:
+-        for xy, v in ex.map(one, tiles):
+-            out[xy] = v
+-    return out
++        return dict(ex.map(one, tiles))
+ 
+ 
++def fetch_tiles(z: int, tiles: list[tuple[int, int]], cache: Path, workers: int = 4) -> dict:
++    """Aerial tiles of one ring, one source: PEMA, or Esri World Imagery for all of them when more than MIX_LIMIT
++    of the PEMA tiles fail. Cached as files. Returns {(x, y): (path or None, source or None)}."""
++    pema = _fetch_source("pema", PEMA, z, tiles, cache, workers)
++    failed = sum(p is None for p in pema.values())
++    if failed <= MIX_LIMIT * len(tiles):
++        return {xy: (p, "pema" if p else None) for xy, p in pema.items()}
++    print(f"  aerial z{z}: {failed} of {len(tiles)} PEMA tiles failed, the whole ring from Esri")
++    esri = _fetch_source("esri", ESRI, z, tiles, cache, workers)
++    return {xy: (p, "esri" if p else None) for xy, p in esri.items()}
++
++
++# Esri's summer photo toward PEMA's leaf-off look (the live view's LEAF_OFF): less saturation, less green, warmer.
++LEAF_OFF = dict(sat=0.6, gain=(1.03, 0.95, 0.93), offset=(6, 3, 0))
++
++
++def leaf_off(img: np.ndarray) -> np.ndarray:
++    a = img.astype(np.float32)
++    y = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
++    a = y[..., None] + LEAF_OFF["sat"] * (a - y[..., None])
++    a = a * np.array(LEAF_OFF["gain"], np.float32) + np.array(LEAF_OFF["offset"], np.float32)
++    return np.clip(a + 0.5, 0, 255).astype(np.uint8)
++
++
+ def mosaic(frame: Frame, half: float, z: int, cache: Path, decode, tile_px: int = 256):
+     """Aerial mosaic of the square [-half, half]^2 at zoom z: (uint8 HxWx3 array, north row first; local bounds;
+     sources used). decode(path) -> uint8 HxWx3 array, north row first."""
+@@ -292,6 +325,9 @@
+         img[r0:r0 + tile_px, c0:c0 + tile_px] = a[..., :3]
+         have[r0:r0 + tile_px, c0:c0 + tile_px] = True
+         srcs.add(src)
++    if "esri" in srcs:  # a display adjustment, recorded in the sources
++        img = leaf_off(img)
++        srcs.add("leaf-off colour adjusted")
+     if have.any() and not have.all():
+         img[~have] = img[have].mean(axis=0).astype(np.uint8)
+     return img, tiles_local_bounds(frame, z, tx0, tx1, ty0, ty1), sorted(srcs), len(tiles)

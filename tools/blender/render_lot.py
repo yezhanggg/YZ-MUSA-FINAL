@@ -44,7 +44,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cottage_kit as K  # noqa: E402
 import lot_data as D  # noqa: E402
+import context_buildings as CB  # noqa: E402
 import trees_bpy  # noqa: E402
+import houses_bpy as HB  # noqa: E402
 import lot_trees  # noqa: E402
 from pmtiles_read import PMTiles  # noqa: E402
 
@@ -78,6 +80,10 @@ def args():
     p.add_argument("--quick", action="store_true", help="small fast test render into the review folder only")
     p.add_argument("--save-blend", action="store_true")
     p.add_argument("--top", type=float, default=0.0, help="debug: straight-down orthographic view this many metres wide")
+    p.add_argument("--design", default=None, help="a Design Studio file (.design.json) for this lot: build the designed cottage")
+    p.add_argument("--reach", type=float, default=BUILDING_RADIUS, help="metres around the lot built from house specs")
+    p.add_argument("--plain-houses", action="store_true", help="old plain extrusions instead of the house specs")
+    p.add_argument("--tag", default="", help="suffix for the output names (e.g. a design still beside the plain one)")
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     return p.parse_args(argv)
 
@@ -91,6 +97,42 @@ def decode_file(path) -> np.ndarray:
     img.pixels.foreach_get(px)
     bpy.data.images.remove(img)
     a = (px.reshape(h, w, 4)[::-1, :, :3] * 255 + 0.5).astype(np.uint8)  # north row first
+    return a
+
+
+def is_esri_placeholder(a: np.ndarray) -> bool:
+    """Esri World Imagery answers tiles it has no picture for with a flat grey (204) 'Map data not yet available'
+    tile; real photo tiles never have more than ~2 % of their pixels at that grey."""
+    return float((np.abs(a[..., :3].astype(np.int16) - 204).max(axis=-1) <= 3).mean()) > 0.6
+
+
+def decode_tile(path, cache: Path) -> np.ndarray:
+    """decode_file for aerial tiles: an Esri placeholder tile is replaced by the matching quarter (or smaller part)
+    of a parent tile one to three zoom levels up, upsampled, so the ground never shows the grey 'no data' text."""
+    a = decode_file(path)
+    p = Path(path)
+    if len(p.parts) < 4 or p.parts[-4] != "esri" or not is_esri_placeholder(a):
+        return a
+    z, x, y = int(p.parts[-3]), int(p.parts[-2]), int(p.stem)
+    n = a.shape[0]
+    for lev in (1, 2, 3):
+        px, py = x >> lev, y >> lev
+        q, _src = D.fetch_tiles(z - lev, [(px, py)], cache)[(px, py)]
+        if q is None:
+            continue
+        b = decode_file(q)
+        if b.shape[0] != n or is_esri_placeholder(b):
+            continue
+        s = n >> lev
+        oy, ox = (y - (py << lev)) * s, (x - (px << lev)) * s
+        part = b[oy:oy + s, ox:ox + s].astype(np.float32)
+        t = (np.arange(n) + 0.5) / n * s - 0.5  # bilinear upsample to a full tile
+        i0 = np.clip(np.floor(t).astype(int), 0, s - 1)
+        i1 = np.clip(i0 + 1, 0, s - 1)
+        w = np.clip(t - i0, 0, 1)
+        rows = part[i0] * (1 - w)[:, None, None] + part[i1] * w[:, None, None]
+        out = rows[:, i0] * (1 - w)[None, :, None] + rows[:, i1] * w[None, :, None]
+        return (out + 0.5).astype(np.uint8)
     return a
 
 
@@ -200,6 +242,10 @@ def srgb(h):
 
 
 # ------------------------------------------------------------------ materials
+# How far the photo ground's shading normal is turned toward straight up (photo_material).
+FLAT_SHADE = 0.7
+
+
 def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
     """The aerial photo straight down: a list of (image, (x0, x1, y0, y1)) from fine to coarse, each faded into the
     next over its outer 12 m. Faces that are not facing up get a plain stone colour (cut slopes, slab edges)."""
@@ -228,6 +274,17 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
     obj = tc.outputs["Object"]
     grain = g.smooth(0.3, 0.7, g.math("ADD", g.math("MULTIPLY", g.noise(obj, 9.0, 6.0, 0.65), 0.6), g.math("MULTIPLY", g.noise(obj, 38.0, 3.0, 0.6), 0.4)))
     col = g.mix(1.0, col, g.mix(grain, (0.86, 0.86, 0.86, 1), (1.12, 1.12, 1.1, 1)), "MULTIPLY")
+    # leaf litter at the 3-5 cm scale everywhere (the lot band adds its own, stronger): a colour per Voronoi cell,
+    # about +-15 %, on dark unpaved ground only (fades out above luminance 0.12-0.25, paving and roofs)
+    lc = g.new("ShaderNodeTexVoronoi")
+    g.put(lc.inputs["Vector"], obj)
+    lc.inputs["Scale"].default_value = 24.0
+    lcs = g.new("ShaderNodeSeparateColor")
+    g.put(lcs.inputs[0], lc.outputs["Color"])
+    clum = g.new("ShaderNodeRGBToBW")
+    g.put(clum.inputs[0], col)
+    lw = g.math("SUBTRACT", 1.0, g.smooth(0.12, 0.25, clum.outputs[0]))
+    col = g.mix(lw, col, g.mix(1.0, col, g.mix(lcs.outputs[0], (0.82, 0.82, 0.85, 1), (1.16, 1.12, 1.02, 1)), "MULTIPLY"))
     sep = g.new("ShaderNodeSeparateColor")
     g.put(sep.inputs[0], col)
     green = g.smooth(0.0, 0.04, g.math("SUBTRACT", sep.outputs[1], g.math("MAXIMUM", sep.outputs[0], sep.outputs[2])))
@@ -290,6 +347,13 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
         g.put(tone.inputs["Fac"], pn)
         base_w = g.mix(0.55, acol, tone.outputs["Color"])
         winter = g.mix(1.0, base_w, pattern, "MULTIPLY")
+        # keep the photo's own detail under the winter tones (trunks, their shadows, paths, edges): the photo over
+        # its local average, softened (square root) and held to 0.6-1.5; without it the band is a flat brown mush
+        plum = g.new("ShaderNodeRGBToBW")
+        g.put(plum.inputs[0], col)
+        ratio = g.math("DIVIDE", plum.outputs[0], g.math("MAXIMUM", alum.outputs[0], 0.005))
+        detail = g.math("MINIMUM", g.math("MAXIMUM", g.math("POWER", ratio, 0.5), 0.6), 1.5)
+        winter = g.vmath("MULTIPLY", winter, g.comb(detail, detail, detail))
         wh = g.new("ShaderNodeHueSaturation")
         wh.inputs["Saturation"].default_value = 0.8
         g.put(wh.inputs["Color"], winter)
@@ -313,10 +377,31 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
     bump.inputs["Strength"].default_value = 0.25
     bump.inputs["Distance"].default_value = 0.02
     g.put(bump.inputs["Height"], lum.outputs[0])
+    # the photo already holds the slope's own light (a hillside facing away from the sun is darker in it): shade the
+    # ground with its normal turned FLAT_SHADE of the way to straight up, so a steep slope facing away from the sun
+    # is not darkened a second time (a 37 degree north-east slope would get no direct sun at all and read as a
+    # dark purple, sky-lit mush); a third of the relief stays so the terrain still reads
+    flat_n = g.vmath("NORMALIZE", g.mix(FLAT_SHADE, geo.outputs["Normal"], (0.0, 0.0, 1.0, 1.0)))
+    g.put(bump.inputs["Normal"], flat_n)
+    # micro relief the 11 cm photo cannot hold, seen at 1-2 cm a pixel near the camera: cupped leaves (Voronoi cells,
+    # ~4 cm) and twigs / matted blades (fine noise), on unpaved ground facing up only; it also breaks up the roughness
+    vl = g.new("ShaderNodeTexVoronoi")
+    g.put(vl.inputs["Vector"], obj)
+    vl.inputs["Scale"].default_value = 26.0
+    leaf = g.smooth(0.0, 0.45, vl.outputs["Distance"])
+    litter_h = g.math("ADD", g.math("MULTIPLY", leaf, 0.6), g.math("MULTIPLY", g.noise(obj, 85.0, 2.0, 0.6), 0.4))
+    soft = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smooth(0.16, 0.3, lum.outputs[0])), up)
+    bump2 = g.new("ShaderNodeBump")
+    bump2.inputs["Distance"].default_value = 0.006
+    g.put(bump2.inputs["Strength"], g.math("MULTIPLY", soft, 0.45))
+    g.put(bump2.inputs["Height"], litter_h)
+    g.put(bump2.inputs["Normal"], bump.outputs[0])
     g.put(g.bsdf.inputs["Base Color"], col)
-    g.put(g.bsdf.inputs["Roughness"], g.math("ADD", 0.84, g.math("MULTIPLY", g.noise(tc.outputs["Object"], 0.3), 0.1)))
+    rough = g.math("ADD", 0.84, g.math("MULTIPLY", g.noise(tc.outputs["Object"], 0.3), 0.1))
+    rough = g.math("ADD", rough, g.math("MULTIPLY", g.math("SUBTRACT", litter_h, 0.5), g.math("MULTIPLY", soft, 0.12)))
+    g.put(g.bsdf.inputs["Roughness"], g.math("MINIMUM", rough, 1.0))
     g.bsdf.inputs["Specular IOR Level"].default_value = 0.3
-    g.put(g.bsdf.inputs["Normal"], bump.outputs[0])
+    g.put(g.bsdf.inputs["Normal"], bump2.outputs[0])
     return m
 
 
@@ -979,6 +1064,27 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
     if g_front < floor - 0.9:
         v, f = boxv(door_s - 0.7, door_s + 0.7, -1.0, 0.0, g_front - 0.2, floor - 0.85)
         mesh("stoop_base", v, f, [mats["concrete"]], box_uv(K.TILE["concrete"]))
+    # walk-out stair: on falling ground the kit's two steps (to 0.36 m below the floor, ending 1.56 m out) would end
+    # in the air. Fill under them and carry the flight on in concrete (same 0.18 m risers, 0.28 m treads) until the
+    # next step would meet the ground; at most 16 more steps.
+    def g_under(b0, b1):
+        pts = [W3(door_s + dx, bb, 0) for dx in (-0.7, 0, 0.7) for bb in (b0, (b0 + b1) / 2, b1)]
+        return float(min(H([p.x for p in pts], [p.y for p in pts]))) - grade
+    stair_reach = 1.56
+    g_steps = g_under(-1.56, -1.0)
+    if g_steps < floor - 0.9:
+        v, f = boxv(door_s - 0.7, door_s + 0.7, -1.56, -1.0, g_steps - 0.2, floor - 0.85)
+        mesh("stoop_base", v, f, [mats["concrete"]], box_uv(K.TILE["concrete"]))
+    top_z, b_at = floor - 0.36, -1.56
+    for _ in range(16):
+        g = g_under(b_at - 0.28, b_at)
+        if top_z - 0.18 <= g + 0.06:
+            break
+        top_z -= 0.18
+        v, f = boxv(door_s - 0.7, door_s + 0.7, b_at - 0.28, b_at, g - 0.2, top_z)
+        mesh("stair_step", v, f, [mats["concrete"]], box_uv(K.TILE["concrete"]))
+        b_at -= 0.28
+        stair_reach = -b_at
     for c in (0.2, 0.8):
         placed += place_part(parts["window_1x1"], "window", wall_M("front", c * L, win_bot), coll)
     for c in (0.25, 0.75):
@@ -1000,7 +1106,8 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
     facts = {"length_m": L, "width_m": W, "grade_m": grade, "low_m": low, "drop_m": grade - low, "eave_m": eave,
              "ridge_m": ridge, "floor_m": floor, "corners": [list(c) for c in corners],
              "centre": list(base + A * (L / 2) + B * (W / 2)),
-             "door_xy": list(W3(door_s, 0, 0))[:2], "out": [out.x, out.y], "A": [A.x, A.y]}
+             "door_xy": list(W3(door_s, 0, 0))[:2], "out": [out.x, out.y], "A": [A.x, A.y],
+             "stair_reach_m": stair_reach}
     return coll, facts
 
 
@@ -1297,7 +1404,7 @@ def garden_path(facts, house, lot_ring, H, mat, width=0.9):
     door = Vector(facts["door_xy"])
     out = Vector(facts["out"])
     A = Vector(facts["A"])
-    p0 = door + out * 1.9
+    p0 = door + out * max(1.9, facts.get("stair_reach_m", 0.0) + 0.35)  # past the foot of a walk-out stair
     best = None
     for i in range(len(house)):
         a_, b_ = Vector(house[i]), Vector(house[(i + 1) % len(house)])
@@ -1363,19 +1470,65 @@ def garden_path(facts, house, lot_ring, H, mat, width=0.9):
     return ob
 
 
-def trees_for(lot_id, rec, nb, facts, frame, lon0, lat0, H, cam_xyz):
-    """Trees from the land cover model (system Python helper lot_trees.py, cached), placed with trees_bpy."""
+def _in_rings(x, y, rings):
+    """Inside a polygon given as rings (outline first, then holes)."""
+    return sum(_in_ring(x, y, r) for r in rings if len(r) >= 3) % 2 == 1
+
+
+def trees_from_tiles(tiles_dir, rec, facts, frame):
+    """The place's tree tiles over the scene's square, with the lot's own rules (the tiles hold the place-wide
+    ones): no trunk in the cottage box grown 1.6 times or on the buildable area (outside its holes). The same
+    rules as the live view (app/src/tool/render/trees.ts lotRules); the 2.5 m crown margin comes after, as for
+    every source."""
+    lon_a, lat_a = frame.lon0, frame.lat0
+    dlat = (INNER_HALF + 10) / 110540.0
+    dlon = (INNER_HALF + 10) / (111320.0 * math.cos(math.radians(lat_a)))
+    raw = lot_trees.read_tiles(tiles_dir, lon_a - dlon, lat_a - dlat, lon_a + dlon, lat_a + dlat)
+    cc = Vector(facts["centre"][:2])
+    A_ = Vector(facts["A"])
+    B_ = Vector((-A_.y, A_.x))
+    hl_, hw_ = facts["length_m"] / 2 * 1.6, facts["width_m"] / 2 * 1.6
+    bg = rec.get("buildable_geom") or {}
+    keep = (bg.get("today") or {}).get("keep") or ((rec.get("buildable") or {}).get("today") or {}).get("keep")
+    polys = []
+    if isinstance(keep, dict) and keep.get("type") in ("Polygon", "MultiPolygon"):
+        for poly in ([keep["coordinates"]] if keep["type"] == "Polygon" else keep["coordinates"]):
+            polys.append([frame.ring(r) for r in poly])
+    trees = []
+    for t in raw:
+        x, y = frame.xy(t["lon"], t["lat"])
+        if abs(x) > INNER_HALF or abs(y) > INNER_HALF:
+            continue
+        v = Vector((x, y)) - cc
+        if abs(v.dot(A_)) < hl_ and abs(v.dot(B_)) < hw_:
+            continue
+        if any(_in_rings(x, y, rings) for rings in polys):
+            continue
+        trees.append({"x": round(x, 2), "y": round(y, 2), "crown_r": t["crown_r"], "height": t["height"]})
+    method = json.loads((tiles_dir / "index.json").read_text()).get("method", "")
+    return {"trees": trees, "method": method, "source": "place tree tiles"}
+
+
+def trees_for(lot_id, rec, nb, facts, frame, lon0, lat0, H, cam_xyz, lots_dir=DRIVE / "lots"):
+    """Trees from the land cover model, placed with trees_bpy. In order: the lot's cached list (lot_trees.py run for
+    this lot), else the place's tree tiles (lot_trees.py --place) with the lot's own rules applied here, else a new
+    run of lot_trees.py for this lot (system Python, cached)."""
     place = rec["lot"].get("place", "pittsburgh")
     vrt = Path(str(COVER_VRT).format(place=place))
     streets = Path(str(STREETS).format(place=place))
     py = shutil.which("python3")
-    if not (vrt.exists() and streets.exists() and py):
+    cache = DRIVE / "cache" / "render_trees"
+    out = cache / f"{lot_id}.json"
+    tiles_dir = Path(lots_dir) / place / "trees"
+    info = None
+    if not out.exists() and (tiles_dir / "index.json").exists():
+        info = trees_from_tiles(tiles_dir, rec, facts, frame)
+        print(f"  trees: {len(info['trees'])} from the place's tree tiles")
+    elif not (vrt.exists() and streets.exists() and py):
         print("  trees: no land cover model here, skipped")
         return None, None
-    cache = DRIVE / "cache" / "render_trees"
     cache.mkdir(parents=True, exist_ok=True)
-    out = cache / f"{lot_id}.json"
-    if not out.exists():
+    if info is None and not out.exists():
         excl = [frame.ring(b["ring"]) for b in nb]
         cor = facts["corners"]
         cc = Vector(facts["centre"][:2])
@@ -1393,7 +1546,8 @@ def trees_for(lot_id, rec, nb, facts, frame, lon0, lat0, H, cam_xyz):
         if r.returncode != 0:
             print("  trees failed:", r.stderr[-1500:])
             return None, None
-    info = json.loads(out.read_text())
+    if info is None:
+        info = json.loads(out.read_text())
     info["all_trees"] = list(info["trees"])  # before the cottage and camera rules (the web list applies its own)
     # keep crowns off the cottage (trunk at least a crown radius + 2.5 m from its box) and out of the camera's
     # line of sight to the cottage, so no tree stands on or in front of the subject
@@ -1449,13 +1603,20 @@ def main():
 
     print("lot", a.lot)
     rec = D.lot_record(place_dir, a.lot)
-    adu = D.adu_box(place_dir, a.lot)
+    adu = D.adu_box(place_dir, a.lot, a.design)
     unit = adu["unit"]
     if not unit:
         raise SystemExit(f"no backyard cottage to show on {a.lot} ({adu.get('status')})")
     lot_ring_ll = D._outer(rec["lot"]["polygon"])
     # target (plan): centroid of the lot vertices plus the cottage corners
-    pts_ll = [tuple(c[:2]) for c in lot_ring_ll[:-1]] + [tuple(c) for c in unit["ring"][:4]]
+    ext = adu.get("exterior") if a.design else None
+    ext_ring = adu.get("exterior_ring") if ext else None
+    # a unit that does not fit where it stands is drawn as a see-through red ghost (the live view does the same)
+    miss = not unit["fits"] and not ext
+    if ext and adu.get("exterior_fits") is False:
+        miss = True
+    box_ll = ext_ring if ext_ring else unit["ring"]
+    pts_ll = [tuple(c[:2]) for c in lot_ring_ll[:-1]] + [tuple(c) for c in box_ll[:4]]
     lon0 = sum(p[0] for p in pts_ll) / len(pts_ll)
     lat0 = sum(p[1] for p in pts_ll) / len(pts_ll)
     frame = D.Frame(lon0, lat0)
@@ -1475,7 +1636,7 @@ def main():
 
     # aerial mosaics (cached as PNG on the drive)
     layers, sources, ntiles = [], set(), 0
-    fine = None  # (array, bounds) of the finest mosaic, for roof colours
+    fine, fine_z = None, 20  # (array, bounds) of the finest mosaic (unlifted), for roof colours
     for z, half in ((20, INNER_HALF), (18, MID_HALF), (17, OUTER_HALF)):
         if a.quick and z == 20:
             z = 19
@@ -1488,32 +1649,47 @@ def main():
             img.colorspace_settings.name = "sRGB"
             bounds, srcs, n = tuple(mm["bounds"]), mm["sources"], mm["tiles"]
         else:
-            arr, bounds, srcs, n = D.mosaic(frame, half, z, cache, decode_file)
+            arr, bounds, srcs, n = D.mosaic(frame, half, z, cache, lambda p: decode_tile(p, cache))
             img = image_from_array(f"aerial_z{z}", arr, key)
             meta.write_text(json.dumps({"bounds": bounds, "sources": srcs, "tiles": n}))
+        # shade lift (lot_data.shade_lift): wooded ground no darker than open ground, the photo's detail kept
+        # (cached beside the mosaic; the raw mosaic stays as fetched)
+        lifted = key.with_name(key.stem + "_lift.png")
+        if not lifted.exists():
+            bpy.data.images.remove(image_from_array("lift_tmp", D.shade_lift(decode_file(key), D.tile_px_m(frame, z)), lifted))
         if fine is None:
-            fine = (decode_file(key), bounds)
+            fine = (decode_file(key), bounds)  # unlifted, for the roof colours
+            fine_z = z
             # the finest photo is seen magnified up to ~8x near the camera: a mild unsharp mask keeps twigs,
             # kerbs and joints crisp (cached beside the mosaic)
-            sharp = key.with_name(key.stem + "_sharp.png")
+            sharp = key.with_name(key.stem + "_lift_sharp2.png")
             if not sharp.exists():
-                a0 = fine[0].astype(np.float32)
+                a0 = decode_file(lifted).astype(np.float32)
                 k = np.array([1, 4, 6, 4, 1], np.float32) / 16
                 bl = a0
                 for ax in (0, 1):
                     bl = np.apply_along_axis(lambda r: np.convolve(np.pad(r, 2, mode="edge"), k, mode="valid"), ax, bl)
-                bpy.data.images.remove(image_from_array("sharp_tmp", np.clip(a0 + 0.7 * (a0 - bl), 0, 255).astype(np.uint8), sharp))
+                # and a wider one (about 3 px): the PEMA photo is softer than its z20 grid (neighbour-pixel contrast
+                # a third of the 4-pixel contrast), so the single-pixel mask alone leaves it soft at 8x
+                bw = D._box1d(D._box1d(a0, 2, 0), 2, 1)
+                bw = D._box1d(D._box1d(bw, 2, 0), 2, 1)
+                out = a0 + 0.7 * (a0 - bl) + 0.45 * (bl - bw)
+                bpy.data.images.remove(image_from_array("sharp_tmp", np.clip(out + 0.5, 0, 255).astype(np.uint8), sharp))
             bpy.data.images.remove(img)
             img = bpy.data.images.load(str(sharp))
+            img.colorspace_settings.name = "sRGB"
+        else:
+            bpy.data.images.remove(img)
+            img = bpy.data.images.load(str(lifted))
             img.colorspace_settings.name = "sRGB"
         layers.append((img, bounds))
         sources |= set(srcs)
         ntiles += n
         print(f"  aerial z{z}: {img.size[0]} x {img.size[1]} px, {n} tiles, {srcs}")
 
-    avg_png = cache / "mosaics" / f"{a.lot}_avg.png"
+    avg_png = cache / "mosaics" / f"{a.lot}_z{fine_z}_avg_lift.png"
     if not avg_png.exists():
-        fa = fine[0].astype(np.float32)
+        fa = D.shade_lift(fine[0], D.tile_px_m(frame, fine_z)).astype(np.float32)
         k = 16
         hh, ww = fa.shape[0] // k * k, fa.shape[1] // k * k
         small = fa[:hh, :ww].reshape(hh // k, k, ww // k, k, 3).mean(axis=(1, 3))
@@ -1533,7 +1709,41 @@ def main():
 
     # buildings: the lot's own and its neighbours'
     nb = D.neighbour_buildings(place_dir, lon0, lat0, BUILDING_RADIUS + 40, DRIVE / "cache" / "render_buildings")
-    walls, roofs = buildings(nb, frame, H, roof_material(), facade_material(), sample)
+    house_objs, house_info = [], None
+    if a.plain_houses:
+        walls, roofs = buildings(nb, frame, H, roof_material(), facade_material(), sample)
+    else:
+        t_h = time.time()
+        tract_of = json.loads((place_dir / "lot_tract.json").read_text())
+        tracts = CB.scene_tracts(nb, tract_of, tract_of[a.lot])
+        grid_file = Path(tempfile.gettempdir()) / f"house_ground_{a.lot}.json"
+        HB.write_ground_grid(grid_file, frame, H_abs, a.reach + 40)
+        sp = HB.spec_json(place_dir, a.lot, grid_file, a.reach, tracts)
+        specs = HB.to_frame(sp["specs"], frame)
+        hs = HB.Houses()
+        spec_rings = []
+        for s_ in specs:
+            r_ = s_["ring"]
+            if max(abs(p[0]) for p in r_) > BUILDING_RADIUS or max(abs(p[1]) for p in r_) > BUILDING_RADIUS:
+                continue
+            hs.add(s_, z0, H, 110.0, sample)
+            spec_rings.append(r_)
+        hcoll = bpy.data.collections.new("houses")
+        sc.collection.children.link(hcoll)
+        hobjs = hs.objects(hcoll, HB.materials(G))
+        house_objs = list(hobjs.values())
+        # buildings the specs do not cover (beyond the reach, or a tract that failed): the old plain extrusions
+        cents = np.array([[sum(p[0] for p in r_) / len(r_), sum(p[1] for p in r_) / len(r_)] for r_ in spec_rings]) if spec_rings else np.zeros((0, 2))
+
+        def covered(clean):
+            cx_ = sum(p[0] for p in clean) / len(clean)
+            cy_ = sum(p[1] for p in clean) / len(clean)
+            if any(point_in(cx_, cy_, r_) for r_ in spec_rings if abs(r_[0][0] - cx_) < 60 and abs(r_[0][1] - cy_) < 60):
+                return True
+            return bool(len(cents)) and float(np.min(np.hypot(cents[:, 0] - cx_, cents[:, 1] - cy_))) < 1.5
+        walls, roofs = buildings(nb, frame, H, roof_material(), facade_material(), sample, skip_inside=covered)
+        house_info = {**hs.counts, "specs": len(specs), "tracts": [tract_of[a.lot]] + tracts, "build_s": round(time.time() - t_h, 1)}
+        print(f"  houses from specs: {house_info}")
 
     lot_ring = frame.ring(lot_ring_ll)
     # camera: target at ground height; long side of the lot's minimum-area rectangle, pointing from the main house
@@ -1545,7 +1755,7 @@ def main():
         hx, hy = sum(p[0] for p in hp) / len(hp), sum(p[1] for p in hp) / len(hp)
     else:
         hx, hy = centre
-    uc = frame.ring(unit["ring"])[:4]
+    uc = frame.ring(box_ll)[:4]
     ccx, ccy = sum(p[0] for p in uc) / 4, sum(p[1] for p in uc) / 4
     to_cottage = (ccx - hx, ccy - hy)
     if ld[0] * to_cottage[0] + ld[1] * to_cottage[1] < 0:
@@ -1578,11 +1788,19 @@ def main():
 
     # cottage (door on the long wall that faces the camera)
     parts, kmats, info = import_kit()
-    ccoll, facts = cottage(unit, frame, H, parts, kmats, door_toward=cam_dir)
+    if miss:
+        ccoll, facts = HB.ghost_cottage(frame.ring(box_ll)[:4], H, unit["height_ft"], unit["eave_ft"])
+    elif ext:
+        ccoll, facts, _ = HB.designed_cottage(ext, frame.ring(ext_ring)[:4], H, HB.materials(G))
+    else:
+        ccoll, facts = cottage(unit, frame, H, parts, kmats, door_toward=cam_dir)
+    for p_ in parts.values():
+        for ch in p_.children:
+            ch.hide_render = True
 
-    # path from the house to the stoop, then trees from the land cover model
-    path = garden_path(facts, hp if mains else None, lot_ring, H, kmats["concrete"])
-    tree_coll, tree_info = trees_for(a.lot, rec, nb, facts, frame, lon0, lat0, H, cam.location.copy())
+    # path from the house to the stoop (not to a ghost), then trees from the land cover model
+    path = None if miss else garden_path(facts, hp if mains else None, lot_ring, H, kmats["concrete"])
+    tree_coll, tree_info = trees_for(a.lot, rec, nb, facts, frame, lon0, lat0, H, cam.location.copy(), a.lots_dir)
 
     # lot line
     line = lot_line(lot_ring, H, line_material())
@@ -1592,7 +1810,7 @@ def main():
     cott_obs = [o for o in ccoll.objects]
     tree_obs = list(tree_coll.objects) if tree_coll else []
     # trees stay out of the photo-sun blockers: the leaf-off photo already shows their shadows on the ground
-    d_sun, E = light(sc, view, [ground], cott_obs + [walls, roofs] + ([path] if path else []))
+    d_sun, E = light(sc, view, [ground], [o for o in cott_obs if o.visible_shadow] + [walls, roofs] + house_objs + ([path] if path else []))
     sky_rad = calibrate_world(sc)
     full = E * max(d_sun.z, 0) / math.pi + sky_rad
     ev = math.log2(0.92 / full) + view.get("exposure", {}).get("ev", 0.0)
@@ -1614,13 +1832,19 @@ def main():
     # outputs
     out_dir = Path(a.out_dir) if a.out_dir else DRIVE / "renders" / a.place
     web_dir = Path(a.web_dir) if a.web_dir else place_dir / "renders"
+    name = a.lot
+    if a.design:
+        # a designed cottage is a picture of one design, not the lot's still: its own folder, not in the index
+        out_dir = web_dir = (Path(a.out_dir) if a.out_dir else DRIVE / "renders" / a.place) / "designs"
+        name = f"{a.lot}_{a.tag or Path(a.design).name.split('.')[0]}"
+        web_dir.mkdir(parents=True, exist_ok=True)
     review = Path(a.review_dir)
     review.mkdir(parents=True, exist_ok=True)
     if a.quick or a.top:
         master = review / f"{a.lot}_{'top' if a.top else 'quick'}.png"
     else:
         out_dir.mkdir(parents=True, exist_ok=True)
-        master = out_dir / f"{a.lot}.png"
+        master = out_dir / f"{name}.png"
     if a.save_blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(DRIVE / "cache" / f"{a.lot}.blend"))
     sc.render.filepath = str(master)
@@ -1633,7 +1857,7 @@ def main():
     if a.quick or a.top:
         return
 
-    web = web_dir / f"{a.lot}.webp"
+    web = web_dir / f"{name}.webp"
     write_web(master, web, tuple(a.res))
     review.mkdir(parents=True, exist_ok=True)  # test-results/ is cleared by test runs
     shutil.copy2(web, review / web.name)
@@ -1662,11 +1886,18 @@ def main():
                 "fields": "app siteData(lot, DEFAULT_UNIT, unitVerdict(lot, unitInput(DEFAULT_UNIT, 'today'))).unit "
                           "(tools/blender/adu_box.mts); eave from cottage.ts eaveFt"},
         "buildings": len(nb),
+        "houses": house_info,
+        "design": ({"file": Path(a.design).name, "exterior": ext, "ring_lonlat": ext_ring, "own_size": adu.get("exterior_own_size"),
+                    "fits": adu.get("exterior_fits")} if ext else None),
+        "drawn_as": "ghost (does not fit: see-through red box, no finished cottage)" if miss else "designed cottage" if ext else "kit cottage",
         "credits": {
             "aerial": "PEMA 2021-2023 orthoimagery via PASDA (Pennsylvania Spatial Data Access)" if "pema" in sources else None,
             "aerial_fallback": "Esri World Imagery" if "esri" in sources else None,
             "terrain": "USGS 3D Elevation Program (3DEP) 1 m DEM, public domain",
             "buildings": "City of Pittsburgh / Allegheny County building footprints, Microsoft building footprints (ODbL) where the city has none",
+            "houses": ("houses from the app's house generator (houseGen.ts): wall and roof materials, style, storeys and year from "
+                       "Allegheny County property assessments (WPRDC); roof form from USGS 3DEP lidar where measured; windows, "
+                       "porches and details are generated, not surveyed") if house_info else None,
             "cottage": "procedural kit (tools/blender/cottage_kit.py)",
             "trees": (f"{len(tree_info.get('trees', []))} procedural leaf-off trees placed from the tree class of the project's "
                       "land cover model (0.6 m, NAIP imagery); positions and sizes are approximate. " + tree_info.get("method", ""))
@@ -1675,7 +1906,13 @@ def main():
         "aerial_tiles": ntiles,
     }
     side["credits"] = {k: v for k, v in side["credits"].items() if v}
-    (web_dir / f"{a.lot}.json").write_text(json.dumps(side, indent=2))
+    if not miss:
+        side["adu"].pop("miss", None)
+    side["adu"]["miss"] = bool(miss)
+    (web_dir / f"{name}.json").write_text(json.dumps(side, indent=2))
+    if a.design:
+        print(f"  wrote {web} and {name}.json; total {time.time() - t0:.0f} s")
+        return
     if tree_info:
         # the live 3D view's tree list: the same trees, the cottage rule applied, the camera's sight line left to it
         n = lot_trees.export_web(tree_info["all_trees"], lon0, lat0, unit["ring"], a.lot, web_dir / f"{a.lot}.trees.json")

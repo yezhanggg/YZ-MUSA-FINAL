@@ -61,7 +61,8 @@ function inRing(p: Pt, ring: Pt[]): boolean {
   return inside;
 }
 
-const inPoly = (p: Pt, poly: Poly) => inRing(p, poly[0]) && !poly.slice(1).some((h) => inRing(p, h));
+/** Is the point inside the polygon (outer ring, not in a hole)? */
+export const inPoly = (p: Pt, poly: Poly) => inRing(p, poly[0]) && !poly.slice(1).some((h) => inRing(p, h));
 
 /** Distance from the box to a polygon area. 0 when they touch or overlap. */
 export function boxToArea(box: BoxSpec, polys: Poly[]): number {
@@ -76,6 +77,71 @@ export function boxToArea(box: BoxSpec, polys: Poly[]): number {
 
 /** Distance from the box to a line (a lot line). */
 export const boxToLine = (box: BoxSpec, line: Pt[]): number => pathDistance(closed(boxCorners(box)), line);
+
+// ------------------------------------------------------------------ closest points (for drawing the distances)
+/** A distance and the two points that make it: `a` on the first shape, `b` on the second. */
+export interface Closest {
+  d: number;
+  a: Pt;
+  b: Pt;
+}
+
+/** The point of segment a-b nearest p, and how far it is (the same sum as pointSegDist, so the same number). */
+function nearOnSeg(p: Pt, a: Pt, b: Pt): { d: number; q: Pt } {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2));
+  const q: Pt = [a[0] + t * dx, a[1] + t * dy];
+  return { d: Math.hypot(p[0] - q[0], p[1] - q[1]), q };
+}
+
+/** Closest points of two segments, as segDist measures them. */
+function segClosest(a: Pt, b: Pt, c: Pt, d: Pt): Closest {
+  if (segmentsCross(a, b, c, d)) {
+    const den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]);
+    const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den;
+    const x: Pt = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+    return { d: 0, a: x, b: x };
+  }
+  const cands: Closest[] = [];
+  for (const p of [a, b]) {
+    const n = nearOnSeg(p, c, d);
+    cands.push({ d: n.d, a: p, b: n.q });
+  }
+  for (const p of [c, d]) {
+    const n = nearOnSeg(p, a, b);
+    cands.push({ d: n.d, a: n.q, b: p });
+  }
+  return cands.reduce((m, x) => (x.d < m.d ? x : m));
+}
+
+/** pathDistance with its two points. */
+function pathClosest(p: Pt[], q: Pt[]): Closest | null {
+  let best: Closest | null = null;
+  for (const [a, b] of pairs(p)) for (const [c, d] of pairs(q)) {
+    const x = segClosest(a, b, c, d);
+    if (!best || x.d < best.d) best = x;
+  }
+  return best;
+}
+
+/** boxToLine with its two points: `a` on the box outline, `b` on the line. Same distance. */
+export const boxToLineClosest = (box: BoxSpec, line: Pt[]): Closest | null => pathClosest(closed(boxCorners(box)), line);
+
+/** boxToArea with its two points: `a` on the box outline, `b` on the area's outline. Same distance; null points
+ *  when they touch or overlap (d 0). */
+export function boxToAreaClosest(box: BoxSpec, polys: Poly[]): { d: number; a: Pt | null; b: Pt | null } {
+  const corners = closed(boxCorners(box));
+  let best: Closest | null = null;
+  for (const poly of polys) {
+    if (corners.some((c) => inPoly(c, poly)) || poly[0].some((v) => inRing(v, corners))) return { d: 0, a: null, b: null };
+    for (const ring of poly) {
+      const x = pathClosest(corners, closed(ring));
+      if (x && (!best || x.d < best.d)) best = x;
+    }
+  }
+  return best ?? { d: Infinity, a: null, b: null };
+}
 
 /** Signed area and centroid of one ring. */
 function ringMoments(ring: Pt[]): { a: number; cx: number; cy: number } {
