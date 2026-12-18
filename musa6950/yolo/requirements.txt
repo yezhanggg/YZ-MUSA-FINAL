@@ -12,4 +12,4 @@ geopandas>=1.0
 shapely>=2.0
 pyarrow>=14
 pandas>=2.0
-numpy>=1.26
+numpy>=2.5.5
