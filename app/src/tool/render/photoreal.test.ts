@@ -1,8 +1,32 @@
 // The photoreal pass's sky and shapes (photoreal.ts): the sun painted into the sky map carries a directional light's
-// energy, and the traced shapes are the lit, solid meshes of the scene with instanced copies written out.
+// energy, and the traced shapes are the lit, solid meshes of the scene with instanced copies written out, each
+// vertex with its surface's colour. Also the exposure, the low sun's colour, the tint's shifts and the patch that
+// gives a live material its colour-only and shine-only faces.
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { isTraced, resampleSky, skyData, sunSky, texelDir, tracedGeometry, type SkyData } from './photoreal';
+import {
+  exposureFor,
+  GREY,
+  groundLight,
+  halton,
+  isTraced,
+  PASS,
+  patchFragment,
+  patchMaterial,
+  patchMaterials,
+  proxyColour,
+  resampleSky,
+  skyAmbient,
+  skyData,
+  sunSky,
+  sunTint,
+  tent,
+  texelDir,
+  TINT_MAX,
+  TINT_MIN,
+  tracedGeometry,
+  type SkyData,
+} from './photoreal';
 
 const flatSky = (w: number, h: number, v: number): SkyData => {
   const data = new Float32Array(w * h * 4);
@@ -117,5 +141,175 @@ describe('the traced shapes', () => {
     expect(geometry.boundingBox!.max.x).toBeCloseTo(5.5);
     const idx = geometry.index!;
     expect(Math.max(...(idx.array as unknown as number[]))).toBe(geometry.attributes.position.count - 1);
+  });
+});
+
+describe('the traced shapes\' colours', () => {
+  it('is grey at every vertex without colours, alpha 1', () => {
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial()));
+    const c = tracedGeometry(root).geometry.attributes.color;
+    expect(c.itemSize).toBe(4);
+    for (let i = 0; i < c.count; i++) {
+      expect(c.getX(i)).toBeCloseTo(GREY);
+      expect(c.getW(i)).toBe(1);
+    }
+  });
+
+  it('takes the material colour times the vertex colour, held off black and white', () => {
+    const g = new THREE.PlaneGeometry(1, 1);
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array([1, 1, 1, 0.5, 0.5, 0.5, 0, 0, 0, 1, 0.2, 0.1]), 3));
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true }));
+    mesh.material.color.setRGB(0.8, 0.8, 0.8);
+    const root = new THREE.Group();
+    root.add(mesh);
+    const c = tracedGeometry(root, 170, proxyColour).geometry.attributes.color;
+    expect(c.getX(0)).toBeCloseTo(0.8);
+    expect(c.getX(1)).toBeCloseTo(0.4);
+    expect(c.getX(2)).toBeCloseTo(TINT_MIN);
+    expect(c.getY(3)).toBeCloseTo(0.16);
+    // without vertexColors on the material the attribute is not read
+    const plain = new THREE.Mesh(g, new THREE.MeshStandardMaterial());
+    plain.material.color.setRGB(2, 0.5, 0.01);
+    const out = new Float32Array(4);
+    proxyColour(plain)(0, out, 0);
+    expect(Array.from(out.slice(0, 3)).map((v) => +v.toFixed(3))).toEqual([TINT_MAX, 0.5, TINT_MIN]);
+  });
+
+  it('darkens a house window (mostly pane) and averages a wall\'s two colours', () => {
+    const g = new THREE.PlaneGeometry(1, 1);
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(0.8), 3));
+    const glass = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true }));
+    glass.name = 'house-glass';
+    const out = new Float32Array(4);
+    proxyColour(glass)(0, out, 0);
+    expect(out[0]).toBeCloseTo(0.36);
+    const wg = g.clone();
+    wg.setAttribute('wallCol2', new THREE.BufferAttribute(new Float32Array(12).fill(0.2), 3));
+    proxyColour(new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ vertexColors: true })))(0, out, 0);
+    expect(out[0]).toBeCloseTo(0.5);
+  });
+
+  it('gives the photo ground its base colour when the photo cannot be read', () => {
+    const mat = new THREE.MeshBasicMaterial();
+    mat.userData.bhBase = new THREE.Color(0.3, 0.2, 0.1);
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    photo.userData.bhPhoto = true;
+    const out = new Float32Array(4);
+    proxyColour(photo)(0, out, 0);
+    expect(Array.from(out.slice(0, 3)).map((v) => +v.toFixed(3))).toEqual([0.3, 0.2, 0.1]);
+  });
+});
+
+describe('exposure and the low sun', () => {
+  it('measures a uniform sky as its radiance', () => {
+    expect(skyAmbient(flatSky(256, 128, 0.7))).toBeCloseTo(0.7, 2);
+    // only the upper half counts
+    const s = flatSky(64, 32, 0);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 64; x++) s.data.set([9, 9, 9, 1], (y * 64 + x) * 4);
+    expect(skyAmbient(s)).toBeCloseTo(0);
+  });
+
+  it('adds the sun by its height to the sky', () => {
+    expect(groundLight(Math.PI, 0.5, 0.2)).toBeCloseTo(0.7);
+    expect(groundLight(4, -0.2, 0.2)).toBeCloseTo(0.2);
+  });
+
+  it('opens up as the light drops, part of the way, and hardly closes down', () => {
+    expect(exposureFor(1, 1)).toBe(1);
+    const dusk = exposureFor(1, 0.2);
+    expect(dusk).toBeGreaterThan(2);
+    expect(dusk).toBeLessThan(5);
+    // dusk stays darker than noon after the exposure
+    expect(0.2 * dusk).toBeLessThan(1);
+    expect(exposureFor(1, 1e-6)).toBe(5);
+    expect(exposureFor(1, 10)).toBe(0.85);
+    expect(exposureFor(0, 1)).toBe(1);
+  });
+
+  it('warms the sun toward the horizon at the same brightness', () => {
+    const lum = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    const day = sunTint(Math.sin((35 * Math.PI) / 180));
+    expect(day.map((v) => +v.toFixed(3))).toEqual([1, 0.965, 0.918]);
+    const low = sunTint(Math.sin((3 * Math.PI) / 180));
+    expect(low[0] / low[2]).toBeGreaterThan(2.5);
+    expect(lum(low)).toBeCloseTo(lum(day), 5);
+  });
+});
+
+describe('the tint\'s shifts', () => {
+  it('follows the tracer\'s tent: within a pixel to each side, mean 0', () => {
+    expect(tent(0)).toBeCloseTo(-1);
+    expect(tent(0.5)).toBeCloseTo(0);
+    expect(tent(1)).toBeCloseTo(1);
+    let sum = 0;
+    for (let i = 1; i <= 64; i++) {
+      const v = tent(halton(i, 2));
+      expect(Math.abs(v)).toBeLessThanOrEqual(1);
+      sum += v;
+    }
+    expect(Math.abs(sum / 64)).toBeLessThan(0.05);
+  });
+
+  it('counts Halton terms', () => {
+    expect([1, 2, 3, 4].map((i) => halton(i, 2))).toEqual([0.5, 0.25, 0.75, 0.125]);
+    expect(halton(1, 3)).toBeCloseTo(1 / 3);
+  });
+});
+
+describe('the live materials\' extra faces', () => {
+  const FRAG = ['#include <common>', 'void main() {', '#include <normal_fragment_maps>', 'vec3 totalSpecular = vec3( 0.0 );', '#include <opaque_fragment>', '}'].join('\n');
+
+  it('adds the uniforms, the relief and the two outputs once', () => {
+    const out = patchFragment(FRAG);
+    expect(out).toContain('uniform float bhMode;');
+    expect(out.indexOf('USE_NORMALMAP')).toBeGreaterThan(out.indexOf('#include <normal_fragment_maps>'));
+    expect(out.indexOf('outgoingLight = bhMode')).toBeLessThan(out.indexOf('#include <opaque_fragment>'));
+    expect(out.indexOf('gl_FragColor.a')).toBeGreaterThan(out.indexOf('#include <opaque_fragment>'));
+    expect(patchFragment(out)).toBe(out);
+  });
+
+  it('leaves a shader it does not know alone', () => {
+    const basic = 'void main() {\n#include <opaque_fragment>\n}';
+    expect(patchFragment(basic)).toBe(basic);
+  });
+
+  it('patches lit materials once, keeps their own hook and gives a new program key', () => {
+    let ran = 0;
+    const m = new THREE.MeshStandardMaterial();
+    m.onBeforeCompile = () => void ran++;
+    m.customProgramCacheKey = () => 'mine';
+    const v = m.version;
+    expect(patchMaterial(m)).toBe(true);
+    expect(patchMaterial(m)).toBe(false);
+    expect(m.version).toBeGreaterThan(v);
+    expect(m.customProgramCacheKey()).toBe('mine|bh-photoreal-1');
+    const sh = { uniforms: {} as Record<string, unknown>, fragmentShader: FRAG, vertexShader: '' };
+    m.onBeforeCompile(sh as never, null as never);
+    expect(ran).toBe(1);
+    expect(sh.uniforms.bhMode).toBe(PASS.bhMode);
+    expect(sh.fragmentShader).toContain('bhMode');
+    expect(patchMaterial(new THREE.MeshBasicMaterial())).toBe(false);
+  });
+
+  it('keeps two materials with different default hooks apart', () => {
+    const a = new THREE.MeshStandardMaterial(), b = new THREE.MeshStandardMaterial();
+    b.onBeforeCompile = (sh) => void (sh.fragmentShader += '// b');
+    patchMaterial(a);
+    patchMaterial(b);
+    expect(a.customProgramCacheKey()).not.toBe(b.customProgramCacheKey());
+  });
+
+  it('finds every lit material under a root', () => {
+    const root = new THREE.Group();
+    const g = new THREE.PlaneGeometry(1, 1);
+    const shared = new THREE.MeshStandardMaterial();
+    root.add(new THREE.Mesh(g, shared), new THREE.Mesh(g, shared), new THREE.Mesh(g, [new THREE.MeshStandardMaterial(), new THREE.MeshBasicMaterial()]));
+    expect(patchMaterials(root)).toBe(2);
+    expect(patchMaterials(root)).toBe(0);
+  });
+
+  it('is off in the live view', () => {
+    expect(PASS.bhMode.value).toBe(0);
   });
 });

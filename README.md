@@ -16,7 +16,7 @@ Pick a lot on the map and the tool answers:
 - **Does it fit?** The largest unit that fits in the yard after setbacks, and where.
 - **Does it pay?** Build cost, rent and the added property tax.
 - **What if the law changes?** The same lot under HB 2186, a bill that is not law.
-- **What will it look like?** A 3D view of the lot with the houses next door. Photoreal traces the light in your browser (soft shadows, skylight, bounced light), with no server.
+- **What will it look like?** A 3D view of the lot with the houses next door. Photoreal traces the light in your browser (soft shadows, skylight, light bounced off each wall in its own colour, a warm low sun), with no server.
 
 **ParcelIQ**, the chat in the search box, answers in plain words from the tool's own data and cites its sources.
 

@@ -7,7 +7,8 @@
 // (M) draws the unit's sides, ridge and its distances to the nearest lot line and the house, the numbers of the
 // panel's checks (unitMeasures). Save image (S) downloads the view, larger, with a caption strip. R resets the view,
 // T switches Live / Rendered, ? lists the keys. Photoreal (P) traces the live view's light in the browser while the
-// camera rests (photoreal.ts): soft shadows, skylight and bounced light, for any lot, with no server.
+// camera rests (photoreal.ts): soft shadows, skylight and bounced light in the surfaces' own colours, for any lot,
+// with no server.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Box, Download, ImageIcon, Keyboard, Loader2, RotateCcw, Ruler, Sparkles, Sun, X } from 'lucide-react';

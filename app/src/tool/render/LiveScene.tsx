@@ -870,6 +870,11 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
 
   const shadowSize = small ? 2048 : 4096;
   const photoLight = sun.intensity / Math.max(0.01, scene.view?.sun.intensity ?? 4);
+  // The default sun: the photoreal picture's exposure is set against it.
+  const refSun = useMemo(() => {
+    const v = scene.view?.sun ?? DEFAULT_VIEW.sun;
+    return { dirY: v.dir[1] / (Math.hypot(v.dir[0], v.dir[1], v.dir[2]) || 1), intensity: v.intensity, skyScale: scene.view?.sun.skyIntensity ?? 1 };
+  }, [scene.view]);
   // Dusk: the cottage's windows light up warm as the sun goes down.
   const glow = duskGlow(photoLight, sun.dir[1]);
   useEffect(() => {
@@ -889,6 +894,7 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
           sun={sun}
           // dimmed toward dusk as the photo is; a low sun leaves the sky a larger share of the light
           skyScale={(scene.view?.sun.skyIntensity ?? 1) * (0.4 + 0.6 * Math.min(1, photoLight)) * (1 + 0.6 * (1 - Math.min(1, photoLight)))}
+          refSun={refSun}
           shapes={[innerGeo, outerGeo, blds, cottage, cottagePos?.[0], cottagePos?.[1], field]}
           whole={!!inner && scene.heightsDone}
           lights={[light, groundSun, hemi]}
