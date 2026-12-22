@@ -6,10 +6,11 @@
 // Opening flies the camera in from a high, wide view (not with reduced motion; any input stops it). Measurements
 // (M) draws the unit's sides, ridge and its distances to the nearest lot line and the house, the numbers of the
 // panel's checks (unitMeasures). Save image (S) downloads the view, larger, with a caption strip. R resets the view,
-// T switches Live / Rendered, ? lists the keys.
+// T switches Live / Rendered, ? lists the keys. Photoreal (P) traces the live view's light in the browser while the
+// camera rests (photoreal.ts): soft shadows, skylight and bounced light, for any lot, with no server.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Box, Download, ImageIcon, Keyboard, Loader2, RotateCcw, Ruler, Sun, X } from 'lucide-react';
+import { Box, Download, ImageIcon, Keyboard, Loader2, RotateCcw, Ruler, Sparkles, Sun, X } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { GLASS, GlassButton, Segmented } from '../../components/primitives';
 import { useTool } from '../store';
@@ -21,6 +22,7 @@ import { localInstant, sunDir, sunOfDir, sunPosition, sunStrength } from './sun'
 import { useStill } from './still';
 import { loadView } from './view';
 import type { LiveApi, LiveStatus } from './LiveScene';
+import type { PhotorealState } from './PhotorealPass';
 import { unitMeasures, type MeasuredGap } from '../../lib/lot/verdict';
 import { gapText, lineWord, sideText } from './measure';
 import { captioned, downloadPng, fileNameOf, loadImage, type Caption } from './saveImage';
@@ -142,6 +144,18 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
   const measures = useMemo(() => (measureOn && cottage ? unitMeasures(record, r.input) : null), [measureOn, cottage, record, r.input]);
   const measure = useMemo(() => (measures && ridgeFt !== null ? { m: measures, ridgeFt } : null), [measures, ridgeFt]);
 
+  // Photoreal: the live view's light, traced in the browser while the camera rests.
+  const [photoreal, setPhotoreal] = useState(false);
+  const [traced, setTraced] = useState<PhotorealState>({ phase: 'off', progress: 0 });
+  useEffect(() => {
+    if (traced.phase !== 'unsupported') return;
+    setPhotoreal(false);
+    setNote('This browser cannot trace light. The live view stays.');
+  }, [traced.phase]);
+  useEffect(() => {
+    if (!photoreal || !live) setTraced({ phase: 'off', progress: 0 });
+  }, [photoreal, live]);
+
   // Save image.
   const api = useRef<LiveApi | null>(null);
   const onApi = useCallback((a: LiveApi | null) => void (api.current = a), []);
@@ -164,7 +178,8 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
         // Let the button's busy state paint first.
         await new Promise((res) => requestAnimationFrame(() => res(null)));
         const shot = api.current.capture(Math.max(2 * window.innerWidth, 2400));
-        out = captioned(shot, shot.width, shot.height, { ...base, light: lightCaption, credits: status?.credits.length ? status.credits : ['Aerial PEMA via PASDA'] });
+        const credits = status?.credits.length ? status.credits : ['Aerial PEMA via PASDA'];
+        out = captioned(shot, shot.width, shot.height, { ...base, light: lightCaption, credits: photoreal && traced.phase !== 'off' ? [...credits, 'Light path traced in the browser'] : credits });
       }
       await downloadPng(out, name);
       setNote(`Saved ${name}`);
@@ -173,7 +188,7 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
     } finally {
       setSaving(false);
     }
-  }, [saving, canSave, address, dims, tab, still, sunWords, lightCaption, status]);
+  }, [saving, canSave, address, dims, tab, still, sunWords, lightCaption, status, photoreal, traced.phase]);
   useEffect(() => {
     if (!note) return;
     const t = setTimeout(() => setNote(null), 3200);
@@ -213,6 +228,7 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
       const act: Record<string, (() => void) | null> = {
         r: k.live ? () => setReset((n) => n + 1) : null,
         m: k.canMeasure ? () => setMeasureOn((v) => !v) : null,
+        p: k.live ? () => setPhotoreal((v) => !v) : null,
         s: () => void k.save(),
         t: k.still && !k.phone ? () => setTab((t) => (t === 'live' ? 'still' : 'live')) : null,
         '?': () => setHelp((h) => !h),
@@ -240,7 +256,7 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
       {live ? (
         <div className="absolute inset-0" data-render-live>
           <Suspense fallback={<Shimmer loading>Loading the 3D view</Shimmer>}>
-            <LiveScene record={record} unit={cottage ? unit : null} sun={sun} reset={reset} small={small} onStatus={setStatus} measure={measure} flyIn={flyIn} onApi={onApi} />
+            <LiveScene record={record} unit={cottage ? unit : null} sun={sun} reset={reset} small={small} onStatus={setStatus} measure={measure} flyIn={flyIn} onApi={onApi} photoreal={photoreal} onPhotoreal={setTraced} />
           </Suspense>
           <Shimmer loading={!status?.photo}>{status ? 'Loading the aerial photo' : 'Loading the 3D view'}</Shimmer>
         </div>
@@ -325,6 +341,9 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
           <ViewTools
             live
             canMeasure={canMeasure}
+            photoreal={photoreal}
+            traced={traced}
+            onPhotoreal={() => setPhotoreal((v) => !v)}
             measureOn={measureOn}
             onMeasure={() => setMeasureOn((v) => !v)}
             onReset={() => setReset((n) => n + 1)}
@@ -390,9 +409,28 @@ function Shimmer({ loading, children }: { loading: boolean; children: ReactNode 
 const TOOL = cx('tap inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-caption font-semibold text-slate-800 transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-violet-500 disabled:opacity-45', GLASS);
 
 /** The view's tools: measurements, save, reset and the key list. */
-function ViewTools(p: { live: boolean; canMeasure?: boolean; measureOn?: boolean; onMeasure?: () => void; onReset?: () => void; onSave: () => void; saving: boolean; canSave: boolean; help: boolean; setHelp: (v: boolean) => void; hasStill: boolean }) {
+function ViewTools(p: { live: boolean; photoreal?: boolean; traced?: PhotorealState; onPhotoreal?: () => void; canMeasure?: boolean; measureOn?: boolean; onMeasure?: () => void; onReset?: () => void; onSave: () => void; saving: boolean; canSave: boolean; help: boolean; setHelp: (v: boolean) => void; hasStill: boolean }) {
   return (
     <div className="pointer-events-auto relative flex items-center gap-2">
+      {p.live && p.onPhotoreal && (
+        <button
+          type="button"
+          onClick={p.onPhotoreal}
+          aria-label="Photoreal light"
+          aria-pressed={!!p.photoreal}
+          title="Photoreal light, traced in your browser while the view rests (P)"
+          data-photoreal-toggle
+          className={cx(TOOL, p.photoreal && 'bg-slate-900/85 text-white ring-slate-900/20 hover:bg-slate-900')}
+        >
+          {p.photoreal && p.traced?.phase === 'loading' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}
+          Photoreal
+          {p.photoreal && p.traced && (p.traced.phase === 'tracing' || p.traced.phase === 'done') && (
+            <span className="tabular-nums opacity-80" aria-live="off">
+              {p.traced.phase === 'done' ? '100%' : `${Math.round(p.traced.progress * 100)}%`}
+            </span>
+          )}
+        </button>
+      )}
       {p.live && p.canMeasure && (
         <button type="button" onClick={p.onMeasure} aria-label="Show measurements" aria-pressed={!!p.measureOn} title="Measurements (M)" className={cx(TOOL, p.measureOn && 'bg-slate-900/85 text-white ring-slate-900/20 hover:bg-slate-900')}>
           <Ruler className="h-4 w-4" aria-hidden /> Measure
@@ -416,6 +454,7 @@ function ViewTools(p: { live: boolean; canMeasure?: boolean; measureOn?: boolean
             {[
               ['R', 'Reset the view', p.live],
               ['M', 'Measurements on or off', p.live && p.canMeasure],
+              ['P', 'Photoreal light on or off', p.live],
               ['S', 'Save image', true],
               ['T', 'Live or Rendered', p.hasStill],
               ['Esc', 'Close', true],

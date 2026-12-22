@@ -36,6 +36,7 @@ import { barkMaterial, TreeField } from './treeMesh';
 import type { LotRecord } from '../../lib/lot/types';
 import type { UnitMeasures } from '../../lib/lot/verdict';
 import { dimensions, type DimLabel } from './measure';
+import { PhotorealPass, type PhotorealState } from './PhotorealPass';
 
 export const SKY_URL = `${import.meta.env.BASE_URL}render/sky_env.hdr`;
 /** The horizon haze of the sky map (linear), used for the fog and the sky under the horizon. */
@@ -62,6 +63,9 @@ export interface LiveProps {
   flyIn?: boolean;
   /** Handle for saving the view as a picture. */
   onApi?: (api: LiveApi | null) => void;
+  /** Photoreal light, traced in the browser while the camera rests (photoreal.ts). */
+  photoreal?: boolean;
+  onPhotoreal?: (s: PhotorealState) => void;
 }
 
 export interface LiveApi {
@@ -76,7 +80,7 @@ export interface LiveStatus {
   view: ViewSpec | null;
 }
 
-type WorldProps = Omit<LiveProps, 'sun' | 'onStatus' | 'onApi'> & { scene: LotScene; sun: { dir: [number, number, number]; intensity: number } };
+type WorldProps = Omit<LiveProps, 'sun' | 'onStatus' | 'onApi'> & { scene: LotScene; sun: { dir: [number, number, number]; intensity: number }; onCover: (cover: boolean) => void };
 
 // ------------------------------------------------------------------ grade
 
@@ -121,6 +125,11 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+// Tags the photoreal pass reads (photoreal.ts): the sky dome, the shade layers and the photo ground.
+const SKY_TAG = { bhSky: true };
+const SHADE_TAG = { bhShade: true };
+const PHOTO_TAG = { bhPhoto: true };
+
 function Sky({ tex, strength }: { tex: THREE.Texture | null; strength: number }) {
   const mat = useMemo(
     () => new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: { map: { value: null }, haze: { value: HAZE.clone() }, strength: { value: 1 } }, side: THREE.BackSide, depthWrite: false, fog: false }),
@@ -133,7 +142,7 @@ function Sky({ tex, strength }: { tex: THREE.Texture | null; strength: number })
   }, [mat, tex, strength]);
   if (!tex) return null;
   return (
-    <mesh material={mat} renderOrder={-1} frustumCulled={false}>
+    <mesh material={mat} renderOrder={-1} frustumCulled={false} userData={SKY_TAG}>
       <sphereGeometry args={[5000, 48, 24]} />
     </mesh>
   );
@@ -266,14 +275,16 @@ function Photo({ geo, tex, fallback, cast, light = 1, winter }: { geo: THREE.Buf
   useEffect(() => {
     mat.map = tex;
     mat.color.set(tex ? '#ffffff' : fallback).multiplyScalar(0.4 + 0.6 * Math.min(1, light));
+    // the photo's own colour, without the dusk dimming (the photoreal pass lights it itself)
+    mat.userData.bhBase = new THREE.Color(tex ? '#ffffff' : fallback);
     mat.needsUpdate = true;
   }, [mat, tex, fallback, light]);
   useEffect(() => look.setWinter(winter?.band ?? null, winter?.avg ?? null), [look, winter?.band, winter?.avg]);
   useEffect(() => () => void (look.dispose(), shade.dispose()), [look, shade]);
   return (
     <>
-      <mesh geometry={geo} material={mat} castShadow={cast} />
-      <mesh geometry={geo} material={shade} receiveShadow renderOrder={1} />
+      <mesh geometry={geo} material={mat} castShadow={cast} userData={PHOTO_TAG} />
+      <mesh geometry={geo} material={shade} receiveShadow renderOrder={1} userData={SHADE_TAG} />
     </>
   );
 }
@@ -502,6 +513,19 @@ function Capture({ onApi }: { onApi?: LiveProps['onApi'] }) {
     if (!onApi) return;
     onApi({
       capture: (width) => {
+        if (gl.domElement.dataset.photoreal === '1') {
+          // The traced picture as it stands, drawn again and read in the same task (a new size would start the
+          // trace over), then scaled to the asked width.
+          advance(performance.now(), true);
+          const src = gl.domElement;
+          const out = document.createElement('canvas');
+          out.width = Math.max(src.width, Math.min(4096, Math.round(width)));
+          out.height = Math.round((out.width * src.height) / Math.max(1, src.width));
+          const ctx = out.getContext('2d')!;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(src, 0, 0, out.width, out.height);
+          return out;
+        }
         const prev = gl.getPixelRatio();
         const max = Math.min(4096, gl.capabilities.maxTextureSize || 4096);
         gl.setPixelRatio(Math.min(max, width) / Math.max(1, size.width));
@@ -553,11 +577,13 @@ function orbitOf(eye: THREE.Vector3, target: THREE.Vector3): Orbit {
 
 // ------------------------------------------------------------------ the world
 
-function World({ record, unit, scene, sun, reset, small, measure, flyIn }: WorldProps) {
+function World({ record, unit, scene, sun, reset, small, measure, flyIn, photoreal, onPhotoreal, onCover }: WorldProps) {
   const { gl, camera, invalidate, size } = useThree();
   const controls = useRef<OrbitImpl | null>(null);
   const light = useRef<THREE.DirectionalLight>(null);
   const groundSun = useRef<THREE.DirectionalLight>(null);
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const flat = useRef<THREE.AmbientLight>(null);
   const [skyTex, setSkyTex] = useState<THREE.Texture | null>(null);
   useSkyMap(setSkyTex);
   const { frame, heights, inner, outer } = scene;
@@ -854,7 +880,23 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn }: World
     <>
       <Sky tex={skyTex} strength={scene.view?.sun.skyIntensity ?? 1} />
       <fog attach="fog" args={[HAZE.clone().convertLinearToSRGB(), FOG_NEAR, FOG_FAR]} />
-      <hemisphereLight args={['#dfe8f2', '#6d6658', 0.25]} />
+      <hemisphereLight ref={hemi} args={['#dfe8f2', '#6d6658', 0.25]} />
+      {/* The photoreal pass's flat white light: off but for its colour pass. */}
+      <ambientLight ref={flat} intensity={0} />
+      {photoreal && (
+        <PhotorealPass
+          sky={skyTex}
+          sun={sun}
+          // dimmed toward dusk as the photo is; a low sun leaves the sky a larger share of the light
+          skyScale={(scene.view?.sun.skyIntensity ?? 1) * (0.4 + 0.6 * Math.min(1, photoLight)) * (1 + 0.6 * (1 - Math.min(1, photoLight)))}
+          shapes={[innerGeo, outerGeo, blds, cottage, cottagePos?.[0], cottagePos?.[1], field]}
+          whole={!!inner && scene.heightsDone}
+          lights={[light, groundSun, hemi]}
+          flat={flat}
+          onCover={onCover}
+          onState={onPhotoreal}
+        />
+      )}
       <directionalLight ref={light} castShadow shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0002} shadow-normalBias={0.03} shadow-radius={4} shadow-blurSamples={12} color="#fff6ea" />
       <directionalLight ref={groundSun} castShadow intensity={0} shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0002} shadow-normalBias={0.03} shadow-radius={4} shadow-blurSamples={12} />
       <primitive object={target} />
@@ -895,6 +937,9 @@ export default function LiveScene({ sun, onStatus, onApi, ...props }: LiveProps)
   useEffect(() => onStatus?.(status), [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const light = useMemo(() => sun ?? (scene.view ? { dir: scene.view.sun.dir, intensity: scene.view.sun.intensity } : DEFAULT_VIEW.sun), [sun, scene.view]);
   const lift = useMemo(() => new LiftEffect(), []);
+  // The photoreal picture covers the canvas: the live composer rests.
+  const [cover, setCover] = useState(false);
+  const covered = cover && !!props.photoreal;
   const dpr: [number, number] = [1, Math.min(1.75, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1)];
   return (
     <Canvas
@@ -912,10 +957,10 @@ export default function LiveScene({ sun, onStatus, onApi, ...props }: LiveProps)
       aria-label="3D view of the lot"
       style={{ background: 'linear-gradient(180deg, #c9d3dc 0%, #d9dcd8 55%, #cfcdc4 100%)' }}
     >
-      <World {...props} scene={scene} sun={light} />
+      <World {...props} scene={scene} sun={light} onCover={setCover} />
       <Capture onApi={onApi} />
       <AdaptiveDpr />
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={4} enabled={!covered}>
         <N8AO aoRadius={3.5} distanceFalloff={1.2} intensity={2.1} quality="medium" halfRes />
         <primitive object={lift} />
         <ToneMapping mode={ToneMappingMode.NEUTRAL} />

@@ -144,6 +144,7 @@ The code in this repository is under the Apache License 2.0 (`LICENSE`). The det
 | @react-three/drei | 10.7.9 | MIT | Full-screen 3D view (orbit controls, adaptive resolution) |
 | @react-three/postprocessing, postprocessing | 3.2.2, 6.39.6 | MIT, Zlib | Full-screen 3D view (effects, tone mapping) |
 | n8ao | 2.1.1 | ISC | Full-screen 3D view (ambient occlusion) |
+| three-gpu-pathtracer, three-mesh-bvh | 0.0.28, 0.9.17 | MIT | Full-screen 3D view (Photoreal: light path traced in the browser) |
 | zustand | 5.1.0 | MIT | App state |
 | motion | 14.12.0 | MIT | Animation |
 | lucide-react | 1.71.0 | ISC | Icons |
