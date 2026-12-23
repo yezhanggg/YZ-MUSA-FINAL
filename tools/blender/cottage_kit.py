@@ -66,7 +66,7 @@ def args():
     p.add_argument("--quality", type=int, default=80)
     p.add_argument("--sky-w", type=int, default=512)
     p.add_argument("--no-sky", action="store_true")
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return p.parse_args(argv)
 
 
@@ -77,7 +77,7 @@ def srgb_to_lin(c):
 
 def hexlin(h):
     h = h.lstrip("#")
-    return tuple(float(v) for v in srgb_to_lin([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]))
+    return tuple(float(v) for v in srgb_to_lin([int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]))
 
 
 def lin_to_srgb(c):
@@ -250,7 +250,11 @@ def bake_set(name, fields, n, sc):
     sc.render.bake.use_clear = True
 
     out = {}
-    for kind, btype, non_color in (("rough", "ROUGHNESS", True), ("normal", "NORMAL", True), ("albedo", "DIFFUSE", False)):
+    for kind, btype, non_color in (
+        ("rough", "ROUGHNESS", True),
+        ("normal", "NORMAL", True),
+        ("albedo", "DIFFUSE", False),
+    ):
         img = bpy.data.images.new(f"{name}_{kind}", n, n, alpha=False, float_buffer=False)
         if non_color:
             img.colorspace_settings.name = "Non-Color"
@@ -331,8 +335,19 @@ class Part:
 
     def box(self, x0, x1, y0, y1, z0, z1, mat):
         bm = self.bm
-        vs = [bm.verts.new(v) for v in [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
-                                        (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]]
+        vs = [
+            bm.verts.new(v)
+            for v in [
+                (x0, y0, z0),
+                (x1, y0, z0),
+                (x1, y1, z0),
+                (x0, y1, z0),
+                (x0, y0, z1),
+                (x1, y0, z1),
+                (x1, y1, z1),
+                (x0, y1, z1),
+            ]
+        ]
         faces = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
         for f in faces:
             face = bm.faces.new([vs[i] for i in f])
@@ -654,7 +669,7 @@ def make_sky(sc, out: Path, width: int):
     env = top * (1 - fr) + bot * fr
     # 3) strength: sky light on the ground = sun light on the ground / SUN_OVER_SKY (measured on the map)
     dA = (2 * np.pi / width) * (np.pi / h) * np.cos(lat)
-    up = (y3 > 0)
+    up = y3 > 0
     lum = env @ np.array([0.2126, 0.7152, 0.0722])
     e_sky = float(np.sum(lum * np.clip(y3, 0, None) * dA * up))
     e_sun = SUN_ENERGY * math.sin(math.radians(SUN_ELEVATION))
@@ -668,11 +683,13 @@ def make_sky(sc, out: Path, width: int):
     # where did the sun glow land? (brightest sky pixel)
     lum2 = env @ np.array([0.2126, 0.7152, 0.0722])
     lo = h // 16  # skip the bright haze band at the horizon
-    band = lum2[lo: h // 2 - lo]
+    band = lum2[lo : h // 2 - lo]
     r, cc = np.unravel_index(np.argmax(band), band.shape)
     r += lo
-    print(f"sky strength {strength:.4f}; brightest sky pixel col {cc} row {r} (expected near col "
-          f"{int(0.875 * width)}, row {int((0.5 - math.radians(SUN_ELEVATION) / math.pi) * h)})")
+    print(
+        f"sky strength {strength:.4f}; brightest sky pixel col {cc} row {r} (expected near col "
+        f"{int(0.875 * width)}, row {int((0.5 - math.radians(SUN_ELEVATION) / math.pi) * h)})"
+    )
     return strength, (int(cc), int(r))
 
 
@@ -744,10 +761,17 @@ def main():
         "roof_seam": pbr("roof_seam", rough=0.45, metal=0.2, tex=tex["roof_seam"]),
     }
 
-    parts = [window(sc, M), door(sc, M), door_light(sc, M), stoop(sc, M), fascia(sc, M), gutter(sc, M),
-             swatch(sc, "swatch_siding", M["siding"], TILE["siding"]),
-             swatch(sc, "swatch_roof", M["roof_seam"], TILE["roof_seam"]),
-             swatch(sc, "swatch_concrete", M["concrete"], TILE["concrete"])]
+    parts = [
+        window(sc, M),
+        door(sc, M),
+        door_light(sc, M),
+        stoop(sc, M),
+        fascia(sc, M),
+        gutter(sc, M),
+        swatch(sc, "swatch_siding", M["siding"], TILE["siding"]),
+        swatch(sc, "swatch_roof", M["roof_seam"], TILE["roof_seam"]),
+        swatch(sc, "swatch_concrete", M["concrete"], TILE["concrete"]),
+    ]
     tris = 0
     for ob in parts:
         tris += sum(len(p.vertices) - 2 for p in ob.data.polygons)
@@ -764,10 +788,20 @@ def main():
 
     raw = Path(a.work) / "cottage_kit_raw.glb"
     bpy.ops.export_scene.gltf(
-        filepath=str(raw), export_format="GLB", export_yup=True, export_apply=True,
-        export_image_format="WEBP", export_image_quality=a.quality, export_materials="EXPORT",
-        export_cameras=False, export_lights=False, export_extras=False, export_tangents=False,
-        export_texcoords=True, export_normals=True)
+        filepath=str(raw),
+        export_format="GLB",
+        export_yup=True,
+        export_apply=True,
+        export_image_format="WEBP",
+        export_image_quality=a.quality,
+        export_materials="EXPORT",
+        export_cameras=False,
+        export_lights=False,
+        export_extras=False,
+        export_tangents=False,
+        export_texcoords=True,
+        export_normals=True,
+    )
 
     sky = None
     if not a.no_sky:
@@ -787,76 +821,116 @@ def main():
         "file": "cottage_kit.glb",
         "units": "metres",
         "axes": "glTF: +Y up, north = -Z, east = +X. Every wall part faces out of the wall along +Z; "
-                "the wall plane is z = 0 in the part's own frame. Each part is a node at the file origin "
-                "(identity transform) named after the part, holding one child mesh '<name>_mesh'; clone the "
-                "parent and set its position/rotation/scale, never the child's (it carries the meshopt "
-                "dequantization transform).",
+        "the wall plane is z = 0 in the part's own frame. Each part is a node at the file origin "
+        "(identity transform) named after the part, holding one child mesh '<name>_mesh'; clone the "
+        "parent and set its position/rotation/scale, never the child's (it carries the meshopt "
+        "dequantization transform).",
         "parts": {
-            "window_1x1": {"anchor": "bottom centre of the 0.90 x 1.20 m opening, on the wall plane",
-                            "opening_m": [WINDOW_W, WINDOW_H],
-                            "use": "rotate so +Z points out of the wall, put the anchor on the wall face at sill height "
-                                   "(about 0.85-0.95 m above the floor). Sits in front of the wall, no hole needed.",
-                            "materials": ["trim_paint", "glass"]},
-            "door": {"anchor": "bottom centre of the 0.95 x 2.10 m opening (threshold), on the wall plane",
-                     "opening_m": [DOOR_W, DOOR_H], "use": "anchor at floor level on the wall face; handle on the +X side",
-                     "materials": ["trim_paint", "door_paint", "glass", "metal_dark"]},
-            "door_light": {"anchor": "centre of the back plate, on the wall plane",
-                           "use": "beside the door on the handle (+X) side: anchor 0.78 m from the door centre, 1.85 m above "
-                                  "the floor. Above the door only if the wall is 2.9 m or taller (anchor at 2.45 m).",
-                           "materials": ["metal_dark", "lamp_glass"],
-                           "night": "lamp_glass emissive colour #ffd9a3 is set; raise emissiveIntensity to light it"},
-            "stoop": {"anchor": "top of the landing where it meets the wall, centred",
-                      "landing_top_above_ground_m": 3 * RISER, "risers_m": RISER, "treads_m": 0.28,
-                      "landing_depth_m": 1.0, "width_m": STOOP_W,
-                      "use": "anchor at floor height on the door wall, centred on the door. Concrete runs down to "
-                             "0.90 m below the anchor so it can sink into sloped ground; whatever is below grade hides.",
-                      "materials": ["concrete"]},
-            "fascia_profile": {"anchor": "top back edge at the start of the run",
-                               "section_m": {"height": 0.20, "thickness": 0.025}, "length_m": 1.0,
-                               "use": "runs along +X from 0 to 1 m: scale X by the eave length, place the anchor at the "
-                                      "roof edge (top of the board flush with the roof underside at the eave line). Only "
-                                      "the long edges are bevelled, so stretching is safe.",
-                               "materials": ["trim_paint"]},
-            "gutter_profile": {"anchor": "top back edge at the start of the run (the back of the gutter touches the "
-                                         "fascia face here)",
-                               "section_m": {"width": 0.13, "depth": 0.10, "top_below_anchor": 0.035,
-                                             "sheet": 0.0025}, "length_m": 1.0,
-                               "use": "scale X by the eave length; put the anchor on the fascia front face at its top "
-                                      "(fascia anchor + (0, 0, +0.025) in fascia space).",
-                               "materials": ["trim_paint"]},
+            "window_1x1": {
+                "anchor": "bottom centre of the 0.90 x 1.20 m opening, on the wall plane",
+                "opening_m": [WINDOW_W, WINDOW_H],
+                "use": "rotate so +Z points out of the wall, put the anchor on the wall face at sill height "
+                "(about 0.85-0.95 m above the floor). Sits in front of the wall, no hole needed.",
+                "materials": ["trim_paint", "glass"],
+            },
+            "door": {
+                "anchor": "bottom centre of the 0.95 x 2.10 m opening (threshold), on the wall plane",
+                "opening_m": [DOOR_W, DOOR_H],
+                "use": "anchor at floor level on the wall face; handle on the +X side",
+                "materials": ["trim_paint", "door_paint", "glass", "metal_dark"],
+            },
+            "door_light": {
+                "anchor": "centre of the back plate, on the wall plane",
+                "use": "beside the door on the handle (+X) side: anchor 0.78 m from the door centre, 1.85 m above "
+                "the floor. Above the door only if the wall is 2.9 m or taller (anchor at 2.45 m).",
+                "materials": ["metal_dark", "lamp_glass"],
+                "night": "lamp_glass emissive colour #ffd9a3 is set; raise emissiveIntensity to light it",
+            },
+            "stoop": {
+                "anchor": "top of the landing where it meets the wall, centred",
+                "landing_top_above_ground_m": 3 * RISER,
+                "risers_m": RISER,
+                "treads_m": 0.28,
+                "landing_depth_m": 1.0,
+                "width_m": STOOP_W,
+                "use": "anchor at floor height on the door wall, centred on the door. Concrete runs down to "
+                "0.90 m below the anchor so it can sink into sloped ground; whatever is below grade hides.",
+                "materials": ["concrete"],
+            },
+            "fascia_profile": {
+                "anchor": "top back edge at the start of the run",
+                "section_m": {"height": 0.20, "thickness": 0.025},
+                "length_m": 1.0,
+                "use": "runs along +X from 0 to 1 m: scale X by the eave length, place the anchor at the "
+                "roof edge (top of the board flush with the roof underside at the eave line). Only "
+                "the long edges are bevelled, so stretching is safe.",
+                "materials": ["trim_paint"],
+            },
+            "gutter_profile": {
+                "anchor": "top back edge at the start of the run (the back of the gutter touches the fascia face here)",
+                "section_m": {"width": 0.13, "depth": 0.10, "top_below_anchor": 0.035, "sheet": 0.0025},
+                "length_m": 1.0,
+                "use": "scale X by the eave length; put the anchor on the fascia front face at its top "
+                "(fascia anchor + (0, 0, +0.025) in fascia space).",
+                "materials": ["trim_paint"],
+            },
             "swatch_siding": {"use": "material holder for 'siding'", "tile_m": TILE["siding"]},
             "swatch_roof": {"use": "material holder for 'roof_seam'", "tile_m": TILE["roof_seam"]},
             "swatch_concrete": {"use": "material holder for 'concrete'", "tile_m": TILE["concrete"]},
         },
         "materials": {
-            "siding": {"tile_m": TILE["siding"], "uv": "u = metres along the wall / 1.2, v = metres up / 1.2",
-                       "look": "board-and-batten, warm white #ece6da, batten every 0.40 m, 6.5 cm wide, 1.9 cm proud",
-                       "maps": ["baseColor", "normal", "metallicRoughness"]},
-            "roof_seam": {"tile_m": TILE["roof_seam"],
-                          "uv": "u = metres along the eave / 0.9, v = metres down the slope / 0.9 (seams run along v)",
-                          "look": "charcoal #3a3d40 standing seam, seam every 0.45 m, 3.8 cm tall",
-                          "metallic": 0.2, "maps": ["baseColor", "normal", "metallicRoughness"]},
-            "concrete": {"tile_m": TILE["concrete"], "uv": "box projection, metres / 2.0",
-                         "look": "light concrete #b9b5ac", "maps": ["baseColor", "normal", "metallicRoughness"]},
+            "siding": {
+                "tile_m": TILE["siding"],
+                "uv": "u = metres along the wall / 1.2, v = metres up / 1.2",
+                "look": "board-and-batten, warm white #ece6da, batten every 0.40 m, 6.5 cm wide, 1.9 cm proud",
+                "maps": ["baseColor", "normal", "metallicRoughness"],
+            },
+            "roof_seam": {
+                "tile_m": TILE["roof_seam"],
+                "uv": "u = metres along the eave / 0.9, v = metres down the slope / 0.9 (seams run along v)",
+                "look": "charcoal #3a3d40 standing seam, seam every 0.45 m, 3.8 cm tall",
+                "metallic": 0.2,
+                "maps": ["baseColor", "normal", "metallicRoughness"],
+            },
+            "concrete": {
+                "tile_m": TILE["concrete"],
+                "uv": "box projection, metres / 2.0",
+                "look": "light concrete #b9b5ac",
+                "maps": ["baseColor", "normal", "metallicRoughness"],
+            },
             "trim_paint": {"color": "#efe9dd", "roughness": 0.48},
-            "glass": {"color": "#0b1013", "roughness": 0.04,
-                      "note": "opaque dark glass; reads as glass through its reflection, keep envMap on"},
+            "glass": {
+                "color": "#0b1013",
+                "roughness": 0.04,
+                "note": "opaque dark glass; reads as glass through its reflection, keep envMap on",
+            },
             "door_paint": {"color": "#2d3b40", "roughness": 0.40},
             "metal_dark": {"color": "#2c2a27", "roughness": 0.38, "metallic": 1.0},
             "lamp_glass": {"color": "#e9e3d3", "roughness": 0.35, "emissive": "#ffd9a3"},
         },
-        "textures": {"size_px": a.tex, "format": "WebP, embedded in the GLB", "seamless": True,
-                     "normal_convention": "OpenGL (+Y), tangent space, as glTF expects"},
-        "sun": {"azimuth_deg": SUN_AZIMUTH, "elevation_deg": SUN_ELEVATION,
-                "direction_to_sun_threejs": [round(v, 4) for v in sun_dir],
-                "cycles_sun_strength": SUN_ENERGY, "sun_over_sky_on_ground": SUN_OVER_SKY,
-                "threejs": "DirectionalLight from direction_to_sun, intensity = cycles_sun_strength with "
-                           "physically correct lights; scene.environment = sky_env.hdr at intensity 1; "
-                           "tone mapping NeutralToneMapping (Khronos PBR Neutral, same as the Cycles stills)."},
-        "sky_env": {"file": "sky_env.hdr", "size_px": [a.sky_w, a.sky_w // 2],
-                    "layout": "equirect as three.js samples it: top row = zenith, u = atan2(z, x)/2pi + 0.5; "
-                              "Nishita multiple-scattering sky, sun disc off, ground grey below the horizon",
-                    **(sky or {})},
+        "textures": {
+            "size_px": a.tex,
+            "format": "WebP, embedded in the GLB",
+            "seamless": True,
+            "normal_convention": "OpenGL (+Y), tangent space, as glTF expects",
+        },
+        "sun": {
+            "azimuth_deg": SUN_AZIMUTH,
+            "elevation_deg": SUN_ELEVATION,
+            "direction_to_sun_threejs": [round(v, 4) for v in sun_dir],
+            "cycles_sun_strength": SUN_ENERGY,
+            "sun_over_sky_on_ground": SUN_OVER_SKY,
+            "threejs": "DirectionalLight from direction_to_sun, intensity = cycles_sun_strength with "
+            "physically correct lights; scene.environment = sky_env.hdr at intensity 1; "
+            "tone mapping NeutralToneMapping (Khronos PBR Neutral, same as the Cycles stills).",
+        },
+        "sky_env": {
+            "file": "sky_env.hdr",
+            "size_px": [a.sky_w, a.sky_w // 2],
+            "layout": "equirect as three.js samples it: top row = zenith, u = atan2(z, x)/2pi + 0.5; "
+            "Nishita multiple-scattering sky, sun disc off, ground grey below the horizon",
+            **(sky or {}),
+        },
     }
     for ob in parts:
         info["parts"][ob.parent.name]["bbox_m"] = bbox(ob)

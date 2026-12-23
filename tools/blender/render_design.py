@@ -23,6 +23,7 @@ pass their bulb's light, fabric sheen, satin floor coat, glazed ceramics, stone 
 mapped by the same metric box projection the web view uses. Cycles on Metal, adaptive sampling, OIDN, Khronos PBR
 Neutral, auto exposure from a small preview. Writes <shot>.png (master) and <shot>.webp per shot + render.json.
 """
+
 import bpy
 import json
 import math
@@ -42,13 +43,13 @@ ALL_SHOTS = ["dollhouse", "living", "bedroom", "bath", "exterior"]
 
 # ------------------------------------------------------------------ args + GLB facts
 def args():
-    a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    a = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
     def opt(k, d=None, n=1):
         if f"--{k}" not in a:
             return d
         i = a.index(f"--{k}")
-        return a[i + 1] if n == 1 else a[i + 1:i + 1 + n]
+        return a[i + 1] if n == 1 else a[i + 1 : i + 1 + n]
 
     quick = "--quick" in a
     res = opt("res", None, 2)
@@ -157,7 +158,7 @@ def kelvin_rgb(k):
     g = 99.4708025861 * math.log(t) - 161.1195681661 if t <= 66 else 288.1221695283 * ((t - 60) ** -0.0755148492)
     b = 255 if t >= 66 else (0 if t <= 19 else 138.5177312231 * math.log(t - 10) - 305.0447927307)
     c = [max(0, min(255, v)) / 255.0 for v in (r, g, b)]
-    return tuple((v ** 2.2) for v in c)
+    return tuple((v**2.2) for v in c)
 
 
 # ------------------------------------------------------------------ materials
@@ -507,6 +508,7 @@ def new_mesh_obj(name, verts, faces, mat, coll):
 # ------------------------------------------------------------------ landscape: grass tufts, leafy trees, shrubs
 def _rng(seed):
     import random
+
     return random.Random(seed)
 
 
@@ -632,7 +634,7 @@ def leaf_cloud(seed, centres, n_per, spread, leaf, mat, coll, name):
     surface of each clump so the crown reads as a mass of leaves with depth, not confetti."""
     r = _rng(seed)
     verts, faces = [], []
-    for (cx, cy, cz, cr) in centres:
+    for cx, cy, cz, cr in centres:
         for _ in range(n_per):
             # direction + radius biased to the shell
             while True:
@@ -647,7 +649,12 @@ def leaf_cloud(seed, centres, n_per, spread, leaf, mat, coll, name):
             t2 = nrm.cross(t1).normalized()
             s = leaf * r.uniform(0.7, 1.25)
             k = len(verts)
-            verts += [tuple(c - t1 * s * 0.5), tuple(c - t2 * s * 0.18), tuple(c + t1 * s * 0.5), tuple(c + t2 * s * 0.18)]
+            verts += [
+                tuple(c - t1 * s * 0.5),
+                tuple(c - t2 * s * 0.18),
+                tuple(c + t1 * s * 0.5),
+                tuple(c + t2 * s * 0.18),
+            ]
             faces.append((k, k + 1, k + 2, k + 3))
     ob = new_mesh_obj(name, verts, faces, mat, coll)
     # per-face random colour: give each leaf its own polygon-level variation through the face index (Object Info
@@ -666,7 +673,7 @@ def tree_proto(seed, coll, bark, leafmat, height=9.0, crown=3.4, kind="round"):
         d = (p1 - p0).normalized()
         a = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.95 else Vector((1, 0, 0))).normalized()
         bb = d.cross(a)
-        for (p, rr) in ((p0, r0), (p1, r1)):
+        for p, rr in ((p0, r0), (p1, r1)):
             for i in range(n):
                 t = 2 * math.pi * i / n
                 verts.append(tuple(p + (a * math.cos(t) + bb * math.sin(t)) * rr))
@@ -697,7 +704,9 @@ def tree_proto(seed, coll, bark, leafmat, height=9.0, crown=3.4, kind="round"):
         poly.use_smooth = True
     leaves = leaf_cloud(seed + 1, clumps, 2200, 1.0, 0.15, leafmat, coll, f"tree{seed}_leaves")
     # a dark inner mass so you never see straight through the crown
-    inner = leaf_cloud(seed + 2, [(x, y, z, cr * 0.6) for (x, y, z, cr) in clumps], 700, 1.0, 0.26, leafmat, coll, f"tree{seed}_inner")
+    inner = leaf_cloud(
+        seed + 2, [(x, y, z, cr * 0.6) for (x, y, z, cr) in clumps], 700, 1.0, 0.26, leafmat, coll, f"tree{seed}_inner"
+    )
     for o in (wood, leaves, inner):
         o.hide_render = True
         o.hide_viewport = True
@@ -708,9 +717,13 @@ def shrub_proto(seed, coll, leafmat, w=1.1, h=0.9):
     r = _rng(seed)
     clumps = []
     for _ in range(7):
-        clumps.append((r.uniform(-0.3, 0.3) * w, r.uniform(-0.3, 0.3) * w, h * r.uniform(0.35, 0.6), w * r.uniform(0.3, 0.42)))
+        clumps.append(
+            (r.uniform(-0.3, 0.3) * w, r.uniform(-0.3, 0.3) * w, h * r.uniform(0.35, 0.6), w * r.uniform(0.3, 0.42))
+        )
     a = leaf_cloud(seed, clumps, 900, 1.0, 0.07, leafmat, coll, f"shrub{seed}")
-    b = leaf_cloud(seed + 1, [(x, y, z, cr * 0.6) for (x, y, z, cr) in clumps], 120, 1.0, 0.2, leafmat, coll, f"shrub{seed}_inner")
+    b = leaf_cloud(
+        seed + 1, [(x, y, z, cr * 0.6) for (x, y, z, cr) in clumps], 120, 1.0, 0.2, leafmat, coll, f"shrub{seed}_inner"
+    )
     for o in (a, b):
         o.hide_render = True
         o.hide_viewport = True
@@ -890,7 +903,11 @@ class Design:
         self.full = [o for o in self.obs if group_of(o) == "full"]
         self.cut = [o for o in self.obs if group_of(o) == "cutaway"]
         self.roof = [o for o in self.full if under(o, "roof")]
-        self.full_shell = [o for o in self.full if o.type == "MESH" and tag_of(o).get("kind") in ("wall", "opening") and o not in self.roof]
+        self.full_shell = [
+            o
+            for o in self.full
+            if o.type == "MESH" and tag_of(o).get("kind") in ("wall", "opening") and o not in self.roof
+        ]
         for o in self.full:
             if o.type == "MESH" and tag_of(o).get("kind") == "opening" and not o in self.full_shell:
                 self.full_shell.append(o)
@@ -941,7 +958,13 @@ class Design:
         # lawn, with a paved apron along the front and a walk to the front door
         lawn = lawn_material(lift=1.1)
         S = 120
-        new_mesh_obj("ground", [(-S, -S, z0 - 0.002), (S, -S, z0 - 0.002), (S, S, z0 - 0.002), (-S, S, z0 - 0.002)], [(0, 1, 2, 3)], lawn, self.extra)
+        new_mesh_obj(
+            "ground",
+            [(-S, -S, z0 - 0.002), (S, -S, z0 - 0.002), (S, S, z0 - 0.002), (-S, S, z0 - 0.002)],
+            [(0, 1, 2, 3)],
+            lawn,
+            self.extra,
+        )
         pave = paving_material()
         doors = [o for o in self.openings if o["kind"] == "door" and o["level"] == 0 and self._exterior_opening(o)]
         front = max(doors, key=lambda o: o["y"]) if doors else None
@@ -955,7 +978,13 @@ class Design:
             b = (x - ox * w / 2, y - oy * w / 2)
             c = (b[0] + nx * L, b[1] + ny * L)
             d = (a[0] + nx * L, a[1] + ny * L)
-            new_mesh_obj("walk", [tuple(P(*a, z0)), tuple(P(*b, z0)), tuple(P(*c, z0)), tuple(P(*d, z0))], [(0, 1, 2, 3)], pave, self.extra)
+            new_mesh_obj(
+                "walk",
+                [tuple(P(*a, z0)), tuple(P(*b, z0)), tuple(P(*c, z0)), tuple(P(*d, z0))],
+                [(0, 1, 2, 3)],
+                pave,
+                self.extra,
+            )
             for ob in self.extra.objects:
                 if ob.name == "walk":
                     ob.location.z += 0.004
@@ -970,7 +999,12 @@ class Design:
         t = 0.15
         for lv in self.levels:
             z = lv["z"] + lv.get("ceiling", self.ceiling) - 0.002
-            v = [tuple(P(t, t, z)), tuple(P(self.W - t, t, z)), tuple(P(self.W - t, self.D - t, z)), tuple(P(t, self.D - t, z))]
+            v = [
+                tuple(P(t, t, z)),
+                tuple(P(self.W - t, t, z)),
+                tuple(P(self.W - t, self.D - t, z)),
+                tuple(P(t, self.D - t, z)),
+            ]
             ob = new_mesh_obj(f"ceiling_{lv['level']}", v, [(3, 2, 1, 0)], cm, self.extra)
             self.ceilings.append(ob)
         return front
@@ -999,7 +1033,12 @@ class Design:
                     continue
                 k = len(verts)
                 xa, ya = x0 + i * cell, y0 + j * cell
-                verts += [tuple(P(xa, ya, z0 - 0.006)), tuple(P(xa + cell, ya, z0 - 0.006)), tuple(P(xa + cell, ya + cell, z0 - 0.006)), tuple(P(xa, ya + cell, z0 - 0.006))]
+                verts += [
+                    tuple(P(xa, ya, z0 - 0.006)),
+                    tuple(P(xa + cell, ya, z0 - 0.006)),
+                    tuple(P(xa + cell, ya + cell, z0 - 0.006)),
+                    tuple(P(xa, ya + cell, z0 - 0.006)),
+                ]
                 faces.append((k + 3, k + 2, k + 1, k))
         blade_mat = lawn_material("grass_blades", lift=1.45)
         tuft = grass_tuft(blade_mat, coll)
@@ -1022,7 +1061,7 @@ class Design:
             spots.append((-0.65, t))
             t += r.uniform(1.1, 1.6)
         k = 0
-        for (x, y) in spots:
+        for x, y in spots:
             if any(math.hypot(x - o["x"], y - o["y"]) < o["width"] / 2 + 0.9 for o in doors):
                 continue
             if wpoly and (in_poly(x, y, wpoly) or dist_to_edges(x, y, wpoly) < 0.6):
@@ -1034,9 +1073,20 @@ class Design:
         bark = bark_material()
         leaf_tree = foliage_material("tree_leaves", (0.025, 0.05, 0.012), (0.12, 0.15, 0.04), 0.3)
         tprotos = [tree_proto(201 + i, coll, bark, leaf_tree) for i in range(3)]
-        spots = [(-4.0, -4.5, 1.05), (W + 3.0, -6.0, 1.2), (W + 6.5, D * 0.45, 0.9), (W * 0.4, -14.0, 1.3),
-                 (W + 15, -2.0, 1.25), (-11.0, -8.0, 1.15), (W + 10, D + 11, 0.95), (-9.0, D + 6.0, 0.85),
-                 (-16, D * 0.5, 1.2), (W * 0.5 + 4, -24.0, 1.4), (-22, -18, 1.3), (W + 24, D + 2, 1.2)]
+        spots = [
+            (-4.0, -4.5, 1.05),
+            (W + 3.0, -6.0, 1.2),
+            (W + 6.5, D * 0.45, 0.9),
+            (W * 0.4, -14.0, 1.3),
+            (W + 15, -2.0, 1.25),
+            (-11.0, -8.0, 1.15),
+            (W + 10, D + 11, 0.95),
+            (-9.0, D + 6.0, 0.85),
+            (-16, D * 0.5, 1.2),
+            (W * 0.5 + 4, -24.0, 1.4),
+            (-22, -18, 1.3),
+            (W + 24, D + 2, 1.2),
+        ]
         # a loose ring of trees 38-62 m out: the neighbourhood's canopy, seen through the windows and behind the house
         cx, cy = W / 2, D / 2
         for i in range(44):
@@ -1054,8 +1104,12 @@ class Design:
         interior = shot in ("living", "bedroom", "bath")
         sc = self.sc
         bpy.context.view_layer.update()
-        corners = [Vector((x, y, z)) for x in (self.house_lo.x, self.house_hi.x) for y in (self.house_lo.y, self.house_hi.y)
-                   for z in (self.house_lo.z, self.house_hi.z)]
+        corners = [
+            Vector((x, y, z))
+            for x in (self.house_lo.x, self.house_hi.x)
+            for y in (self.house_lo.y, self.house_hi.y)
+            for z in (self.house_lo.z, self.house_hi.z)
+        ]
         if not interior:
             pv = [world_to_camera_view(sc, cam, p) for p in corners]
             hx0, hx1 = min(v.x for v in pv), max(v.x for v in pv)
@@ -1067,7 +1121,14 @@ class Design:
                 hide = True  # right by the lens: its leaves would read as flakes
             if not interior:
                 # blocks the view: crown (or trunk) over the house's frame and nearer the camera than the house
-                for p in (c, c + Vector((0, 0, cr)), c - Vector((0, 0, cr)), c + Vector((cr, 0, 0)), c - Vector((cr, 0, 0)), Vector((c.x, c.y, self.house_lo.z + 1))):
+                for p in (
+                    c,
+                    c + Vector((0, 0, cr)),
+                    c - Vector((0, 0, cr)),
+                    c + Vector((cr, 0, 0)),
+                    c - Vector((cr, 0, 0)),
+                    Vector((c.x, c.y, self.house_lo.z + 1)),
+                ):
                     v = world_to_camera_view(sc, cam, p)
                     if hx0 - 0.02 < v.x < hx1 + 0.02 and hy0 - 0.02 < v.y < hy1 + 0.02:
                         dh = (cam.location - hc).length
@@ -1207,7 +1268,11 @@ class Design:
             if not pts and in_poly(cx, cy, poly):
                 pts = [(cx, cy)]
             for k, (x, y) in enumerate(pts):
-                made.append(area_light(self.lamps, f"down_{room['name']}_{k}", P(x, y, z - 0.005), 0.12, 5.0, (0, 0, -1), kelvin=3200))
+                made.append(
+                    area_light(
+                        self.lamps, f"down_{room['name']}_{k}", P(x, y, z - 0.005), 0.12, 5.0, (0, 0, -1), kelvin=3200
+                    )
+                )
                 v = []
                 f = []
                 n = 20
@@ -1224,7 +1289,19 @@ class Design:
                 continue
             c = P(o["x"] + o["nx"] * 0.2, o["y"] + o["ny"] * 0.2, o["z"] + o["sill"] + o["height"] / 2)
             inward = Vector((-o["nx"], o["ny"], 0))
-            made.append(area_light(self.lamps, f"portal_{o['id']}", c, o["width"], 1.0, inward, shape="RECTANGLE", portal=True, size_y=o["height"]))
+            made.append(
+                area_light(
+                    self.lamps,
+                    f"portal_{o['id']}",
+                    c,
+                    o["width"],
+                    1.0,
+                    inward,
+                    shape="RECTANGLE",
+                    portal=True,
+                    size_y=o["height"],
+                )
+            )
         return made
 
     # ---------------------------------------------------------- visibility per shot
@@ -1261,7 +1338,11 @@ class Design:
         if not cands:
             return None
         cands.sort(key=lambda r: (want.index(r["kind"]), -poly_area(r["poly"])))
-        return cands[0] if shot != "living" else max(cands, key=lambda r: poly_area(r["poly"]) + (100 if r["kind"] in ("living", "studio") else 0))
+        return (
+            cands[0]
+            if shot != "living"
+            else max(cands, key=lambda r: poly_area(r["poly"]) + (100 if r["kind"] in ("living", "studio") else 0))
+        )
 
     def interior_camera(self, room, lens, eye, focus=None, avoid=None):
         """focus: a plan point (x, y) the view should feature; avoid: a plan direction (ux, uy) already shot, so
@@ -1270,14 +1351,18 @@ class Design:
         cx, cy = poly_centroid(poly)
         rects = item_rects(self.doc, room["level"])
         area = poly_area(poly)
-        windows = [o for o in self.openings if o["level"] == room["level"] and o["kind"] in ("window", "door") and self._exterior_opening(o)]
+        windows = [
+            o
+            for o in self.openings
+            if o["level"] == room["level"] and o["kind"] in ("window", "door") and self._exterior_opening(o)
+        ]
         cands = []
         n = len(poly)
         inset = 0.32 if area < 8 else 0.45
         for i in range(n):
             p = poly[i]
             q = poly[(i + 1) % n]
-            for (x, y) in ((p["x"], p["y"]), ((p["x"] + q["x"]) / 2, (p["y"] + q["y"]) / 2)):
+            for x, y in ((p["x"], p["y"]), ((p["x"] + q["x"]) / 2, (p["y"] + q["y"]) / 2)):
                 dx, dy = cx - x, cy - y
                 L = math.hypot(dx, dy) or 1
                 x2, y2 = x + dx / L * inset, y + dy / L * inset
@@ -1321,7 +1406,7 @@ class Design:
             x, y = o["x"] + dx / Ld * 0.12, o["y"] + dy / Ld * 0.12
             cands.append((x, y))
             door_at[(x, y)] = o["id"]
-        for (x, y) in cands:
+        for x, y in cands:
             if any(in_poly(x, y, r) for _, r in rects):
                 continue
             if (x, y) not in door_at and dist_to_edges(x, y, poly) < 0.2:
@@ -1347,7 +1432,9 @@ class Design:
             for it, r in rects:
                 vx, vy = it["pos"]["x"] - x, it["pos"]["y"] - y
                 vl = math.hypot(vx, vy) or 1
-                if math.acos(max(-1, min(1, (vx * ux + vy * uy) / vl))) < fov / 2 and in_poly(it["pos"]["x"], it["pos"]["y"], poly):
+                if math.acos(max(-1, min(1, (vx * ux + vy * uy) / vl))) < fov / 2 and in_poly(
+                    it["pos"]["x"], it["pos"]["y"], poly
+                ):
                     n_items += 1
                     # distance to the item's near edge (a bed filling the lens reads cramped)
                     near = min(near, vl - 0.5 * max(it["size"]["w"], it["size"]["d"]))
@@ -1364,7 +1451,13 @@ class Design:
             xs = [p["x"] for p in poly]
             ys = [p["y"] for p in poly]
             long_x = (max(xs) - min(xs)) >= (max(ys) - min(ys))
-            best = (0, cx - (0.3 * (max(xs) - min(xs)) if long_x else 0), cy - (0 if long_x else 0.3 * (max(ys) - min(ys))), 1 if long_x else 0, 0 if long_x else 1)
+            best = (
+                0,
+                cx - (0.3 * (max(xs) - min(xs)) if long_x else 0),
+                cy - (0 if long_x else 0.3 * (max(ys) - min(ys))),
+                1 if long_x else 0,
+                0 if long_x else 1,
+            )
         _, x, y, ux, uy = best
         if focus is not None:
             fx, fy = focus[0] - x, focus[1] - y
@@ -1392,8 +1485,13 @@ class Design:
         """Architectural photographers clear the foreground: loose furniture (plants, chairs, lamps, side tables)
         within `near` m in front of the camera is hidden for this shot. Built-ins stay."""
         fixed = ("kitchen.", "bath.", "laundry.", "rug.", "ac.", "art.", "shelf.", "wardrobe", "bed.")
-        hanging = [(it, None) for it in self.doc.get("items", []) if it.get("level", 0) == room["level"]
-                   and it.get("elev", 0) > 1.2 and it["type"].startswith(("light.lantern", "light.pendant"))]
+        hanging = [
+            (it, None)
+            for it in self.doc.get("items", [])
+            if it.get("level", 0) == room["level"]
+            and it.get("elev", 0) > 1.2
+            and it["type"].startswith(("light.lantern", "light.pendant"))
+        ]
         for it, r in item_rects(self.doc, room["level"]) + hanging:
             if it["type"].startswith(fixed):
                 continue
@@ -1497,7 +1595,11 @@ class Design:
         cam = self.camera("cam_dollhouse", ortho=10)
         c = (self.house_lo + self.house_hi) / 2
         self.look(cam, c + d * 60, c)
-        vis = [o for o in self.sc.objects if o.type == "MESH" and not o.hide_render and (o in self.cut or (o in self.full and o not in self.roof))]
+        vis = [
+            o
+            for o in self.sc.objects
+            if o.type == "MESH" and not o.hide_render and (o in self.cut or (o in self.full and o not in self.roof))
+        ]
         self.fit(cam, self.hull_pts(vis), margin=0.06)
         cam.data.clip_start = 1
         cam.data.clip_end = 300
@@ -1565,8 +1667,11 @@ def luma_stats(path, solid_only=False):
     img = bpy.data.images.load(str(path))
     px = img.pixels[:]
     bpy.data.images.remove(img)
-    vals = sorted(0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2] for i in range(0, len(px), 4 * 3)
-                  if not solid_only or px[i + 3] > 0.5)
+    vals = sorted(
+        0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]
+        for i in range(0, len(px), 4 * 3)
+        if not solid_only or px[i + 3] > 0.5
+    )
     if not vals:
         return {"p50": 0.5, "p95": 0.9, "p90": 0.9, "p80": 0.8}
     q = lambda f: vals[min(len(vals) - 1, int(len(vals) * f))]  # noqa: E731
@@ -1576,7 +1681,13 @@ def luma_stats(path, solid_only=False):
 def auto_exposure(sc, work: Path, key, target, clamp=(-1.5, 3.0)):
     """Render a small preview and set the exposure so the frame's `key` statistic (p50 median, p95 highlights)
     sits near target (display-referred, after the view transform)."""
-    keep = (sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.adaptive_min_samples)
+    keep = (
+        sc.render.resolution_x,
+        sc.render.resolution_y,
+        sc.cycles.samples,
+        sc.cycles.use_denoising,
+        sc.cycles.adaptive_min_samples,
+    )
     sc.render.resolution_x, sc.render.resolution_y = 200, int(200 * keep[1] / keep[0])
     sc.cycles.samples = 16
     sc.cycles.adaptive_min_samples = 0
@@ -1601,7 +1712,13 @@ def auto_exposure(sc, work: Path, key, target, clamp=(-1.5, 3.0)):
         sc.view_settings.exposure = ev
         if abs(step) < 0.2:
             break
-    sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.adaptive_min_samples = keep
+    (
+        sc.render.resolution_x,
+        sc.render.resolution_y,
+        sc.cycles.samples,
+        sc.cycles.use_denoising,
+        sc.cycles.adaptive_min_samples,
+    ) = keep
     sc.render.film_transparent = False
     sc.render.image_settings.color_mode = "RGB"
     try:
@@ -1627,8 +1744,10 @@ def white_balance(sc, kelvin):
 
 def write_web(master: Path, web: Path):
     py = shutil.which("python3") or "/usr/bin/python3"
-    code = ("import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');"
-            "im.save(sys.argv[2],'WEBP',quality=88,method=6)")
+    code = (
+        "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');"
+        "im.save(sys.argv[2],'WEBP',quality=88,method=6)"
+    )
     if subprocess.run([py, "-c", code, str(master), str(web)]).returncode == 0:
         return True
     cw = shutil.which("cwebp")
@@ -1654,7 +1773,9 @@ def main():
     D.unlit_paper()
     front = D.build_extras()
     D.build_lights()
-    print(f"[design] imported {len(D.obs)} objects, {nm} materials upgraded, {len(D.lamps.objects)} lights in {time.time() - t0:.1f}s")
+    print(
+        f"[design] imported {len(D.obs)} objects, {nm} materials upgraded, {len(D.lamps.objects)} lights in {time.time() - t0:.1f}s"
+    )
     log = {"glb": o["glb"], "name": doc.get("name"), "shots": {}}
     sun_coll = bpy.data.collections.new("sun")
     sc.collection.children.link(sun_coll)
@@ -1671,7 +1792,10 @@ def main():
         interior = shot in ("living", "bedroom", "bath")
         sc.view_settings.exposure = 0.0
         if shot == "dollhouse":
-            el, sun_to = 19, Vector((-0.95, -0.3, 0))  # golden hour from the left: shadows of the tall walls fall across the rooms
+            el, sun_to = (
+                19,
+                Vector((-0.95, -0.3, 0)),
+            )  # golden hour from the left: shadows of the tall walls fall across the rooms
             cam = D.dollhouse_camera()
             key, target = "solid:p95", 0.9  # white cut walls just under clipping (the lawn would pull a median up)
         elif shot == "exterior":
@@ -1683,8 +1807,14 @@ def main():
             focus = avoid = None
             if room is not None and shot == "bedroom":
                 # feature the bed (a view of the door and a corner says nothing about the room)
-                bed = next((it for it in doc.get("items", []) if it["type"].startswith("bed.")
-                            and in_poly(it["pos"]["x"], it["pos"]["y"], room["poly"])), None)
+                bed = next(
+                    (
+                        it
+                        for it in doc.get("items", [])
+                        if it["type"].startswith("bed.") and in_poly(it["pos"]["x"], it["pos"]["y"], room["poly"])
+                    ),
+                    None,
+                )
                 if bed:
                     focus = (bed["pos"]["x"], bed["pos"]["y"])
             if room is None and shot == "bedroom":
@@ -1706,8 +1836,14 @@ def main():
             if shot == "living":
                 D.living_dir = D.last_dir
             # sun through this room's windows: from outside the window the camera sees most, 30 deg up
-            ws = [w for w in D.openings if w["kind"] == "window" and w["level"] == room["level"] and D._exterior_opening(w)
-                  and in_poly(w["x"] - w["nx"] * 0.4, w["y"] - w["ny"] * 0.4, room["poly"])]
+            ws = [
+                w
+                for w in D.openings
+                if w["kind"] == "window"
+                and w["level"] == room["level"]
+                and D._exterior_opening(w)
+                and in_poly(w["x"] - w["nx"] * 0.4, w["y"] - w["ny"] * 0.4, room["poly"])
+            ]
             if not ws:
                 ws = [w for w in D.openings if w["kind"] == "window" and D._exterior_opening(w)]
             if ws:
@@ -1736,13 +1872,25 @@ def main():
         if not o["noweb"]:
             web_ok = write_web(master, master.with_suffix(".webp"))
         secs = time.time() - ts
-        log["shots"][master.stem] = {"seconds": round(secs, 1), "exposure": round(ev, 2), "sun_el": el, "sun_az": round(az, 1),
-                              "camera": [round(v, 3) for v in cam.location], "lens": cam.data.lens if cam.data.type != "ORTHO" else None,
-                              "ortho_scale": cam.data.ortho_scale if cam.data.type == "ORTHO" else None, "webp": web_ok}
+        log["shots"][master.stem] = {
+            "seconds": round(secs, 1),
+            "exposure": round(ev, 2),
+            "sun_el": el,
+            "sun_az": round(az, 1),
+            "camera": [round(v, 3) for v in cam.location],
+            "lens": cam.data.lens if cam.data.type != "ORTHO" else None,
+            "ortho_scale": cam.data.ortho_scale if cam.data.type == "ORTHO" else None,
+            "webp": web_ok,
+        }
         print(f"[design] {shot}: {secs:.0f}s exposure {ev:+.2f} -> {master}")
     log["seconds"] = round(time.time() - t_all, 1)
-    log["render"] = {"engine": "Cycles (Metal GPU)", "samples": o["samples"], "res": o["res"], "denoiser": "OpenImageDenoise",
-                     "view_transform": "Khronos PBR Neutral"}
+    log["render"] = {
+        "engine": "Cycles (Metal GPU)",
+        "samples": o["samples"],
+        "res": o["res"],
+        "denoiser": "OpenImageDenoise",
+        "view_transform": "Khronos PBR Neutral",
+    }
     prev = {}
     lp = out / "render.json"
     if lp.exists():

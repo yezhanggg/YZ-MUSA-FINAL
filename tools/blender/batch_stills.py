@@ -30,14 +30,21 @@ import lot_data as D  # noqa: E402
 
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 DRIVE = Path(os.path.expanduser("~/musa-drive"))
-INPUTS = [HERE / "render_lot.py", HERE / "lot_data.py", HERE / "trees_bpy.py", HERE / "houses_bpy.py", HERE / "house_specs.mts",
-          REPO / "app" / "public" / "render" / "cottage_kit.glb", REPO / "app" / "public" / "render" / "view.json"]
+INPUTS = [
+    HERE / "render_lot.py",
+    HERE / "lot_data.py",
+    HERE / "trees_bpy.py",
+    HERE / "houses_bpy.py",
+    HERE / "house_specs.mts",
+    REPO / "app" / "public" / "render" / "cottage_kit.glb",
+    REPO / "app" / "public" / "render" / "view.json",
+]
 
 
 def args():
     if "--" in sys.argv:
         i = sys.argv.index("--")
-        own, extra = sys.argv[1:i], sys.argv[i + 1:]
+        own, extra = sys.argv[1:i], sys.argv[i + 1 :]
     else:
         own, extra = sys.argv[1:], []
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -79,8 +86,10 @@ def main():
             f.write(f"{stamp} {line}\n")
 
     todo = [lot for lot in lots if a.force or not up_to_date(lot, web_dir, out_dir)]
-    note(f"batch start: {len(lots)} lots, {len(todo)} to render, {len(lots) - len(todo)} up to date"
-         + (f", extra args {' '.join(a.extra)}" if a.extra else ""))
+    note(
+        f"batch start: {len(lots)} lots, {len(todo)} to render, {len(lots) - len(todo)} up to date"
+        + (f", extra args {' '.join(a.extra)}" if a.extra else "")
+    )
     if a.dry_run:
         for lot in todo:
             print("  would render", lot)
@@ -88,13 +97,34 @@ def main():
     t_all = time.time()
     failed = []
     for n, lot in enumerate(todo, 1):
-        cmd = [a.blender, "-b", "--factory-startup", "-P", str(HERE / "render_lot.py"), "--",
-               "--lot", lot, "--place", a.place, "--lots-dir", a.lots_dir, "--out-dir", str(out_dir), *a.extra]
+        cmd = [
+            a.blender,
+            "-b",
+            "--factory-startup",
+            "-P",
+            str(HERE / "render_lot.py"),
+            "--",
+            "--lot",
+            lot,
+            "--place",
+            a.place,
+            "--lots-dir",
+            a.lots_dir,
+            "--out-dir",
+            str(out_dir),
+            *a.extra,
+        ]
         t0 = time.time()
         with (logs / f"{lot}.log").open("w") as lf:
             try:
-                rc = subprocess.run(cmd, stdout=lf, stderr=subprocess.STDOUT, cwd=str(REPO), timeout=a.timeout,
-                                    env={**os.environ, "PYTHONUNBUFFERED": "1"}).returncode
+                rc = subprocess.run(
+                    cmd,
+                    stdout=lf,
+                    stderr=subprocess.STDOUT,
+                    cwd=str(REPO),
+                    timeout=a.timeout,
+                    env={**os.environ, "PYTHONUNBUFFERED": "1"},
+                ).returncode
             except subprocess.TimeoutExpired:
                 rc = "timeout"
         secs = time.time() - t0
@@ -108,11 +138,16 @@ def main():
                 pass
         else:
             failed.append(lot)
-        note(f"[{n}/{len(todo)}] {lot} {'ok' if ok else f'FAILED ({rc})'} total {secs:.0f} s"
-             + (f" (build {build_s} s, render {render_s} s)" if ok else f", see logs/{lot}.log"))
+        note(
+            f"[{n}/{len(todo)}] {lot} {'ok' if ok else f'FAILED ({rc})'} total {secs:.0f} s"
+            + (f" (build {build_s} s, render {render_s} s)" if ok else f", see logs/{lot}.log")
+        )
     D.write_render_index(web_dir)
-    note(f"batch end: {len(todo) - len(failed)} rendered, {len(failed)} failed"
-         + (f" ({' '.join(failed)})" if failed else "") + f", {time.time() - t_all:.0f} s; index.json rewritten")
+    note(
+        f"batch end: {len(todo) - len(failed)} rendered, {len(failed)} failed"
+        + (f" ({' '.join(failed)})" if failed else "")
+        + f", {time.time() - t_all:.0f} s; index.json rewritten"
+    )
     sys.exit(1 if failed else 0)
 
 

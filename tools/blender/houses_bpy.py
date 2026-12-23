@@ -41,13 +41,13 @@ KIND_IDS = {"window": 0, "door": 1, "garage": 2, "basement": 3, "attic": 0}
 
 def lin(h):
     h = h.lstrip("#")
-    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
 def unhex(h):
     h = h.lstrip("#")
-    return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
 
 
 def tohex(c):
@@ -56,15 +56,29 @@ def tohex(c):
 
 # ------------------------------------------------------------------ specs from the app
 def node_bin():
-    node = shutil.which("node") or next(iter(sorted(glob.glob(os.path.expanduser("~/.nvm/versions/node/*/bin/node")))), None)
+    node = shutil.which("node") or next(
+        iter(sorted(glob.glob(os.path.expanduser("~/.nvm/versions/node/*/bin/node")))), None
+    )
     if not node:
         raise RuntimeError("node not found: needed to run tools/blender/house_specs.mts")
     return node
 
 
 def spec_json(place_dir: Path, lot_id: str, grid_file: Path, reach: float, tracts: list[str]) -> dict:
-    cmd = [node_bin(), "--experimental-transform-types", "--no-warnings", "--import", str(HERE / "ts_register.mjs"),
-           str(HERE / "house_specs.mts"), str(place_dir), lot_id, "--ground", str(grid_file), "--reach", str(reach)]
+    cmd = [
+        node_bin(),
+        "--experimental-transform-types",
+        "--no-warnings",
+        "--import",
+        str(HERE / "ts_register.mjs"),
+        str(HERE / "house_specs.mts"),
+        str(place_dir),
+        lot_id,
+        "--ground",
+        str(grid_file),
+        "--reach",
+        str(reach),
+    ]
     if tracts:
         cmd += ["--tracts", ",".join(tracts)]
     res = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True, timeout=600)
@@ -78,13 +92,16 @@ def spec_json(place_dir: Path, lot_id: str, grid_file: Path, reach: float, tract
 def write_ground_grid(path: Path, frame, H_abs, half: float, step: float = 2.0):
     """A lon/lat height grid (house_specs.mts --ground) sampled from the still's own terrain (absolute metres)."""
     import lot_data as D
+
     k = frame.k
+
     # south-west and north-east corners from local metres
     def ll(x, y):
         mx, my = frame.merc_of_local(x, y)
         lon = math.degrees(mx / D.R_EARTH)
         lat = math.degrees(2 * math.atan(math.exp(my / D.R_EARTH)) - math.pi / 2)
         return lon, lat
+
     lon0, lat0 = ll(-half, -half)
     lon1, lat1 = ll(half, half)
     n = int(2 * half / step) + 1
@@ -93,8 +110,19 @@ def write_ground_grid(path: Path, frame, H_abs, half: float, step: float = 2.0):
     LO, LA = np.meshgrid(lons, lats)
     xy = np.array([frame.xy(a, b) for a, b in zip(LO.ravel(), LA.ravel())])
     z = H_abs(xy[:, 0], xy[:, 1])
-    path.write_text(json.dumps({"lon0": lon0, "lat0": lat0, "dlon": (lon1 - lon0) / (n - 1), "dlat": (lat1 - lat0) / (n - 1),
-                                "nx": n, "ny": n, "z": [round(float(v), 3) for v in z]}))
+    path.write_text(
+        json.dumps(
+            {
+                "lon0": lon0,
+                "lat0": lat0,
+                "dlon": (lon1 - lon0) / (n - 1),
+                "dlat": (lat1 - lat0) / (n - 1),
+                "nx": n,
+                "ny": n,
+                "z": [round(float(v), 3) for v in z],
+            }
+        )
+    )
     del k
 
 
@@ -114,6 +142,7 @@ def to_frame(specs, frame):
 
     def T(p):
         return [ax * p[0] + bx, ay * p[1] + by]
+
     for s in specs:
         s["ring"] = [T(p) for p in s["ring"]]
         s["roof"]["center"] = T(s["roof"]["center"])
@@ -239,21 +268,49 @@ def box(b, f, u0, u1, w0, w1, z0, z1, a, uvf=None, bottom=False):
 
     def c(u, w, z):
         return at(f, u, w, z)
+
     faces = [
-        ([c(u0, w1, z0), c(u1, w1, z0), c(u1, w1, z1), c(u0, w1, z1)], (n[0], n[1], 0), [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]),
-        ([c(u1, w0, z0), c(u0, w0, z0), c(u0, w0, z1), c(u1, w0, z1)], (-n[0], -n[1], 0), [(u1, z0), (u0, z0), (u0, z1), (u1, z1)]),
-        ([c(u1, w1, z0), c(u1, w0, z0), c(u1, w0, z1), c(u1, w1, z1)], (d[0], d[1], 0), [(w1, z0), (w0, z0), (w0, z1), (w1, z1)]),
-        ([c(u0, w0, z0), c(u0, w1, z0), c(u0, w1, z1), c(u0, w0, z1)], (-d[0], -d[1], 0), [(w0, z0), (w1, z0), (w1, z1), (w0, z1)]),
-        ([c(u0, w0, z1), c(u0, w1, z1), c(u1, w1, z1), c(u1, w0, z1)], (0, 0, 1), [(u0, w0), (u0, w1), (u1, w1), (u1, w0)]),
+        (
+            [c(u0, w1, z0), c(u1, w1, z0), c(u1, w1, z1), c(u0, w1, z1)],
+            (n[0], n[1], 0),
+            [(u0, z0), (u1, z0), (u1, z1), (u0, z1)],
+        ),
+        (
+            [c(u1, w0, z0), c(u0, w0, z0), c(u0, w0, z1), c(u1, w0, z1)],
+            (-n[0], -n[1], 0),
+            [(u1, z0), (u0, z0), (u0, z1), (u1, z1)],
+        ),
+        (
+            [c(u1, w1, z0), c(u1, w0, z0), c(u1, w0, z1), c(u1, w1, z1)],
+            (d[0], d[1], 0),
+            [(w1, z0), (w0, z0), (w0, z1), (w1, z1)],
+        ),
+        (
+            [c(u0, w0, z0), c(u0, w1, z0), c(u0, w1, z1), c(u0, w0, z1)],
+            (-d[0], -d[1], 0),
+            [(w0, z0), (w1, z0), (w1, z1), (w0, z1)],
+        ),
+        (
+            [c(u0, w0, z1), c(u0, w1, z1), c(u1, w1, z1), c(u1, w0, z1)],
+            (0, 0, 1),
+            [(u0, w0), (u0, w1), (u1, w1), (u1, w0)],
+        ),
     ]
     if bottom:
-        faces.append(([c(u0, w0, z0), c(u1, w0, z0), c(u1, w1, z0), c(u0, w1, z0)], (0, 0, -1), [(u0, w0), (u1, w0), (u1, w1), (u0, w1)]))
+        faces.append(
+            (
+                [c(u0, w0, z0), c(u1, w0, z0), c(u1, w1, z0), c(u0, w1, z0)],
+                (0, 0, -1),
+                [(u0, w0), (u1, w0), (u1, w1), (u0, w1)],
+            )
+        )
     for p, nn, uz in faces:
         b.quad(p, nn, a, uvf(uz) if uvf else None)
 
 
 def clip_band(poly, lo, hi):
     """houseMesh.ts clipBand: clip (s, t) to lo <= t <= hi; edges made by the cut are flagged."""
+
     def clip(pts, cut_in, keep, at_):
         out, cut = [], []
         for i in range(len(pts)):
@@ -267,6 +324,7 @@ def clip_band(poly, lo, hi):
                 out.append((a[0] + (b[0] - a[0]) * k, at_))
                 cut.append(True if ia else cut_in[i])
         return out, cut
+
     pts, cut = list(poly), [False] * len(poly)
     if math.isfinite(lo):
         pts, cut = clip(pts, cut, lambda t: t >= lo - 1e-9, lo)
@@ -338,7 +396,16 @@ class Houses:
         self.roofs = Buf(("col", "rmat"), uv="roof")
         self.trim = Buf(("col",))
         self.glass = Buf(("col", "kind", "rnd", "ow", "oh"), uv="op")
-        self.counts = {"houses": 0, "openings": 0, "porches": 0, "bays": 0, "chimneys": 0, "dormers": 0, "stoops": 0, "lidar": 0}
+        self.counts = {
+            "houses": 0,
+            "openings": 0,
+            "porches": 0,
+            "bays": 0,
+            "chimneys": 0,
+            "dormers": 0,
+            "stoops": 0,
+            "lidar": 0,
+        }
 
     def objects(self, coll, mats):
         out = {}
@@ -375,8 +442,17 @@ class Houses:
         seed = float(s["seed"])
 
         def wa(col=c_low, mlo=lower, mup=upper, spl=split, fl=floor_z, col2=c_up):
-            return {"col": col, "col2": col2, "mlo": float(mlo), "mup": float(mup), "split": float(spl), "floorz": float(fl),
-                    "fcol": found_c, "rnd": seed}
+            return {
+                "col": col,
+                "col2": col2,
+                "mlo": float(mlo),
+                "mup": float(mup),
+                "split": float(spl),
+                "floorz": float(fl),
+                "fcol": found_c,
+                "rnd": seed,
+            }
+
         A_WALL = wa()
         chim_c = lin(wl["color"] if wl["mat"] == "brick" else "#86483a")
         A_BRICK = wa(col=chim_c, mlo=0, mup=0, spl=1e6, fl=-1e6, col2=chim_c)
@@ -395,7 +471,12 @@ class Houses:
             allp = list(contour) + [p for h in holes for p in h]
             nn = (f[2][0], f[2][1], 0.0)
             for t in tris:
-                W.tri([at(f, allp[i][0], 0, allp[i][1]) for i in t], nn, a, [(allp[i][0] + uoff, allp[i][1] - G) for i in t])
+                W.tri(
+                    [at(f, allp[i][0], 0, allp[i][1]) for i in t],
+                    nn,
+                    a,
+                    [(allp[i][0] + uoff, allp[i][1] - G) for i in t],
+                )
 
         rnd_i = [0]
 
@@ -409,21 +490,52 @@ class Houses:
             u0, u1, z1 = u - w / 2, u + w / 2, z0_ + h
             if near:
                 ra = a
-                W.quad([at(f, u0, 0, z0_), at(f, u0, -depth, z0_), at(f, u0, -depth, z1), at(f, u0, 0, z1)], (d[0], d[1], 0), ra,
-                       [(u0 - G * 0, z0_ - G), (u0 + depth, z0_ - G), (u0 + depth, z1 - G), (u0, z1 - G)])
-                W.quad([at(f, u1, -depth, z0_), at(f, u1, 0, z0_), at(f, u1, 0, z1), at(f, u1, -depth, z1)], (-d[0], -d[1], 0), ra,
-                       [(u1 - depth, z0_ - G), (u1, z0_ - G), (u1, z1 - G), (u1 - depth, z1 - G)])
-                W.quad([at(f, u0, 0, z1), at(f, u0, -depth, z1), at(f, u1, -depth, z1), at(f, u1, 0, z1)], (0, 0, -1), ra,
-                       [(u0, z1 - G), (u0, z1 + depth - G), (u1, z1 + depth - G), (u1, z1 - G)])
+                W.quad(
+                    [at(f, u0, 0, z0_), at(f, u0, -depth, z0_), at(f, u0, -depth, z1), at(f, u0, 0, z1)],
+                    (d[0], d[1], 0),
+                    ra,
+                    [(u0 - G * 0, z0_ - G), (u0 + depth, z0_ - G), (u0 + depth, z1 - G), (u0, z1 - G)],
+                )
+                W.quad(
+                    [at(f, u1, -depth, z0_), at(f, u1, 0, z0_), at(f, u1, 0, z1), at(f, u1, -depth, z1)],
+                    (-d[0], -d[1], 0),
+                    ra,
+                    [(u1 - depth, z0_ - G), (u1, z0_ - G), (u1, z1 - G), (u1 - depth, z1 - G)],
+                )
+                W.quad(
+                    [at(f, u0, 0, z1), at(f, u0, -depth, z1), at(f, u1, -depth, z1), at(f, u1, 0, z1)],
+                    (0, 0, -1),
+                    ra,
+                    [(u0, z1 - G), (u0, z1 + depth - G), (u1, z1 + depth - G), (u1, z1 - G)],
+                )
                 if kind in (1, 2):
-                    W.quad([at(f, u0, -depth, z0_), at(f, u0, 0, z0_), at(f, u1, 0, z0_), at(f, u1, -depth, z0_)], (0, 0, 1), ra,
-                           [(u0, z0_ - depth - G), (u0, z0_ - G), (u1, z0_ - G), (u1, z0_ - depth - G)])
+                    W.quad(
+                        [at(f, u0, -depth, z0_), at(f, u0, 0, z0_), at(f, u1, 0, z0_), at(f, u1, -depth, z0_)],
+                        (0, 0, 1),
+                        ra,
+                        [(u0, z0_ - depth - G), (u0, z0_ - G), (u1, z0_ - G), (u1, z0_ - depth - G)],
+                    )
                 else:
-                    T.quad([at(f, u0, -depth, z0_), at(f, u0, 0, z0_), at(f, u1, 0, z0_), at(f, u1, -depth, z0_)], (0, 0, 1), trim(lintel_c or trim_c))
+                    T.quad(
+                        [at(f, u0, -depth, z0_), at(f, u0, 0, z0_), at(f, u1, 0, z0_), at(f, u1, -depth, z0_)],
+                        (0, 0, 1),
+                        trim(lintel_c or trim_c),
+                    )
                 if sill:
                     box(T, f, u0 - 0.06, u1 + 0.06, -0.01, 0.06, z0_ - 0.07, z0_, trim(lintel_c or trim_c), bottom=True)
                 if lintel_c and kind != 2:
-                    box(T, f, u0 - 0.1, u1 + 0.1, -0.01, 0.015, z1, z1 + (0.22 if kind == 1 else 0.17), trim(lintel_c), bottom=True)
+                    box(
+                        T,
+                        f,
+                        u0 - 0.1,
+                        u1 + 0.1,
+                        -0.01,
+                        0.015,
+                        z1,
+                        z1 + (0.22 if kind == 1 else 0.17),
+                        trim(lintel_c),
+                        bottom=True,
+                    )
                 elif not lintel_c and kind != 3:
                     box(T, f, u0 - 0.1, u0, -0.01, 0.025, z0_, z1 + 0.1, trim(trim_c))
                     box(T, f, u1, u1 + 0.1, -0.01, 0.025, z0_, z1 + 0.1, trim(trim_c))
@@ -434,8 +546,12 @@ class Houses:
                     box(T, f, u1 + 0.06, u1 + 0.06 + sw, 0, 0.03, z0_, z1, trim(shut_c))
             dd = -depth if near else 0.015
             col = door_c if kind in (1, 2) else sash_c
-            Gl.quad([at(f, u0, dd, z0_), at(f, u1, dd, z0_), at(f, u1, dd, z1), at(f, u0, dd, z1)], (nrm[0], nrm[1], 0),
-                    {"col": col, "kind": float(kind), "rnd": r_, "ow": w, "oh": h}, [(0, 0), (w, 0), (w, h), (0, h)])
+            Gl.quad(
+                [at(f, u0, dd, z0_), at(f, u1, dd, z0_), at(f, u1, dd, z1), at(f, u0, dd, z1)],
+                (nrm[0], nrm[1], 0),
+                {"col": col, "kind": float(kind), "rnd": r_, "ow": w, "oh": h},
+                [(0, 0), (w, 0), (w, h), (0, h)],
+            )
             self.counts["openings"] += 1
 
         # ---- facades
@@ -467,17 +583,41 @@ class Houses:
                 oz0, oz1 = G + o["z"], G + o["z"] + o["h"]
                 if o["u"] - o["w"] / 2 < 0.05 or o["u"] + o["w"] / 2 > L - 0.05 or oz0 < base + 0.05:
                     continue
-                if any(abs(k_["u"] - o["u"]) < (k_["w"] + o["w"]) / 2 + 0.05 and G + k_["z"] < oz1 and G + k_["z"] + k_["h"] > oz0 for k_ in keep):
+                if any(
+                    abs(k_["u"] - o["u"]) < (k_["w"] + o["w"]) / 2 + 0.05
+                    and G + k_["z"] < oz1
+                    and G + k_["z"] + k_["h"] > oz0
+                    for k_ in keep
+                ):
                     continue
                 keep.append(o)
-                holes.append([(o["u"] - o["w"] / 2, oz0), (o["u"] + o["w"] / 2, oz0), (o["u"] + o["w"] / 2, oz1), (o["u"] - o["w"] / 2, oz1)])
+                holes.append(
+                    [
+                        (o["u"] - o["w"] / 2, oz0),
+                        (o["u"] + o["w"] / 2, oz0),
+                        (o["u"] + o["w"] / 2, oz1),
+                        (o["u"] - o["w"] / 2, oz1),
+                    ]
+                )
             facade(f, contour, holes)
             for o in keep:
                 kind = 4 if o["kind"] == "window" and o.get("lites") == 6 else KIND_IDS.get(o["kind"], 0)
-                opening(f, o["u"], o["w"], G + o["z"], o["h"], kind, rnd(), o["kind"] in ("window", "attic", "basement"))
+                opening(
+                    f, o["u"], o["w"], G + o["z"], o["h"], kind, rnd(), o["kind"] in ("window", "attic", "basement")
+                )
             if s["roof"]["form"] == "flat":
                 top = G + s["eave"] + s["roof"]["parapet"]
-                box(T, f, 0, L, -0.25, 0.04, top - 0.02, top + 0.06, trim(lin("#8f877b") if wl["mat"] == "brick" else trim_c))
+                box(
+                    T,
+                    f,
+                    0,
+                    L,
+                    -0.25,
+                    0.04,
+                    top - 0.02,
+                    top + 0.06,
+                    trim(lin("#8f877b") if wl["mat"] == "brick" else trim_c),
+                )
                 if s["roof"].get("cornice") and e == s.get("front"):
                     cc = lin(s["roof"]["corniceColor"])
                     box(T, f, -0.12, L + 0.12, -0.02, 0.42, top - 0.05, top + 0.24, trim(cc), bottom=True)
@@ -502,6 +642,7 @@ class Houses:
 
         def from_st(q):
             return (center[0] + ax_[0] * q[0] + v[0] * q[1], center[1] + ax_[1] * q[0] + v[1] * q[1])
+
         hl = max(0.5, rf["length"] / 2)
         hw = max(0.5, rf["width"] / 2)
         oh = rf["overhang"]
@@ -518,8 +659,29 @@ class Houses:
                     x = q[0] - dd[0] * 0.12 + out[0] * 0.07
                     y = q[1] - dd[1] * 0.12 + out[1] * 0.07
                     wx, wy = x - out[0] * oh, y - out[1] * oh
-                    box(T, ((wx, wy), dd, out), -0.045, 0.045, -0.02, 0.07, float(H(wx, wy)) - 0.05, p[2] - 0.15, trim(gutter_c))
-                    box(T, ((x, y), dd, out), -0.045, 0.045, -oh - 0.02, 0.02, p[2] - 0.2, p[2] - 0.12, trim(gutter_c), bottom=True)
+                    box(
+                        T,
+                        ((wx, wy), dd, out),
+                        -0.045,
+                        0.045,
+                        -0.02,
+                        0.07,
+                        float(H(wx, wy)) - 0.05,
+                        p[2] - 0.15,
+                        trim(gutter_c),
+                    )
+                    box(
+                        T,
+                        ((x, y), dd, out),
+                        -0.045,
+                        0.045,
+                        -oh - 0.02,
+                        0.02,
+                        p[2] - 0.2,
+                        p[2] - 0.12,
+                        trim(gutter_c),
+                        bottom=True,
+                    )
 
         RA = {"col": roof_c, "rmat": rid}
         if form == "flat":
@@ -608,6 +770,7 @@ class Houses:
 
             def t_at(z):
                 return (s["ridge"] - z) / rise * hw
+
             for dm in s["dormers"]:
                 zb = s["eave"] + 0.45
                 zt = zb + dm["h"] + 0.55
@@ -623,6 +786,7 @@ class Houses:
                 def P(sv, tv, z, sg=sg):
                     p = from_st((sv, sg * tv))
                     return (p[0], p[1], G + z)
+
                 out = (v[0] * sg, v[1] * sg)
                 dd = (-out[1], out[0])
                 o0 = from_st((dm["s"], sg * tf))
@@ -632,8 +796,24 @@ class Houses:
                 win_w = min(0.9, dm["w"] - 0.5)
                 dcol = c_up if wl.get("upper") else c_low if wl["mat"] == "siding" else lin("#d9d4c8")
                 da = wa(col=dcol, mlo=1, mup=1, spl=1e6, fl=-1e6, col2=dcol)
-                hole = [[(dm["w"] / 2 - win_w / 2, hz0), (dm["w"] / 2 + win_w / 2, hz0), (dm["w"] / 2 + win_w / 2, hz0 + wh), (dm["w"] / 2 - win_w / 2, hz0 + wh)]] if wh > 0.4 else []
-                facade(fr, [(0, G + zb), (dm["w"], G + zb), (dm["w"], G + zt), (dm["w"] / 2, G + zr_), (0, G + zt)], hole, da)
+                hole = (
+                    [
+                        [
+                            (dm["w"] / 2 - win_w / 2, hz0),
+                            (dm["w"] / 2 + win_w / 2, hz0),
+                            (dm["w"] / 2 + win_w / 2, hz0 + wh),
+                            (dm["w"] / 2 - win_w / 2, hz0 + wh),
+                        ]
+                    ]
+                    if wh > 0.4
+                    else []
+                )
+                facade(
+                    fr,
+                    [(0, G + zb), (dm["w"], G + zb), (dm["w"], G + zt), (dm["w"] / 2, G + zr_), (0, G + zt)],
+                    hole,
+                    da,
+                )
                 if wh > 0.4:
                     opening(fr, dm["w"] / 2, win_w, hz0, wh, 0, rnd(), True, da)
                 for e_ in (-1, 1):
@@ -641,7 +821,12 @@ class Houses:
                     nrm = (ax_[0] * e_, ax_[1] * e_, 0)
                     W.tri([P(sv, tf, zb), P(sv, tf, zt), P(sv, tt, zt)], nrm, da, [(tf, zb), (tf, zt), (tt, zt)])
                     ov = 0.12
-                    q = [P(sv + e_ * ov, tf + 0.15, zt - 0.06), P(dm["s"], tf + 0.15, zr_), P(dm["s"], tr, zr_), P(sv + e_ * ov, tt - 0.05, zt - 0.06)]
+                    q = [
+                        P(sv + e_ * ov, tf + 0.15, zt - 0.06),
+                        P(dm["s"], tf + 0.15, zr_),
+                        P(dm["s"], tr, zr_),
+                        P(sv + e_ * ov, tt - 0.05, zt - 0.06),
+                    ]
                     nv = _cross(_sub(q[1], q[0]), _sub(q[3], q[0]))
                     if nv[2] < 0:
                         nv = (-nv[0], -nv[1], -nv[2])
@@ -656,9 +841,22 @@ class Houses:
             z_low = G + (s["eave"] if form == "flat" else max(s["eave"], wall_top(s, c["at"]) - 0.6)) - 0.2
             z_top = G + c["top"]
             box(W, f, 0, c["d"], -c["w"] / 2, c["w"] / 2, z_low, z_top, A_BRICK, uvw())
-            box(T, f, -0.05, c["d"] + 0.05, -c["w"] / 2 - 0.05, c["w"] / 2 + 0.05, z_top, z_top + 0.08, trim(lin("#6a655e")), bottom=True)
+            box(
+                T,
+                f,
+                -0.05,
+                c["d"] + 0.05,
+                -c["w"] / 2 - 0.05,
+                c["w"] / 2 + 0.05,
+                z_top,
+                z_top + 0.08,
+                trim(lin("#6a655e")),
+                bottom=True,
+            )
             if near:
-                box(T, f, c["d"] / 2 - 0.1, c["d"] / 2 + 0.1, -0.1, 0.1, z_top + 0.08, z_top + 0.3, trim(lin("#4a3e36")))
+                box(
+                    T, f, c["d"] / 2 - 0.1, c["d"] / 2 + 0.1, -0.1, 0.1, z_top + 0.08, z_top + 0.3, trim(lin("#4a3e36"))
+                )
             self.counts["chimneys"] += 1
 
         # ---- porch
@@ -676,13 +874,44 @@ class Houses:
             g_low = min(gp + [s["groundLow"] - z0]) - 0.3
             floor_c, lattice, col_c = lin("#8b857a"), lin("#575148"), trim_c
             box(T, f, p["u0"], p["u1"], 0, p["depth"], deck - 0.14, deck, trim(floor_c), bottom=True)
-            box(T, f, p["u0"] + 0.05, p["u1"] - 0.05, 0.02, p["depth"] - 0.06, g_low, deck - 0.14, trim(c_low if masonry else lattice))
+            box(
+                T,
+                f,
+                p["u0"] + 0.05,
+                p["u1"] - 0.05,
+                0.02,
+                p["depth"] - 0.06,
+                g_low,
+                deck - 0.14,
+                trim(c_low if masonry else lattice),
+            )
             cols = max(2, p["columns"])
             us = [p["u0"] + 0.16 + (p["u1"] - p["u0"] - 0.32) * k / (cols - 1) for k in range(cols)]
             thick = 0.34 if s.get("style") == "bungalow" else 0.2
             for u in us:
-                box(T, f, u - thick / 2, u + thick / 2, p["depth"] - 0.16 - thick / 2, p["depth"] - 0.16 + thick / 2, deck, roof_z - 0.25, trim(col_c))
-            box(T, f, p["u0"], p["u1"], p["depth"] - 0.32, p["depth"] - 0.02, roof_z - 0.3, roof_z - 0.05, trim(col_c), bottom=True)
+                box(
+                    T,
+                    f,
+                    u - thick / 2,
+                    u + thick / 2,
+                    p["depth"] - 0.16 - thick / 2,
+                    p["depth"] - 0.16 + thick / 2,
+                    deck,
+                    roof_z - 0.25,
+                    trim(col_c),
+                )
+            box(
+                T,
+                f,
+                p["u0"],
+                p["u1"],
+                p["depth"] - 0.32,
+                p["depth"] - 0.02,
+                roof_z - 0.3,
+                roof_z - 0.05,
+                trim(col_c),
+                bottom=True,
+            )
             su = p["stepsU"]
             for k in range(cols - 1):
                 ua, ub = us[k] + thick / 2, us[k + 1] - thick / 2
@@ -692,28 +921,99 @@ class Houses:
                         continue
                     if masonry and wl["mat"] == "brick" and s.get("style") != "bungalow":
                         box(W, f, x0, x1, p["depth"] - 0.28, p["depth"] - 0.04, deck, deck + 0.85, A_WALL, uvw())
-                        box(T, f, x0 - 0.02, x1 + 0.02, p["depth"] - 0.3, p["depth"] - 0.02, deck + 0.85, deck + 0.92, trim(lin("#b0a898")))
+                        box(
+                            T,
+                            f,
+                            x0 - 0.02,
+                            x1 + 0.02,
+                            p["depth"] - 0.3,
+                            p["depth"] - 0.02,
+                            deck + 0.85,
+                            deck + 0.92,
+                            trim(lin("#b0a898")),
+                        )
                     else:
-                        box(T, f, x0, x1, p["depth"] - 0.2, p["depth"] - 0.12, deck + 0.84, deck + 0.92, trim(col_c), bottom=True)
-                        box(T, f, x0, x1, p["depth"] - 0.19, p["depth"] - 0.13, deck + 0.08, deck + 0.14, trim(col_c), bottom=True)
+                        box(
+                            T,
+                            f,
+                            x0,
+                            x1,
+                            p["depth"] - 0.2,
+                            p["depth"] - 0.12,
+                            deck + 0.84,
+                            deck + 0.92,
+                            trim(col_c),
+                            bottom=True,
+                        )
+                        box(
+                            T,
+                            f,
+                            x0,
+                            x1,
+                            p["depth"] - 0.19,
+                            p["depth"] - 0.13,
+                            deck + 0.08,
+                            deck + 0.14,
+                            trim(col_c),
+                            bottom=True,
+                        )
                         if near:
                             u = x0 + 0.12
                             while u < x1 - 0.05:
-                                box(T, f, u - 0.02, u + 0.02, p["depth"] - 0.18, p["depth"] - 0.14, deck + 0.14, deck + 0.84, trim(col_c))
+                                box(
+                                    T,
+                                    f,
+                                    u - 0.02,
+                                    u + 0.02,
+                                    p["depth"] - 0.18,
+                                    p["depth"] - 0.14,
+                                    deck + 0.14,
+                                    deck + 0.84,
+                                    trim(col_c),
+                                )
                                 u += 0.14
             r0, r1 = roof_z + 0.3, roof_z - 0.02
             Dp = p["depth"] + 0.3
-            q = [at(f, p["u0"] - 0.15, 0, r0), at(f, p["u0"] - 0.15, Dp, r1), at(f, p["u1"] + 0.15, Dp, r1), at(f, p["u1"] + 0.15, 0, r0)]
+            q = [
+                at(f, p["u0"] - 0.15, 0, r0),
+                at(f, p["u0"] - 0.15, Dp, r1),
+                at(f, p["u1"] + 0.15, Dp, r1),
+                at(f, p["u1"] + 0.15, 0, r0),
+            ]
             pm = float(ROOF_IDS["shingle"]) if rf["mat"] in ("slate", "tile") else rid
-            R.quad(q, (f[2][0] * (r0 - r1), f[2][1] * (r0 - r1), Dp), {"col": roof_c, "rmat": pm}, [(p["u0"], 0), (p["u0"], Dp), (p["u1"], Dp), (p["u1"], 0)])
-            T.quad([at(f, p["u0"] - 0.15, 0, r0 - 0.03), at(f, p["u1"] + 0.15, 0, r0 - 0.03), at(f, p["u1"] + 0.15, Dp, r1 - 0.03), at(f, p["u0"] - 0.15, Dp, r1 - 0.03)], (0, 0, -1), trim(col_c))
+            R.quad(
+                q,
+                (f[2][0] * (r0 - r1), f[2][1] * (r0 - r1), Dp),
+                {"col": roof_c, "rmat": pm},
+                [(p["u0"], 0), (p["u0"], Dp), (p["u1"], Dp), (p["u1"], 0)],
+            )
+            T.quad(
+                [
+                    at(f, p["u0"] - 0.15, 0, r0 - 0.03),
+                    at(f, p["u1"] + 0.15, 0, r0 - 0.03),
+                    at(f, p["u1"] + 0.15, Dp, r1 - 0.03),
+                    at(f, p["u0"] - 0.15, Dp, r1 - 0.03),
+                ],
+                (0, 0, -1),
+                trim(col_c),
+            )
             box(T, f, p["u0"] - 0.15, p["u1"] + 0.15, Dp - 0.04, Dp, r1 - 0.22, r1 + 0.02, trim(trim_c), bottom=True)
             q2 = at(f, su, p["depth"] + 0.6, 0)
             gd = float(H(q2[0], q2[1]))
             rise = deck - gd
             ns = max(1, min(14, round(rise / 0.18)))
             for k in range(ns - 1):
-                box(T, f, su - 0.6, su + 0.6, p["depth"] + k * 0.28, p["depth"] + (k + 1) * 0.28, gd - 0.2, deck - rise * (k + 1) / ns, trim(lin("#a39e95")))
+                box(
+                    T,
+                    f,
+                    su - 0.6,
+                    su + 0.6,
+                    p["depth"] + k * 0.28,
+                    p["depth"] + (k + 1) * 0.28,
+                    gd - 0.2,
+                    deck - rise * (k + 1) / ns,
+                    trim(lin("#a39e95")),
+                )
             self.counts["porches"] += 1
 
         # ---- bay window
@@ -728,6 +1028,7 @@ class Houses:
 
             def PP(q):
                 return (f[0][0] + f[1][0] * q[0] + f[2][0] * q[1], f[0][1] + f[1][1] * q[0] + f[2][1] * q[1])
+
             bz0, bz1 = G + by["z0"], G + by["z1"]
             urun = 0.0
             for k in range(3):
@@ -737,7 +1038,15 @@ class Houses:
                 ff = (p0, fd, (fd[1], -fd[0]))
                 ww = min(0.9 if k == 1 else 0.6, fl - 0.3)
                 wins = by["windows"] if ww > 0.3 else []
-                holes = [[(fl / 2 - ww / 2, G + wv["z"]), (fl / 2 + ww / 2, G + wv["z"]), (fl / 2 + ww / 2, G + wv["z"] + wv["h"]), (fl / 2 - ww / 2, G + wv["z"] + wv["h"])] for wv in wins]
+                holes = [
+                    [
+                        (fl / 2 - ww / 2, G + wv["z"]),
+                        (fl / 2 + ww / 2, G + wv["z"]),
+                        (fl / 2 + ww / 2, G + wv["z"] + wv["h"]),
+                        (fl / 2 - ww / 2, G + wv["z"] + wv["h"]),
+                    ]
+                    for wv in wins
+                ]
                 facade(ff, [(0, bz0), (fl, bz0), (fl, bz1), (0, bz1)], holes, A_WALL, urun)
                 for wv in wins:
                     opening(ff, fl / 2, ww, G + wv["z"], wv["h"], 0, rnd(), True)
@@ -749,7 +1058,12 @@ class Houses:
                     T.tri([qq[i] for i in t], (0, 0, -1), trim(trim_c))
                 box(T, f, uA + 0.15, uD - 0.15, 0, by["depth"] - 0.05, bz0 - 0.2, bz0, trim(trim_c), bottom=True)
             oh2, rise = 0.12, 0.55
-            outp = [(uA - oh2, 0), (uA + by["depth"] - oh2 * 0.41, by["depth"] + oh2), (uD - by["depth"] + oh2 * 0.41, by["depth"] + oh2), (uD + oh2, 0)]
+            outp = [
+                (uA - oh2, 0),
+                (uA + by["depth"] - oh2 * 0.41, by["depth"] + oh2),
+                (uD - by["depth"] + oh2 * 0.41, by["depth"] + oh2),
+                (uD + oh2, 0),
+            ]
             E = [(*PP(pp), bz1 + 0.02) for pp in outp]
             Wt = [(*PP((pp[0], 0)), bz1 + 0.02 + rise) for pp in (outp[1], outp[2])]
             pm = rid if rf["mat"] in ("slate", "tile", "metal") else float(ROOF_IDS["shingle"])
@@ -764,6 +1078,7 @@ class Houses:
                     R.tri(pts, nv, BA, uv)
                 else:
                     R.quad(pts, nv, BA, uv)
+
             face([E[0], E[1], Wt[0]])
             face([E[1], E[2], Wt[1], Wt[0]])
             face([E[2], E[3], Wt[1]])
@@ -787,13 +1102,24 @@ class Houses:
             box(T, f, st_["u"] - st_["w"] / 2, st_["u"] + st_["w"] / 2, 0, 1.0, gd - 0.2, top - 0.02, trim(sc))
             re = (top - gd) / max(1, st_["steps"])
             for k in range(st_["steps"] - 1):
-                box(T, f, st_["u"] - st_["w"] / 2, st_["u"] + st_["w"] / 2, 1.0 + k * 0.28, 1.0 + (k + 1) * 0.28, gd - 0.2, top - 0.02 - (k + 1) * re, trim(sc))
+                box(
+                    T,
+                    f,
+                    st_["u"] - st_["w"] / 2,
+                    st_["u"] + st_["w"] / 2,
+                    1.0 + k * 0.28,
+                    1.0 + (k + 1) * 0.28,
+                    gd - 0.2,
+                    top - 0.02 - (k + 1) * re,
+                    trim(sc),
+                )
             self.counts["stoops"] += 1
 
 
 # ------------------------------------------------------------------ materials (houseLook.ts in Cycles)
 def materials(G):
     """Wall, roof, trim and glass materials. G is render_lot's shader-graph helper class."""
+
     def compare(g, a, b, eps=0.5):
         n = g.new("ShaderNodeMath", operation="COMPARE")
         g.put(n.inputs[0], a)
@@ -843,8 +1169,21 @@ def materials(G):
     # brick: running bond 0.215 x 0.0762 m courses
     bc, bm = brick(g, vec, mul(g, base, 0.8), mul(g, base, 1.12), lin("#a39b8e"), 0.215, 0.0762, 0.0095)
     clink = g.new("ShaderNodeTexWhiteNoise", noise_dimensions="3D")
-    g.put(clink.inputs["Vector"], g.comb(g.math("FLOOR", g.math("DIVIDE", g.math("ADD", Ur, g.math("MULTIPLY", g.math("FLOOR", g.math("DIVIDE", V, 0.0762)), 0.1075)), 0.215)),
-                                         g.math("FLOOR", g.math("DIVIDE", V, 0.0762)), rnd))
+    g.put(
+        clink.inputs["Vector"],
+        g.comb(
+            g.math(
+                "FLOOR",
+                g.math(
+                    "DIVIDE",
+                    g.math("ADD", Ur, g.math("MULTIPLY", g.math("FLOOR", g.math("DIVIDE", V, 0.0762)), 0.1075)),
+                    0.215,
+                ),
+            ),
+            g.math("FLOOR", g.math("DIVIDE", V, 0.0762)),
+            rnd,
+        ),
+    )
     bc = g.mix(g.math("MULTIPLY", g.math("GREATER_THAN", clink.outputs["Value"], 0.93), 0.6), bc, mul(g, base, 0.55))
     # siding (and log): laps with a shadow at the foot of each board
     expo = g.math("ADD", 0.178, g.math("MULTIPLY", compare(g, mid, 5.0), 0.082))
@@ -856,10 +1195,16 @@ def materials(G):
     batm = g.math("LESS_THAN", bat, 0.1625)
     bbc = g.mix(g.math("MULTIPLY", batm, 0.5), base, mul(g, base, 1.06))
     # stucco
-    st = g.mix(1.0, base, g.comb(*([g.math("ADD", 0.88, g.math("MULTIPLY", g.noise(pos, 2.7, 3.0), 0.16))] * 3)), "MULTIPLY")
+    st = g.mix(
+        1.0, base, g.comb(*([g.math("ADD", 0.88, g.math("MULTIPLY", g.noise(pos, 2.7, 3.0), 0.16))] * 3)), "MULTIPLY"
+    )
     # coursed stone, and the foundation stone
-    stc, stm = brick(g, vec, mul(g, base, 0.72), mul(g, base, 1.2), lin("#8a8478"), 0.55, 0.28, 0.018, off=0.37, freq=1, smooth=0.3)
-    fdc, fdm = brick(g, vec, mul(g, fcol, 0.72), mul(g, fcol, 1.18), lin("#7d776c"), 0.5, 0.26, 0.016, off=0.41, freq=1, smooth=0.3)
+    stc, stm = brick(
+        g, vec, mul(g, base, 0.72), mul(g, base, 1.2), lin("#8a8478"), 0.55, 0.28, 0.018, off=0.37, freq=1, smooth=0.3
+    )
+    fdc, fdm = brick(
+        g, vec, mul(g, fcol, 0.72), mul(g, fcol, 1.18), lin("#7d776c"), 0.5, 0.26, 0.016, off=0.41, freq=1, smooth=0.3
+    )
     # concrete block
     blc, blm = brick(g, vec, mul(g, base, 0.95), mul(g, base, 1.03), mul(g, base, 0.78), 0.406, 0.2032, 0.008)
     isB, isS = compare(g, mid, 0.0), g.math("ADD", compare(g, mid, 1.0), compare(g, mid, 5.0))
@@ -911,18 +1256,30 @@ def materials(G):
     tc = g.new("ShaderNodeTexCoord")
     pos = tc.outputs["Object"]
     shc, shm = brick(g, vec, mul(g, c, 0.82), mul(g, c, 1.1), mul(g, c, 0.55), 0.33, 0.143, 0.012, smooth=0.3)
-    butt = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.smooth(0.8, 1.0, g.math("FRACT", g.math("DIVIDE", V, 0.143))), 0.36))
+    butt = g.math(
+        "SUBTRACT", 1.0, g.math("MULTIPLY", g.smooth(0.8, 1.0, g.math("FRACT", g.math("DIVIDE", V, 0.143))), 0.36)
+    )
     shc = g.mix(1.0, shc, g.comb(butt, butt, butt), "MULTIPLY")
     slc, slm = brick(g, vec, mul(g, c, 0.74), mul(g, c, 1.18), mul(g, c, 0.45), 0.24, 0.12, 0.014, smooth=0.2)
-    butt2 = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.smooth(0.82, 1.0, g.math("FRACT", g.math("DIVIDE", V, 0.12))), 0.4))
+    butt2 = g.math(
+        "SUBTRACT", 1.0, g.math("MULTIPLY", g.smooth(0.82, 1.0, g.math("FRACT", g.math("DIVIDE", V, 0.12))), 0.4)
+    )
     slc = g.mix(1.0, slc, g.comb(butt2, butt2, butt2), "MULTIPLY")
     seam = g.math("FRACT", g.math("DIVIDE", U, 0.45))
     seam_hi = g.math("LESS_THAN", seam, 0.03)
     seam_sh = g.math("MULTIPLY", g.math("GREATER_THAN", seam, 0.03), g.math("LESS_THAN", seam, 0.07))
     mtc = g.mix(seam_hi, g.mix(seam_sh, c, mul(g, c, 0.75)), mul(g, c, 1.3))
-    rlc = g.mix(1.0, c, g.comb(*([g.math("ADD", 0.86, g.math("MULTIPLY", g.noise(pos, 0.6, 3.0), 0.22))] * 3)), "MULTIPLY")
+    rlc = g.mix(
+        1.0, c, g.comb(*([g.math("ADD", 0.86, g.math("MULTIPLY", g.noise(pos, 0.6, 3.0), 0.22))] * 3)), "MULTIPLY"
+    )
     rlc = g.mix(g.math("MULTIPLY", g.smooth(0.6, 0.8, g.noise(pos, 0.25, 2.0)), 0.5), rlc, mul(g, rlc, 0.72))
-    barrel = g.math("ADD", 0.75, g.math("MULTIPLY", g.math("SINE", g.math("MULTIPLY", g.math("FRACT", g.math("DIVIDE", U, 0.24)), math.pi)), 0.35))
+    barrel = g.math(
+        "ADD",
+        0.75,
+        g.math(
+            "MULTIPLY", g.math("SINE", g.math("MULTIPLY", g.math("FRACT", g.math("DIVIDE", U, 0.24)), math.pi)), 0.35
+        ),
+    )
     tlc = g.mix(1.0, c, g.comb(barrel, barrel, barrel), "MULTIPLY")
     i_sl, i_mt, i_rl, i_tl = compare(g, rm, 1.0), compare(g, rm, 2.0), compare(g, rm, 3.0), compare(g, rm, 4.0)
     col = shc
@@ -936,9 +1293,21 @@ def materials(G):
     g.put(g.bsdf.inputs["Roughness"], g.math("SUBTRACT", 0.82, g.math("MULTIPLY", i_mt, 0.42)))
     g.put(g.bsdf.inputs["Metallic"], g.math("MULTIPLY", i_mt, 0.55))
     g.bsdf.inputs["Specular IOR Level"].default_value = 0.4
-    h_ = g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.math("ADD", i_mt, g.math("ADD", i_rl, i_tl))),
-                              g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.mix(i_sl, g.comb(shm, shm, shm), g.comb(slm, slm, slm))), 0.5), 0)),
-                g.math("ADD", g.math("MULTIPLY", i_mt, seam_hi), g.math("MULTIPLY", i_tl, barrel)))
+    h_ = g.math(
+        "ADD",
+        g.math(
+            "MULTIPLY",
+            g.math("SUBTRACT", 1.0, g.math("ADD", i_mt, g.math("ADD", i_rl, i_tl))),
+            g.math(
+                "ADD",
+                g.math(
+                    "MULTIPLY", g.math("SUBTRACT", 1.0, g.mix(i_sl, g.comb(shm, shm, shm), g.comb(slm, slm, slm))), 0.5
+                ),
+                0,
+            ),
+        ),
+        g.math("ADD", g.math("MULTIPLY", i_mt, seam_hi), g.math("MULTIPLY", i_tl, barrel)),
+    )
     hl_ = g.new("ShaderNodeRGBToBW")
     g.put(hl_.inputs[0], g.comb(h_, h_, h_))
     bump = g.new("ShaderNodeBump")
@@ -967,32 +1336,64 @@ def materials(G):
     oh, _ = g.attr("oh")
     uvn = g.new("ShaderNodeUVMap", uv_map="op")
     X, Y, _ = g.xyz(uvn.outputs["UV"])
-    isD, isG, isBs, is6, isP = compare(g, kind, 1.0), compare(g, kind, 2.0), compare(g, kind, 3.0), compare(g, kind, 4.0), compare(g, kind, 5.0)
+    isD, isG, isBs, is6, isP = (
+        compare(g, kind, 1.0),
+        compare(g, kind, 2.0),
+        compare(g, kind, 3.0),
+        compare(g, kind, 4.0),
+        compare(g, kind, 5.0),
+    )
     fr = g.math("SUBTRACT", 0.065, g.math("MULTIPLY", isBs, 0.025))
     fr = g.math("MULTIPLY", fr, g.math("SUBTRACT", 1.0, isP))
-    edge = g.math("MAXIMUM", g.math("MAXIMUM", g.math("LESS_THAN", X, fr), g.math("GREATER_THAN", X, g.math("SUBTRACT", ow, fr))),
-                  g.math("MAXIMUM", g.math("LESS_THAN", Y, fr), g.math("GREATER_THAN", Y, g.math("SUBTRACT", oh, fr))))
-    rail = g.math("MULTIPLY", g.math("LESS_THAN", g.math("ABSOLUTE", g.math("SUBTRACT", Y, g.math("MULTIPLY", oh, 0.5))), 0.035),
-                  g.math("SUBTRACT", 1.0, g.math("MAXIMUM", isBs, isP)))
+    edge = g.math(
+        "MAXIMUM",
+        g.math("MAXIMUM", g.math("LESS_THAN", X, fr), g.math("GREATER_THAN", X, g.math("SUBTRACT", ow, fr))),
+        g.math("MAXIMUM", g.math("LESS_THAN", Y, fr), g.math("GREATER_THAN", Y, g.math("SUBTRACT", oh, fr))),
+    )
+    rail = g.math(
+        "MULTIPLY",
+        g.math("LESS_THAN", g.math("ABSOLUTE", g.math("SUBTRACT", Y, g.math("MULTIPLY", oh, 0.5))), 0.035),
+        g.math("SUBTRACT", 1.0, g.math("MAXIMUM", isBs, isP)),
+    )
 
     def bar(coord, at_, hw=0.013):
         return g.math("LESS_THAN", g.math("ABSOLUTE", g.math("SUBTRACT", coord, at_)), hw)
-    munt = g.math("MAXIMUM", g.math("MAXIMUM", bar(X, g.math("MULTIPLY", ow, 1 / 3)), bar(X, g.math("MULTIPLY", ow, 2 / 3))),
-                  g.math("MAXIMUM", bar(Y, g.math("MULTIPLY", oh, 0.25)), bar(Y, g.math("MULTIPLY", oh, 0.75))))
+
+    munt = g.math(
+        "MAXIMUM",
+        g.math("MAXIMUM", bar(X, g.math("MULTIPLY", ow, 1 / 3)), bar(X, g.math("MULTIPLY", ow, 2 / 3))),
+        g.math("MAXIMUM", bar(Y, g.math("MULTIPLY", oh, 0.25)), bar(Y, g.math("MULTIPLY", oh, 0.75))),
+    )
     munt = g.math("MULTIPLY", munt, is6)
     paint_w = g.math("MAXIMUM", g.math("MAXIMUM", edge, rail), munt)
     # doors: all leaf, a lite in the top for about half of them
-    lite = g.math("MULTIPLY", g.math("MULTIPLY", g.math("GREATER_THAN", r_, 0.5), g.math("GREATER_THAN", Y, g.math("SUBTRACT", oh, 0.62))),
-                  g.math("MULTIPLY", g.math("LESS_THAN", Y, g.math("SUBTRACT", oh, 0.14)),
-                         g.math("MULTIPLY", g.math("GREATER_THAN", X, 0.2), g.math("LESS_THAN", X, g.math("SUBTRACT", ow, 0.2)))))
+    lite = g.math(
+        "MULTIPLY",
+        g.math("MULTIPLY", g.math("GREATER_THAN", r_, 0.5), g.math("GREATER_THAN", Y, g.math("SUBTRACT", oh, 0.62))),
+        g.math(
+            "MULTIPLY",
+            g.math("LESS_THAN", Y, g.math("SUBTRACT", oh, 0.14)),
+            g.math("MULTIPLY", g.math("GREATER_THAN", X, 0.2), g.math("LESS_THAN", X, g.math("SUBTRACT", ow, 0.2))),
+        ),
+    )
     paint_d = g.math("SUBTRACT", 1.0, lite)
     paint = g.mix(g.math("MAXIMUM", isD, isG), g.comb(paint_w, paint_w, paint_w), g.comb(paint_d, paint_d, paint_d))
     pl = g.new("ShaderNodeRGBToBW")
     g.put(pl.inputs[0], paint)
     paint = pl.outputs[0]
     # door and garage panels as relief
-    pan_d = g.math("MULTIPLY", isD, g.math("MULTIPLY", g.math("LESS_THAN", g.math("ABSOLUTE", g.math("SUBTRACT", X, g.math("MULTIPLY", ow, 0.5))), 0.04), 1.0))
-    pan_g = g.math("MULTIPLY", isG, g.math("LESS_THAN", g.math("FRACT", g.math("DIVIDE", Y, g.math("MULTIPLY", oh, 0.25))), 0.04))
+    pan_d = g.math(
+        "MULTIPLY",
+        isD,
+        g.math(
+            "MULTIPLY",
+            g.math("LESS_THAN", g.math("ABSOLUTE", g.math("SUBTRACT", X, g.math("MULTIPLY", ow, 0.5))), 0.04),
+            1.0,
+        ),
+    )
+    pan_g = g.math(
+        "MULTIPLY", isG, g.math("LESS_THAN", g.math("FRACT", g.math("DIVIDE", Y, g.math("MULTIPLY", oh, 0.25))), 0.04)
+    )
     relief = g.math("MAXIMUM", g.math("MAXIMUM", pan_d, pan_g), g.math("MULTIPLY", edge, g.math("MAXIMUM", isD, isG)))
     # paint BSDF
     pb = g.bsdf
@@ -1009,9 +1410,21 @@ def materials(G):
     g.put(wn.inputs["W"], g.math("MULTIPLY", r_, 7.31))
     r2 = wn.outputs["Value"]
     interior = g.mix(r2, lin("#14181b"), lin("#3a3f42"))
-    blind = g.math("MULTIPLY", g.math("GREATER_THAN", r_, 0.6), g.math("GREATER_THAN", Y, g.math("MULTIPLY", oh, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", r2, 0.55)))))
+    blind = g.math(
+        "MULTIPLY",
+        g.math("GREATER_THAN", r_, 0.6),
+        g.math("GREATER_THAN", Y, g.math("MULTIPLY", oh, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", r2, 0.55)))),
+    )
     blind = g.math("MULTIPLY", blind, g.math("SUBTRACT", 1.0, isD))
-    curtain = g.math("MULTIPLY", g.math("LESS_THAN", r_, 0.22), g.math("MAXIMUM", g.math("LESS_THAN", X, g.math("MULTIPLY", ow, 0.22)), g.math("GREATER_THAN", X, g.math("MULTIPLY", ow, 0.78))))
+    curtain = g.math(
+        "MULTIPLY",
+        g.math("LESS_THAN", r_, 0.22),
+        g.math(
+            "MAXIMUM",
+            g.math("LESS_THAN", X, g.math("MULTIPLY", ow, 0.22)),
+            g.math("GREATER_THAN", X, g.math("MULTIPLY", ow, 0.78)),
+        ),
+    )
     interior = g.mix(blind, interior, lin("#b8b0a2"))
     interior = g.mix(curtain, interior, g.mix(r2, lin("#8c7f6e"), lin("#d4cbbb")))
     g.put(gb.inputs["Base Color"], interior)
@@ -1028,10 +1441,22 @@ def materials(G):
 
 
 # ------------------------------------------------------------------ the designed cottage and the ghost
-SIDING_TEX = {"brick": 0, "lap": 1, "shingle": 1, "clapboard": 1, "stucco": 2, "stone": 3, "block": 4, "board": 6, "panel": 2}
+SIDING_TEX = {
+    "brick": 0,
+    "lap": 1,
+    "shingle": 1,
+    "clapboard": 1,
+    "stucco": 2,
+    "stone": 3,
+    "block": 4,
+    "board": 6,
+    "panel": 2,
+}
 ROOF_TEX = {"shingle": 0, "asphalt": 0, "slate": 1, "seam": 2, "metal": 2, "membrane": 3, "tile": 4}
-DESIGN_TO_MODEL = {"x": {"front": "front", "back": "back", "left": "left", "right": "right"},
-                   "y": {"front": "left", "back": "right", "right": "front", "left": "back"}}
+DESIGN_TO_MODEL = {
+    "x": {"front": "front", "back": "back", "left": "left", "right": "right"},
+    "y": {"front": "left", "back": "right", "right": "front", "left": "back"},
+}
 
 
 def ridge_along(ext):
@@ -1077,6 +1502,7 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
 
     def P2(a, b):
         return base + A * a + B * b
+
     ss = np.linspace(0, 1, 5)
     samp = [P2(s_ * L, t_ * Wd) for s_ in ss for t_ in ss]
     gv = H([p[0] for p in samp], [p[1] for p in samp])
@@ -1099,6 +1525,7 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
 
     def top(dd):
         return under(dd) + ROOF_T
+
     gable_top = under(Wd / 2)
     col = ext["colors"]
     sid = float(SIDING_TEX.get(col.get("sidingTex", "lap"), 1))
@@ -1107,7 +1534,16 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
     c_conc = lin("#b9b5ac")
     hs = Houses()
     Wb, Rb, Tb, Gb = hs.walls, hs.roofs, hs.trim, hs.glass
-    WA = {"col": c_wall, "col2": c_wall, "mlo": sid, "mup": sid, "split": 1e6, "floorz": -1e6, "fcol": c_conc, "rnd": 0.37}
+    WA = {
+        "col": c_wall,
+        "col2": c_wall,
+        "mlo": sid,
+        "mup": sid,
+        "split": 1e6,
+        "floorz": -1e6,
+        "fcol": c_conc,
+        "rnd": 0.37,
+    }
     walls = {
         "front": (L, lambda s_, t_, d_: (s_, -d_, t_), (0, -1)),
         "back": (L, lambda s_, t_, d_: (L - s_, Wd + d_, t_), (0, 1)),
@@ -1133,7 +1569,14 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
     # openings
     mp = DESIGN_TO_MODEL[ridge_along(ext)]
     ops = []
-    main_idx = next((i for i, q in enumerate(ext["openings"]) if q["wall"] == "front" and q["kind"] != "window" and q["sill"] < 0.3), 0)
+    main_idx = next(
+        (
+            i
+            for i, q in enumerate(ext["openings"])
+            if q["wall"] == "front" and q["kind"] != "window" and q["sill"] < 0.3
+        ),
+        0,
+    )
     for i, q in enumerate(ext["openings"]):
         wid = mp[q["wall"]]
         ln = walls[wid][0]
@@ -1148,7 +1591,18 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
         t1 = floor + q["sill"] + q["height"]
         if not (t1 > t0 + 0.2 and t1 < min(top_at(wid, s0), top_at(wid, s0 + width)) - 0.06):
             continue
-        ops.append({"wall": wid, "s0": s0, "s1": s0 + width, "t0": t0, "t1": t1, "door": door, "type": q.get("type", ""), "main": door and i == main_idx})
+        ops.append(
+            {
+                "wall": wid,
+                "s0": s0,
+                "s1": s0 + width,
+                "t0": t0,
+                "t1": t1,
+                "door": door,
+                "type": q.get("type", ""),
+                "main": door and i == main_idx,
+            }
+        )
     if not any(o["main"] for o in ops):
         for o in ops:
             if o["door"] and o["t0"] < floor + 0.3:
@@ -1163,14 +1617,18 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
 
         def c(a, b, z):
             return (o_[0] + A[0] * a + B[0] * b, o_[1] + A[1] * a + B[1] * b, grade + z)
-        fs = [([c(a0, b0, z1), c(a1, b0, z1), c(a1, b1, z1), c(a0, b1, z1)], (0, 0, 1)),
-              ([c(a0, b0, z0), c(a1, b0, z0), c(a1, b0, z1), c(a0, b0, z1)], dirw(0, -1)),
-              ([c(a1, b1, z0), c(a0, b1, z0), c(a0, b1, z1), c(a1, b1, z1)], dirw(0, 1)),
-              ([c(a0, b1, z0), c(a0, b0, z0), c(a0, b0, z1), c(a0, b1, z1)], dirw(-1, 0)),
-              ([c(a1, b0, z0), c(a1, b1, z0), c(a1, b1, z1), c(a1, b0, z1)], dirw(1, 0)),
-              ([c(a0, b0, z0), c(a0, b1, z0), c(a1, b1, z0), c(a1, b0, z0)], (0, 0, -1))]
+
+        fs = [
+            ([c(a0, b0, z1), c(a1, b0, z1), c(a1, b1, z1), c(a0, b1, z1)], (0, 0, 1)),
+            ([c(a0, b0, z0), c(a1, b0, z0), c(a1, b0, z1), c(a0, b0, z1)], dirw(0, -1)),
+            ([c(a1, b1, z0), c(a0, b1, z0), c(a0, b1, z1), c(a1, b1, z1)], dirw(0, 1)),
+            ([c(a0, b1, z0), c(a0, b0, z0), c(a0, b0, z1), c(a0, b1, z1)], dirw(-1, 0)),
+            ([c(a1, b0, z0), c(a1, b1, z0), c(a1, b1, z1), c(a1, b0, z1)], dirw(1, 0)),
+            ([c(a0, b0, z0), c(a0, b1, z0), c(a1, b1, z0), c(a1, b0, z0)], (0, 0, -1)),
+        ]
         for p, n_ in fs:
             buf.quad(p, n_, attrs, [(q_[0], q_[2]) for q_ in p] if uv else None)
+
     CONC = {"col": c_conc}
     TR = {"col": c_trim}
     bx(Tb, 0.02, L - 0.02, 0.02, Wd - 0.02, bottom, floor, CONC)
@@ -1183,16 +1641,34 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
             contour = [(0, z0), (Wd, z1), (Wd, eave), (Wd / 2, gable_top), (0, eave)]
         else:
             contour = [(0, z0), (ln, z1), (ln, top_at(wid, ln)), (0, top_at(wid, 0))]
-        holes = [[(o["s0"], o["t0"]), (o["s1"], o["t0"]), (o["s1"], o["t1"]), (o["s0"], o["t1"])] for o in ops if o["wall"] == wid]
+        holes = [
+            [(o["s0"], o["t0"]), (o["s1"], o["t0"]), (o["s1"], o["t1"]), (o["s0"], o["t1"])]
+            for o in ops
+            if o["wall"] == wid
+        ]
         tris = tess([contour] + holes)
         allp = contour + [p for h in holes for p in h]
         nn = dirw(*out)
         for t in tris:
-            Wb.tri([W3(*mapf(allp[i][0], allp[i][1], 0)[:2], allp[i][1]) for i in t], nn, WA, [(allp[i][0], allp[i][1] - z0 * 0) for i in t])
+            Wb.tri(
+                [W3(*mapf(allp[i][0], allp[i][1], 0)[:2], allp[i][1]) for i in t],
+                nn,
+                WA,
+                [(allp[i][0], allp[i][1] - z0 * 0) for i in t],
+            )
     # corner boards
     for a, b, sa, sb in ((0, 0, 1, 1), (L, 0, -1, 1), (L, Wd, -1, -1), (0, Wd, 1, -1)):
         ct = under(b) if form == "shed" else eave
-        bx(Tb, min(a - sa * 0.035, a + sa * 0.11), max(a - sa * 0.035, a + sa * 0.11), min(b - sb * 0.035, b + sb * 0.11), max(b - sb * 0.035, b + sb * 0.11), siding_at(a, b), ct, TR)
+        bx(
+            Tb,
+            min(a - sa * 0.035, a + sa * 0.11),
+            max(a - sa * 0.035, a + sa * 0.11),
+            min(b - sb * 0.035, b + sb * 0.11),
+            max(b - sb * 0.035, b + sb * 0.11),
+            siding_at(a, b),
+            ct,
+            TR,
+        )
     # openings: trim frame, then glass / door set back
     fw, fo, fi, inset = 0.075, 0.045, -0.13, -0.085
     door_xy, door_out, stair_reach = None, None, 1.5
@@ -1205,12 +1681,28 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
             return W3(a, b, z)
 
         def box_on(buf, s0, s1, t0, t1, d0, d1, attrs, mapf=mapf, out=out):
-            pts = [P(s0, t0, d0), P(s1, t0, d0), P(s1, t0, d1), P(s0, t0, d1), P(s0, t1, d0), P(s1, t1, d0), P(s1, t1, d1), P(s0, t1, d1)]
+            pts = [
+                P(s0, t0, d0),
+                P(s1, t0, d0),
+                P(s1, t0, d1),
+                P(s0, t0, d1),
+                P(s0, t1, d0),
+                P(s1, t1, d0),
+                P(s1, t1, d1),
+                P(s0, t1, d1),
+            ]
             alongv = dirw(*np.array(mapf(1, 0, 0)[:2]) - np.array(mapf(0, 0, 0)[:2]))
-            fcs = [((4, 5, 6, 7), (0, 0, 1)), ((0, 1, 2, 3), (0, 0, -1)), ((2, 3, 7, 6), dirw(*out)), ((0, 1, 5, 4), tuple(-x for x in dirw(*out))),
-                   ((1, 2, 6, 5), alongv), ((0, 3, 7, 4), tuple(-x for x in alongv))]
+            fcs = [
+                ((4, 5, 6, 7), (0, 0, 1)),
+                ((0, 1, 2, 3), (0, 0, -1)),
+                ((2, 3, 7, 6), dirw(*out)),
+                ((0, 1, 5, 4), tuple(-x for x in dirw(*out))),
+                ((1, 2, 6, 5), alongv),
+                ((0, 3, 7, 4), tuple(-x for x in alongv)),
+            ]
             for idx, n_ in fcs:
                 buf.quad([pts[i] for i in idx], n_, attrs)
+
         mid = (o["s0"] + o["s1"]) / 2
         ww, wh = o["s1"] - o["s0"], o["t1"] - o["t0"]
         on_ground = o["door"] and o["t0"] < floor + 0.3
@@ -1218,11 +1710,19 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
         box_on(Tb, o["s1"], o["s1"] + fw, o["t0"] - (0 if o["door"] else fw), o["t1"] + fw, fi, fo, TR)
         box_on(Tb, o["s0"], o["s1"], o["t1"], o["t1"] + fw, fi, fo, TR)
         typ = o["type"] or ""
-        glazed = o["door"] and (any(x in typ for x in ("slider", "french", "bifold", "glass", "double")) or not typ.startswith("door."))
+        glazed = o["door"] and (
+            any(x in typ for x in ("slider", "french", "bifold", "glass", "double")) or not typ.startswith("door.")
+        )
         if not o["door"]:
             box_on(Tb, o["s0"], o["s1"], o["t0"] - fw, o["t0"], fi, fo, TR)
             box_on(Tb, o["s0"] - fw - 0.04, o["s1"] + fw + 0.04, o["t0"] - fw - 0.045, o["t0"] - fw, fi, fo + 0.05, TR)
-            kind = 4.0 if typ == "window.grid" else 5.0 if typ in ("window.picture", "window.casement", "window.awning", "window.slider") else 0.0
+            kind = (
+                4.0
+                if typ == "window.grid"
+                else 5.0
+                if typ in ("window.picture", "window.casement", "window.awning", "window.slider")
+                else 0.0
+            )
             if typ in ("window.casement", "window.slider"):
                 nb = max(1, round(ww / 0.9))
                 for i in range(1, nb):
@@ -1241,18 +1741,47 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
         else:
             kind = 1.0
         gcol = c_trim if kind != 1.0 else lin("#3d4a52")
-        q = [P(o["s0"], o["t0"], inset), P(o["s1"], o["t0"], inset), P(o["s1"], o["t1"], inset), P(o["s0"], o["t1"], inset)]
-        Gb.quad(q, nn, {"col": gcol, "kind": kind, "rnd": 0.55 if kind == 1.0 else (mid * 0.37) % 1, "ow": ww, "oh": wh}, [(0, 0), (ww, 0), (ww, wh), (0, wh)])
+        q = [
+            P(o["s0"], o["t0"], inset),
+            P(o["s1"], o["t0"], inset),
+            P(o["s1"], o["t1"], inset),
+            P(o["s0"], o["t1"], inset),
+        ]
+        Gb.quad(
+            q,
+            nn,
+            {"col": gcol, "kind": kind, "rnd": 0.55 if kind == 1.0 else (mid * 0.37) % 1, "ow": ww, "oh": wh},
+            [(0, 0), (ww, 0), (ww, wh), (0, wh)],
+        )
         # reveal faces in the wall material
-        for (s_, nd) in ((o["s0"], 1), (o["s1"], -1)):
-            Wb.quad([P(s_, o["t0"], 0), P(s_, o["t0"], inset), P(s_, o["t1"], inset), P(s_, o["t1"], 0)],
-                    tuple(nd * x for x in dirw(*(np.array(mapf(1, 0, 0)[:2]) - np.array(mapf(0, 0, 0)[:2])))), WA,
-                    [(s_, o["t0"]), (s_ + 0.08, o["t0"]), (s_ + 0.08, o["t1"]), (s_, o["t1"])])
-        Wb.quad([P(o["s0"], o["t1"], 0), P(o["s0"], o["t1"], inset), P(o["s1"], o["t1"], inset), P(o["s1"], o["t1"], 0)], (0, 0, -1), WA,
-                [(o["s0"], o["t1"]), (o["s0"], o["t1"] + 0.08), (o["s1"], o["t1"] + 0.08), (o["s1"], o["t1"])])
+        for s_, nd in ((o["s0"], 1), (o["s1"], -1)):
+            Wb.quad(
+                [P(s_, o["t0"], 0), P(s_, o["t0"], inset), P(s_, o["t1"], inset), P(s_, o["t1"], 0)],
+                tuple(nd * x for x in dirw(*(np.array(mapf(1, 0, 0)[:2]) - np.array(mapf(0, 0, 0)[:2])))),
+                WA,
+                [(s_, o["t0"]), (s_ + 0.08, o["t0"]), (s_ + 0.08, o["t1"]), (s_, o["t1"])],
+            )
+        Wb.quad(
+            [P(o["s0"], o["t1"], 0), P(o["s0"], o["t1"], inset), P(o["s1"], o["t1"], inset), P(o["s1"], o["t1"], 0)],
+            (0, 0, -1),
+            WA,
+            [(o["s0"], o["t1"]), (o["s0"], o["t1"] + 0.08), (o["s1"], o["t1"] + 0.08), (o["s1"], o["t1"])],
+        )
         if on_ground:
             sw = max(2.5 * FT, ww / 2 + 0.25)
-            gfront = float(min(H(*[np.array([P(mid + dx, 0, dd)[i] for dx in (-sw, 0, sw) for dd in (0.3, 1.0)]) for i in (0, 1)]))) - grade
+            gfront = (
+                float(
+                    min(
+                        H(
+                            *[
+                                np.array([P(mid + dx, 0, dd)[i] for dx in (-sw, 0, sw) for dd in (0.3, 1.0)])
+                                for i in (0, 1)
+                            ]
+                        )
+                    )
+                )
+                - grade
+            )
             box_on(Tb, mid - sw, mid + sw, min(bottom, gfront - 0.2), floor - 0.03, 0.04, 0.04 + 3.5 * FT, CONC)
             # steps down to the ground in front, if it falls away
             zt, dd = floor - 0.03, 0.04 + 3.5 * FT
@@ -1285,29 +1814,66 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
             fc = np.mean(np.array(fp), axis=0)
             n_ = tuple(fc - cen)
             Tb.quad(fp, n_, TR)
+
     if form == "gable":
         for side in (0, 1):
+
             def bat(dd, side=side):
                 return dd if side == 0 else Wd - dd
-            slab([(a0, bat(-OH), under(-OH)), (a1, bat(-OH), under(-OH)), (a1, bat(Wd / 2), under(Wd / 2)), (a0, bat(Wd / 2), under(Wd / 2)),
-                  (a0, bat(-OH), top(-OH)), (a1, bat(-OH), top(-OH)), (a1, bat(Wd / 2), top(Wd / 2)), (a0, bat(Wd / 2), top(Wd / 2))])
+
+            slab(
+                [
+                    (a0, bat(-OH), under(-OH)),
+                    (a1, bat(-OH), under(-OH)),
+                    (a1, bat(Wd / 2), under(Wd / 2)),
+                    (a0, bat(Wd / 2), under(Wd / 2)),
+                    (a0, bat(-OH), top(-OH)),
+                    (a1, bat(-OH), top(-OH)),
+                    (a1, bat(Wd / 2), top(Wd / 2)),
+                    (a0, bat(Wd / 2), top(Wd / 2)),
+                ]
+            )
         cw = 0.11
         ce = top(Wd / 2 - cw)
-        sec = [(Wd / 2 - cw, ce - 0.01), (Wd / 2 - cw, ce + 0.02), (Wd / 2, ridge), (Wd / 2 + cw, ce + 0.02), (Wd / 2 + cw, ce - 0.01)]
+        sec = [
+            (Wd / 2 - cw, ce - 0.01),
+            (Wd / 2 - cw, ce + 0.02),
+            (Wd / 2, ridge),
+            (Wd / 2 + cw, ce + 0.02),
+            (Wd / 2 + cw, ce - 0.01),
+        ]
         for i in range(len(sec) - 1):
             (b0, z0), (b1, z1) = sec[i], sec[i + 1]
-            Rb.quad([W3(a0, b0, z0), W3(a1, b0, z0), W3(a1, b1, z1), W3(a0, b1, z1)], (*dirw(0, (b0 + b1) / 2 - Wd / 2)[:2], (z0 + z1) / 2 - ce), RA)
+            Rb.quad(
+                [W3(a0, b0, z0), W3(a1, b0, z0), W3(a1, b1, z1), W3(a0, b1, z1)],
+                (*dirw(0, (b0 + b1) / 2 - Wd / 2)[:2], (z0 + z1) / 2 - ce),
+                RA,
+            )
     elif form == "shed":
         b0, b1 = -OH, Wd + OH
-        slab([(a0, b0, under(b0)), (a1, b0, under(b0)), (a1, b1, under(b1)), (a0, b1, under(b1)),
-              (a0, b0, top(b0)), (a1, b0, top(b0)), (a1, b1, top(b1)), (a0, b1, top(b1))])
+        slab(
+            [
+                (a0, b0, under(b0)),
+                (a1, b0, under(b0)),
+                (a1, b1, under(b1)),
+                (a0, b1, under(b1)),
+                (a0, b0, top(b0)),
+                (a1, b0, top(b0)),
+                (a1, b1, top(b1)),
+                (a0, b1, top(b1)),
+            ]
+        )
     elif form == "hip":
         h = min(L, Wd) / 2
         zo, zr = top(-OH), top(h)
         c0, c1, c2, c3 = (a0, -OH), (a1, -OH), (a1, Wd + OH), (a0, Wd + OH)
         r0 = (h, Wd / 2) if L >= Wd else (L / 2, h)
         r1 = (L - h, Wd / 2) if L >= Wd else (L / 2, Wd - h)
-        fl = [[c0, c1, r1, r0], [c1, c2, r1], [c2, c3, r0, r1], [c3, c0, r0]] if L >= Wd else [[c0, c1, r0], [c1, c2, r1, r0], [c2, c3, r1], [c3, c0, r0, r1]]
+        fl = (
+            [[c0, c1, r1, r0], [c1, c2, r1], [c2, c3, r0, r1], [c3, c0, r0]]
+            if L >= Wd
+            else [[c0, c1, r0], [c1, c2, r1, r0], [c2, c3, r1], [c3, c0, r0, r1]]
+        )
         for fpts in fl:
             pts = [W3(p[0], p[1], zo if p in (c0, c1, c2, c3) else zr) for p in fpts]
             nt = _cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0]))
@@ -1327,18 +1893,43 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
             Tb.quad([W3(*p, zo - ROOF_T), W3(*q, zo - ROOF_T), W3(*q, zo), W3(*p, zo)], dirw(*out), TR)
     else:
         zt = eave + ROOF_T
-        slab([(a0, -OH, eave), (a1, -OH, eave), (a1, Wd + OH, eave), (a0, Wd + OH, eave),
-              (a0, -OH, zt), (a1, -OH, zt), (a1, Wd + OH, zt), (a0, Wd + OH, zt)])
+        slab(
+            [
+                (a0, -OH, eave),
+                (a1, -OH, eave),
+                (a1, Wd + OH, eave),
+                (a0, Wd + OH, eave),
+                (a0, -OH, zt),
+                (a1, -OH, zt),
+                (a1, Wd + OH, zt),
+                (a0, Wd + OH, zt),
+            ]
+        )
     hmats = mats if ghost is None else {k: ghost for k in mats}
     objs = hs.objects(coll, hmats)
     if door_xy is None:
         pp = W3(L / 2, 0, 0)
         door_xy, door_out, stair_reach = [pp[0], pp[1]], list(dirw(0, -1)[:2]), 1.5
     cen = P2(L / 2, Wd / 2)
-    facts = {"length_m": L, "width_m": Wd, "grade_m": grade, "low_m": low, "drop_m": grade - low, "eave_m": eave,
-             "ridge_m": ridge, "floor_m": floor, "corners": [[float(c[0]), float(c[1])] for c in corners],
-             "centre": [float(cen[0]), float(cen[1])], "door_xy": door_xy, "out": door_out, "A": [float(A[0]), float(A[1])],
-             "stair_reach_m": stair_reach, "designed": True, "roof_form": form, "openings": len(ops)}
+    facts = {
+        "length_m": L,
+        "width_m": Wd,
+        "grade_m": grade,
+        "low_m": low,
+        "drop_m": grade - low,
+        "eave_m": eave,
+        "ridge_m": ridge,
+        "floor_m": floor,
+        "corners": [[float(c[0]), float(c[1])] for c in corners],
+        "centre": [float(cen[0]), float(cen[1])],
+        "door_xy": door_xy,
+        "out": door_out,
+        "A": [float(A[0]), float(A[1])],
+        "stair_reach_m": stair_reach,
+        "designed": True,
+        "roof_form": form,
+        "openings": len(ops),
+    }
     return coll, facts, objs
 
 
@@ -1438,7 +2029,11 @@ def ghost_cottage(unit_ring_xy, H, height_ft, eave_ft):
         mp_ = m0 if np.hypot(*(p - m0)) < np.hypot(*(p - m1)) else m1
         mq_ = m1 if mp_ is m0 else m0
         n_ = tuple(((p + q) / 2 - c).tolist()) + (1.0,)
-        buf.quad([(*p, grade + eave), (*q, grade + eave), (*mq_, grade + ridge), (*mp_, grade + ridge)], n_, {"col": (1, 0, 0)})
+        buf.quad(
+            [(*p, grade + eave), (*q, grade + eave), (*mq_, grade + ridge), (*mp_, grade + ridge)],
+            n_,
+            {"col": (1, 0, 0)},
+        )
     ob = buf.obj("miss_ghost", gm, coll)
     ob.visible_shadow = False
     edges = ghost_edges([tuple(p) for p in r], grade, eave, ridge, coll=coll)
@@ -1446,7 +2041,21 @@ def ghost_cottage(unit_ring_xy, H, height_ft, eave_ft):
     corners = [[float(p[0]), float(p[1])] for p in r]
     la = (r[1] - r[0]) if e01 >= e12 else (r[2] - r[1])
     la = la / np.hypot(*la)
-    facts = {"length_m": float(max(e01, e12)), "width_m": float(min(e01, e12)), "grade_m": grade, "low_m": low, "drop_m": grade - low,
-             "eave_m": eave, "ridge_m": ridge, "floor_m": 0.0, "corners": corners, "centre": [float(c[0]), float(c[1])],
-             "door_xy": [float(c[0]), float(c[1])], "out": [float(-la[1]), float(la[0])], "A": [float(la[0]), float(la[1])], "stair_reach_m": 0.0, "ghost": True}
+    facts = {
+        "length_m": float(max(e01, e12)),
+        "width_m": float(min(e01, e12)),
+        "grade_m": grade,
+        "low_m": low,
+        "drop_m": grade - low,
+        "eave_m": eave,
+        "ridge_m": ridge,
+        "floor_m": 0.0,
+        "corners": corners,
+        "centre": [float(c[0]), float(c[1])],
+        "door_xy": [float(c[0]), float(c[1])],
+        "out": [float(-la[1]), float(la[0])],
+        "A": [float(la[0]), float(la[1])],
+        "stair_reach_m": 0.0,
+        "ghost": True,
+    }
     return coll, facts

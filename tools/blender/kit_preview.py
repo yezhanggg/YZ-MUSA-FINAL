@@ -37,7 +37,7 @@ def args():
     p.add_argument("--kit", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--samples", type=int, default=64)
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return p.parse_args(argv)
 
 
@@ -74,6 +74,7 @@ def wall_uv(tile):
             return (co.x / tile, co.y / tile)
         along = co.x if abs(n.y) > abs(n.x) else co.y
         return (along / tile, co.z / tile)
+
     return f
 
 
@@ -146,6 +147,7 @@ def roof(mats):
             s = (abs(co.y) / (D1 + EAVE_OH)) * slope_len  # 0 at the ridge, slope_len at the eave
             return (co.x / K.TILE["roof_seam"], s / K.TILE["roof_seam"])
         return (co.x, co.y)
+
     ob = mesh_obj("roof", verts, faces, [roof_m, trim_m], uvs, idx)
     return ob, ze + dz, ze
 
@@ -164,14 +166,26 @@ def main():
     mat = {m.name: m for m in bpy.data.materials}
 
     # cottage shell
-    box("plinth", W0 - 0.02, W1 + 0.02, D0 - 0.02, D1 + 0.02, -0.4, FLOOR, [mat["concrete"]], wall_uv(K.TILE["concrete"]))
+    box(
+        "plinth",
+        W0 - 0.02,
+        W1 + 0.02,
+        D0 - 0.02,
+        D1 + 0.02,
+        -0.4,
+        FLOOR,
+        [mat["concrete"]],
+        wall_uv(K.TILE["concrete"]),
+    )
     walls = box("walls", W0, W1, D0, D1, FLOOR, FLOOR + WALL_H, [mat["siding"]], wall_uv(K.TILE["siding"]))
     _ = walls
     rise = (D1 - D0) / 2 * math.tan(PITCH)
     ez = FLOOR + WALL_H
     for x, rev in ((W0, True), (W1, False)):  # gable triangles
         f = [(0, 1, 2)] if not rev else [(2, 1, 0)]
-        mesh_obj("gable", [(x, D0, ez), (x, D1, ez), (x, 0.0, ez + rise)], f, [mat["siding"]], wall_uv(K.TILE["siding"]))
+        mesh_obj(
+            "gable", [(x, D0, ez), (x, D1, ez), (x, 0.0, ez + rise)], f, [mat["siding"]], wall_uv(K.TILE["siding"])
+        )
     rf, top_eave, under_eave = roof([mat["roof_seam"], mat["trim_paint"]])
     _ = rf
 
@@ -187,7 +201,9 @@ def main():
     place(parts["gutter_profile"], "gutter", (W0 - RAKE_OH, ye - 0.025, top_eave), scale=(eave_len, 1, 1))
 
     # ground: lawn and a concrete walk to the stoop
-    mesh_obj("lawn", [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], [lawn_material()])
+    mesh_obj(
+        "lawn", [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], [lawn_material()]
+    )
     box("walk", -1.45, -0.35, -12.0, D0 - 1.56, -0.05, 0.02, [mat["concrete"]], wall_uv(K.TILE["concrete"]))
 
     # light: the kit's sky, sun from the south-west
@@ -228,8 +244,10 @@ def main():
     sc.camera = cam
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    shots = [(out, (6.8, -9.6, 1.7), (-0.2, 0.0, 2.0), 32),
-             (out.with_name(out.stem + "_detail.png"), (1.3, -5.2, 1.6), (-0.2, D0, 1.75), 40)]
+    shots = [
+        (out, (6.8, -9.6, 1.7), (-0.2, 0.0, 2.0), 32),
+        (out.with_name(out.stem + "_detail.png"), (1.3, -5.2, 1.6), (-0.2, D0, 1.75), 40),
+    ]
     for path, eye, look, lens in shots:
         cd.lens = lens
         cam.location = eye

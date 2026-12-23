@@ -19,7 +19,7 @@ WITH_LEAVES = False  # leaf-off, as in the PEMA photo (the leaf cards read as co
 
 def _lin(h):
     h = h.lstrip("#")
-    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
@@ -104,7 +104,7 @@ def _variant(seed: int, bark, leaf, coll):
             at = pts[min(4, int(round(t * 4)))]
             ang = math.radians(rng.uniform(25, 50))
             rot = Matrix.Rotation(rng.uniform(0, 2 * math.pi), 3, dd)
-            nd = (dd * math.cos(ang) + (rot @ perp(dd)) * math.sin(ang))
+            nd = dd * math.cos(ang) + (rot @ perp(dd)) * math.sin(ang)
             nd = (nd + Vector((0, 0, 0.25 if depth < 2 else 0.05))).normalized()
             branch(at, nd, length * rng.uniform(0.62, 0.78), r * (0.62 if depth < 3 else 0.55), depth + 1)
 
@@ -136,7 +136,9 @@ def _variant(seed: int, bark, leaf, coll):
             v = perp(u)
             w = u.cross(v)
             k = len(leaves_v)
-            leaves_v.extend([c - v * s - w * s * 0.6, c + v * s - w * s * 0.6, c + v * s + w * s * 0.6, c - v * s + w * s * 0.6])
+            leaves_v.extend(
+                [c - v * s - w * s * 0.6, c + v * s - w * s * 0.6, c + v * s + w * s * 0.6, c - v * s + w * s * 0.6]
+            )
             leaves_f.append((k, k + 1, k + 2, k + 3))
     lv = np.array([v[:] for v in leaves_v]) if leaves_v else np.zeros((0, 3))
     wood_ob = bpy.data.objects.new(f"tree{seed}_wood", me)

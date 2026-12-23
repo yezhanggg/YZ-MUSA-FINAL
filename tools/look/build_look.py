@@ -75,8 +75,20 @@ BASEMENT = {"full": ("full", True), "part": ("part", True), "crawl": ("crawl", F
 NONRES_CLASS = {"COMMERCIAL", "INDUSTRIAL", "GOVERNMENT", "UTILITIES"}
 
 COLS = [
-    "PARID", "CLASSDESC", "USEDESC", "STYLEDESC", "STORIES", "YEARBLT", "EXTFINISH_DESC", "ROOFDESC", "BASEMENTDESC",
-    "GRADEDESC", "CONDITIONDESC", "FINISHEDLIVINGAREA", "BEDROOMS", "ASOFDATE",
+    "PARID",
+    "CLASSDESC",
+    "USEDESC",
+    "STYLEDESC",
+    "STORIES",
+    "YEARBLT",
+    "EXTFINISH_DESC",
+    "ROOFDESC",
+    "BASEMENTDESC",
+    "GRADEDESC",
+    "CONDITIONDESC",
+    "FINISHEDLIVINGAREA",
+    "BEDROOMS",
+    "ASOFDATE",
 ]
 
 
@@ -165,7 +177,9 @@ def main(argv: list[str] | None = None) -> int:
     tracts: dict[str, list[tuple[str, str]]] = {}
     for f in lot_files(place_dir / "detail"):
         doc = json.load(gzip.open(f))
-        tracts[f.name.removesuffix(".json.gz")] = [(l["lot"]["id"], l["lot"].get("parcel_id") or "") for l in doc["lots"]]
+        tracts[f.name.removesuffix(".json.gz")] = [
+            (l["lot"]["id"], l["lot"].get("parcel_id") or "") for l in doc["lots"]
+        ]
     want = {p for rows in tracts.values() for _, p in rows if p}
 
     rows: dict[str, dict[str, str]] = {}

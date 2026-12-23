@@ -117,8 +117,16 @@ def export_web(trees: list[dict], lon0: float, lat0: float, unit_ring_ll, lot_id
         mx, my = frame.merc_of_local(t["x"], t["y"])
         lon = math.degrees(mx / D.R_EARTH)
         lat = math.degrees(2 * math.atan(math.exp(my / D.R_EARTH)) - math.pi / 2)
-        rows.append({"lon": round(lon, 7), "lat": round(lat, 7), "height": t["height"], "crown_r": t["crown_r"],
-                     "variant": i % N_WEB_VARIANTS, "rot": round(float(rng.uniform(0, 2 * math.pi)), 3)})
+        rows.append(
+            {
+                "lon": round(lon, 7),
+                "lat": round(lat, 7),
+                "height": t["height"],
+                "crown_r": t["crown_r"],
+                "variant": i % N_WEB_VARIANTS,
+                "rot": round(float(rng.uniform(0, 2 * math.pi)), 3),
+            }
+        )
     out.write_text(json.dumps({"version": 1, "lot_id": lot_id, "trees": rows}, separators=(",", ":")))
     return len(rows)
 
@@ -128,7 +136,9 @@ def web_from_cache(web_dir: Path, lot_id: str) -> int:
     side = json.loads((web_dir / f"{lot_id}.json").read_text())
     info = json.loads((CACHE / f"{lot_id}.json").read_text())
     lon0, lat0 = side["frame"]["origin_lonlat"]
-    return export_web(info["trees"], lon0, lat0, (side.get("adu") or {}).get("ring_lonlat"), lot_id, web_dir / f"{lot_id}.trees.json")
+    return export_web(
+        info["trees"], lon0, lat0, (side.get("adu") or {}).get("ring_lonlat"), lot_id, web_dir / f"{lot_id}.trees.json"
+    )
 
 
 def main(inp: str, outp: str) -> None:
@@ -178,7 +188,7 @@ def main(inp: str, outp: str) -> None:
     st = gpd.read_parquet(a["streets"]).to_crs(4326)
     lon_c, lat_c = frame.lon0, frame.lat0
     dl = (half + 50) / 111000.0
-    st = st.cx[lon_c - dl * 1.4:lon_c + dl * 1.4, lat_c - dl:lat_c + dl]
+    st = st.cx[lon_c - dl * 1.4 : lon_c + dl * 1.4, lat_c - dl : lat_c + dl]
     road = np.zeros(h * w, bool)
     for geom in st.geometry:
         c = np.array([frame.xy(x, y) for x, y in geom.coords])
@@ -193,18 +203,24 @@ def main(inp: str, outp: str) -> None:
     depth = ndimage.distance_transform_edt(ok) * px  # metres to the canopy edge
     placed = greedy_trunks(depth, lx, ly, allow=(np.abs(lx) <= half) & (np.abs(ly) <= half), cap=901)
     rng = np.random.default_rng(11)
-    trees = [{"x": round(x, 2), "y": round(y, 2), "crown_r": round(r, 2),
-              "height": round(float(np.clip(2.2 * r + rng.normal(0, 1.0), 8.0, 18.0)), 2)} for x, y, r, _ in placed]
+    trees = [
+        {
+            "x": round(x, 2),
+            "y": round(y, 2),
+            "crown_r": round(r, 2),
+            "height": round(float(np.clip(2.2 * r + rng.normal(0, 1.0), 8.0, 18.0)), 2),
+        }
+        for x, y, r, _ in placed
+    ]
     Path(outp).write_text(json.dumps({"trees": trees, "method": __doc__.split("Method: ")[1].strip()}))
     print(f"{len(trees)} trees")
-
 
 
 # ------------------------------------------------------------------ the whole place, in tiles
 TILE_Z = 16
 TILE_MAGIC = b"BHT1"
 TILE_REC = struct.Struct("<HHBBBB")  # x, y in the tile (1/65536, from the west and the north), height 0.1 m,
-                                     # crown radius 0.05 m, variant, turn (1/256 of a full turn)
+# crown radius 0.05 m, variant, turn (1/256 of a full turn)
 DRIVE = Path.home() / "musa-drive"
 COVER = DRIVE / "processed" / "{place}" / "cover_work" / "div7_3m_tta" / "tiles.vrt"  # Pittsburgh (render_lot.py)
 STREETS = DRIVE / "processed" / "{place}" / "streets.parquet"
@@ -230,8 +246,13 @@ def cover_source(place: str, run: str | None = None, drive: Path = DRIVE) -> dic
         return {"path": str(drive / rel), "tree": tree, "nodata": tuple(nodata), "name": name, "tiles": None}
     run = run or PLACE_RUNS.get(place, DEFAULT_RUN)
     work = drive / "processed" / place / "cover_work" / run
-    return {"path": str(work / "tiles.vrt"), "tree": TREE, "nodata": (255,), "name": f"model:{run}",
-            "tiles": str(work / "tiles")}
+    return {
+        "path": str(work / "tiles.vrt"),
+        "tree": TREE,
+        "nodata": (255,),
+        "name": f"model:{run}",
+        "tiles": str(work / "tiles"),
+    }
 
 
 def chunk_grid(width: int, height: int, tiles_dir: Path | None = None) -> list[tuple[int, int]]:
@@ -266,6 +287,7 @@ def place_buildings(place_dir: Path):
     import os
 
     from shapely.geometry import shape
+
     out = []
     for head in sorted(glob.glob(str(place_dir / "detail" / "*.json.gz"))):
         name = os.path.basename(head)
@@ -288,8 +310,10 @@ def _chunk(rc):
     from rasterio import features
     from rasterio.windows import Window
     from scipy import ndimage
+
     r, c = rc
     import rasterio
+
     if "src" not in _W:  # each worker opens the raster itself (no GDAL handle across the fork)
         _W["src"] = rasterio.open(_W["path"])
     src, bld, st = _W["src"], _W["bld"], _W["streets"]
@@ -326,6 +350,7 @@ def _chunk(rc):
 def _settle(a: np.ndarray) -> np.ndarray:
     """Across chunk edges: two trunks closer than 0.75 x their crowns -> keep the deeper (the same greedy order)."""
     from scipy.spatial import cKDTree
+
     order = np.argsort(-a[:, 3], kind="stable")
     a = a[order]
     pairs = cKDTree(a[:, :2]).query_pairs(REACH, output_type="ndarray")
@@ -345,8 +370,9 @@ def _settle(a: np.ndarray) -> np.ndarray:
     return a[~gone]
 
 
-def place_trees(place: str, lots_dir: Path, workers: int = 8, out_dir: Path | None = None,
-                run: str | None = None) -> dict:
+def place_trees(
+    place: str, lots_dir: Path, workers: int = 8, out_dir: Path | None = None, run: str | None = None
+) -> dict:
     """Trees for a whole place, written as tiles: <lots_dir>/<place>/trees/{z}/{x}/{y}.bin plus index.json. Rules
     applied: the place-wide ones (off every building of the place's lot records, 3 m either side of every street
     centreline). The lot's own rules (the cottage box and a band, the buildable area) are the reader's: the browser
@@ -357,6 +383,7 @@ def place_trees(place: str, lots_dir: Path, workers: int = 8, out_dir: Path | No
     import geopandas as gpd
     import rasterio
     from shapely import STRtree, box
+
     t0 = time.time()
     place_dir = lots_dir / place
     cov = cover_source(place, run)
@@ -370,8 +397,15 @@ def place_trees(place: str, lots_dir: Path, workers: int = 8, out_dir: Path | No
     st = gpd.read_parquet(str(STREETS).format(place=place)).to_crs(src.crs).geometry.buffer(3.0 / unit)
     print(f"{len(blds)} buildings, {len(st)} streets ({time.time() - t0:.0f} s)")
     bg, sg = list(blds.values), list(st.values)
-    _W.update(path=cov["path"], bld=(STRtree(bg), bg), streets=(STRtree(sg), sg), box=box, tree=cov["tree"],
-              nodata=cov["nodata"], unit=unit)
+    _W.update(
+        path=cov["path"],
+        bld=(STRtree(bg), bg),
+        streets=(STRtree(sg), sg),
+        box=box,
+        tree=cov["tree"],
+        nodata=cov["nodata"],
+        unit=unit,
+    )
     chunks = chunk_grid(src.width, src.height, Path(cov["tiles"]) if cov["tiles"] else None)
     with mp.get_context("fork").Pool(workers) as pool:
         res = pool.map(_chunk, chunks, chunksize=1)
@@ -382,6 +416,7 @@ def place_trees(place: str, lots_dir: Path, workers: int = 8, out_dir: Path | No
     valid = sum(r[1][0] for r in res)
     print(f"{n_raw} trunks, {len(a)} after the chunk edges ({time.time() - t0:.0f} s)")
     from pyproj import Transformer
+
     lon, lat = Transformer.from_crs(src.crs, 4326, always_xy=True).transform(a[:, 0] / unit, a[:, 1] / unit)
     rng = np.random.default_rng(23)
     r_ = a[:, 2]
@@ -389,16 +424,26 @@ def place_trees(place: str, lots_dir: Path, workers: int = 8, out_dir: Path | No
     variant = rng.integers(0, N_WEB_VARIANTS, len(a))
     rot = rng.integers(0, 256, len(a))
     out = out_dir or (place_dir / "trees")
-    info = write_tiles(out, lon, lat, height, r_, variant, rot,
-                       meta={"place": place, "cover": cov["name"], "cover_pixels": int(valid),
-                             "seconds": round(time.time() - t0)})
-    print(f"{info['count']} trees in {len(info['tiles'])} tiles, {info['bytes'] / 1e6:.1f} MB ({time.time() - t0:.0f} s)")
+    info = write_tiles(
+        out,
+        lon,
+        lat,
+        height,
+        r_,
+        variant,
+        rot,
+        meta={"place": place, "cover": cov["name"], "cover_pixels": int(valid), "seconds": round(time.time() - t0)},
+    )
+    print(
+        f"{info['count']} trees in {len(info['tiles'])} tiles, {info['bytes'] / 1e6:.1f} MB ({time.time() - t0:.0f} s)"
+    )
     return info
 
 
 def write_tiles(out: Path, lon, lat, height, crown_r, variant, rot, meta: dict | None = None) -> dict:
     """Write the tree tiles and index.json (old tiles removed). Returns the index."""
     import shutil
+
     fx, fy = _merc_tile(lon, lat)
     tx, ty = np.floor(fx).astype(np.int64), np.floor(fy).astype(np.int64)
     qx = np.clip(np.floor((fx - tx) * 65536), 0, 65535).astype(np.uint16)
@@ -426,13 +471,24 @@ def write_tiles(out: Path, lon, lat, height, crown_r, variant, rot, meta: dict |
         total += len(body)
     lon_a, lat_a = np.asarray(lon), np.asarray(lat)
     index = {
-        "version": 1, "format": "BHT1", "z": TILE_Z, "count": int(len(qx)), "bytes": total,
-        "bbox": [round(float(lon_a.min()), 5), round(float(lat_a.min()), 5), round(float(lon_a.max()), 5), round(float(lat_a.max()), 5)] if len(qx) else None,
+        "version": 1,
+        "format": "BHT1",
+        "z": TILE_Z,
+        "count": int(len(qx)),
+        "bytes": total,
+        "bbox": [
+            round(float(lon_a.min()), 5),
+            round(float(lat_a.min()), 5),
+            round(float(lon_a.max()), 5),
+            round(float(lat_a.max()), 5),
+        ]
+        if len(qx)
+        else None,
         "record": "8-byte header 'BHT1' + uint32 count, then per tree (little-endian): uint16 x, uint16 y (position in the "
-                  "tile, 1/65536 of its width from the west and from the north edge), uint8 height (0.1 m), uint8 crown "
-                  "radius (0.05 m), uint8 variant, uint8 turn (1/256 of a full turn)",
+        "tile, 1/65536 of its width from the west and from the north edge), uint8 height (0.1 m), uint8 crown "
+        "radius (0.05 m), uint8 variant, uint8 turn (1/256 of a full turn)",
         "rules": "off every building of the place's lot records and 3 m either side of every street centreline; the lot's own "
-                 "rules (the tested cottage and a band, the buildable area) are applied by the reader",
+        "rules (the tested cottage and a band, the buildable area) are applied by the reader",
         "method": __doc__.split("Method: ")[1].strip(),
         **(meta or {}),
         "tiles": tiles,
@@ -463,19 +519,31 @@ def read_tiles(trees_dir: Path, west: float, south: float, east: float, north: f
             for i in range(n):
                 qx, qy, qh, qr, v, t = TILE_REC.unpack_from(b, 8 + i * TILE_REC.size)
                 lo, la = _tile_lonlat(x + (qx + 0.5) / 65536, y + (qy + 0.5) / 65536, z)
-                out.append({"lon": float(lo), "lat": float(la), "height": qh / 10, "crown_r": qr / 20, "variant": v,
-                            "rot": t / 256 * 2 * math.pi})
+                out.append(
+                    {
+                        "lon": float(lo),
+                        "lat": float(la),
+                        "height": qh / 10,
+                        "crown_r": qr / 20,
+                        "variant": v,
+                        "rot": t / 256 * 2 * math.pi,
+                    }
+                )
     return out
+
 
 if __name__ == "__main__":
     if sys.argv[1] == "--place":
         import argparse
+
         ap = argparse.ArgumentParser(prog="lot_trees.py --place")
         ap.add_argument("place")
         ap.add_argument("--lots-dir", default=str(DRIVE / "lots"))
         ap.add_argument("--workers", type=int, default=8)
         ap.add_argument("--out", default=None, help="tile folder (default <lots-dir>/<place>/trees)")
-        ap.add_argument("--run", default=None, help="land cover model run (cover_work/<run>) instead of the place's own")
+        ap.add_argument(
+            "--run", default=None, help="land cover model run (cover_work/<run>) instead of the place's own"
+        )
         o = ap.parse_args(sys.argv[2:])
         place_trees(o.place, Path(o.lots_dir), o.workers, Path(o.out) if o.out else None, o.run)
     elif sys.argv[1] == "--web":

@@ -94,8 +94,16 @@ def as_neighbour(b: dict) -> dict:
     if ring[0] != ring[-1]:
         ring.append(list(ring[0]))
     role = "main" if b.get("cls") == "R" else "other"  # non-residential: flat roof when large (render_lot.buildings)
-    return {"lot_id": None, "id": f"ctx:{b['id']}", "role": role, "source": "context", "cls": b.get("cls"),
-            "height_ft": height_ft(b), "height_source": "record" if b.get("h") else "class_default", "ring": ring}
+    return {
+        "lot_id": None,
+        "id": f"ctx:{b['id']}",
+        "role": role,
+        "source": "context",
+        "cls": b.get("cls"),
+        "height_ft": height_ft(b),
+        "height_source": "record" if b.get("h") else "class_default",
+        "ring": ring,
+    }
 
 
 def scene_tracts(nb: list[dict], tract_of: dict, own_tract: str) -> list[str]:
@@ -190,7 +198,12 @@ def build(place: str, drive: Path = DRIVE, z: int = Z) -> dict:
         pin = str(row["PIN"])
         count[pin] = count.get(pin, 0) + 1
         hv = float(h.get(i, 0.0))
-        rec = {"id": f"{pin}:{count[pin] - 1}", "cls": (row.get("CLASS") or "").strip(), "h": round(hv, 1) if hv > 0 else 0, "r": ring}
+        rec = {
+            "id": f"{pin}:{count[pin] - 1}",
+            "cls": (row.get("CLASS") or "").strip(),
+            "h": round(hv, 1) if hv > 0 else 0,
+            "r": ring,
+        }
         x, y = tile_of(row["cen"].x, row["cen"].y, z)
         tiles.setdefault(f"{x}/{y}", []).append(rec)
     for k, recs in tiles.items():
@@ -198,12 +211,19 @@ def build(place: str, drive: Path = DRIVE, z: int = Z) -> dict:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps({"b": recs}, separators=(",", ":")))
     n = sum(len(v) for v in tiles.values())
-    ix = {"version": 1, "z": z, "count": n, "tiles": sorted(tiles),
-          "source": f"raw/{place}/footprints_county.gpkg (PIN not a lot, not demolished); heights buildings_elevation, footprints_msft",
-          "record": "tile {b: [{id: '<PIN>:<n>', cls: county class, h: height ft (0 = none on file), r: [[lon, lat], ...] open ring}]}, by centre"}
+    ix = {
+        "version": 1,
+        "z": z,
+        "count": n,
+        "tiles": sorted(tiles),
+        "source": f"raw/{place}/footprints_county.gpkg (PIN not a lot, not demolished); heights buildings_elevation, footprints_msft",
+        "record": "tile {b: [{id: '<PIN>:<n>', cls: county class, h: height ft (0 = none on file), r: [[lon, lat], ...] open ring}]}, by centre",
+    }
     (out_dir / "index.json").write_text(json.dumps(ix, indent=1))
     with_h = sum(1 for v in tiles.values() for b in v if b["h"])
-    print(f"{place}: {n0} footprints on no lot -> {n} context buildings in {len(tiles)} tiles, {with_h} with a height on file")
+    print(
+        f"{place}: {n0} footprints on no lot -> {n} context buildings in {len(tiles)} tiles, {with_h} with a height on file"
+    )
     return ix
 
 

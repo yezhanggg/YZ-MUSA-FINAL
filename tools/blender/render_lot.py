@@ -79,12 +79,16 @@ def args():
     p.add_argument("--cache", default=str(DRIVE / "cache" / "render_tiles"))
     p.add_argument("--quick", action="store_true", help="small fast test render into the review folder only")
     p.add_argument("--save-blend", action="store_true")
-    p.add_argument("--top", type=float, default=0.0, help="debug: straight-down orthographic view this many metres wide")
-    p.add_argument("--design", default=None, help="a Design Studio file (.design.json) for this lot: build the designed cottage")
+    p.add_argument(
+        "--top", type=float, default=0.0, help="debug: straight-down orthographic view this many metres wide"
+    )
+    p.add_argument(
+        "--design", default=None, help="a Design Studio file (.design.json) for this lot: build the designed cottage"
+    )
     p.add_argument("--reach", type=float, default=BUILDING_RADIUS, help="metres around the lot built from house specs")
     p.add_argument("--plain-houses", action="store_true", help="old plain extrusions instead of the house specs")
     p.add_argument("--tag", default="", help="suffix for the output names (e.g. a design still beside the plain one)")
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return p.parse_args(argv)
 
 
@@ -125,7 +129,7 @@ def decode_tile(path, cache: Path) -> np.ndarray:
             continue
         s = n >> lev
         oy, ox = (y - (py << lev)) * s, (x - (px << lev)) * s
-        part = b[oy:oy + s, ox:ox + s].astype(np.float32)
+        part = b[oy : oy + s, ox : ox + s].astype(np.float32)
         t = (np.arange(n) + 0.5) / n * s - 0.5  # bilinear upsample to a full tile
         i0 = np.clip(np.floor(t).astype(int), 0, s - 1)
         i1 = np.clip(i0 + 1, 0, s - 1)
@@ -272,7 +276,15 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
     # detail texture: the photo is 11 cm a pixel and the near ground is seen at about 1.5 cm a pixel, so add fine
     # grain (grass, leaf litter, gravel) that the photo cannot hold, as a small multiplier around 1
     obj = tc.outputs["Object"]
-    grain = g.smooth(0.3, 0.7, g.math("ADD", g.math("MULTIPLY", g.noise(obj, 9.0, 6.0, 0.65), 0.6), g.math("MULTIPLY", g.noise(obj, 38.0, 3.0, 0.6), 0.4)))
+    grain = g.smooth(
+        0.3,
+        0.7,
+        g.math(
+            "ADD",
+            g.math("MULTIPLY", g.noise(obj, 9.0, 6.0, 0.65), 0.6),
+            g.math("MULTIPLY", g.noise(obj, 38.0, 3.0, 0.6), 0.4),
+        ),
+    )
     col = g.mix(1.0, col, g.mix(grain, (0.86, 0.86, 0.86, 1), (1.12, 1.12, 1.1, 1)), "MULTIPLY")
     # leaf litter at the 3-5 cm scale everywhere (the lot band adds its own, stronger): a colour per Voronoi cell,
     # about +-15 %, on dark unpaved ground only (fades out above luminance 0.12-0.25, paving and roofs)
@@ -284,7 +296,9 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
     clum = g.new("ShaderNodeRGBToBW")
     g.put(clum.inputs[0], col)
     lw = g.math("SUBTRACT", 1.0, g.smooth(0.12, 0.25, clum.outputs[0]))
-    col = g.mix(lw, col, g.mix(1.0, col, g.mix(lcs.outputs[0], (0.82, 0.82, 0.85, 1), (1.16, 1.12, 1.02, 1)), "MULTIPLY"))
+    col = g.mix(
+        lw, col, g.mix(1.0, col, g.mix(lcs.outputs[0], (0.82, 0.82, 0.85, 1), (1.16, 1.12, 1.02, 1)), "MULTIPLY")
+    )
     sep = g.new("ShaderNodeSeparateColor")
     g.put(sep.inputs[0], col)
     green = g.smooth(0.0, 0.04, g.math("SUBTRACT", sep.outputs[1], g.math("MAXIMUM", sep.outputs[0], sep.outputs[2])))
@@ -296,7 +310,11 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
     g.put(sp.inputs[0], col)
     R_, G_, B_ = sp.outputs[0], sp.outputs[1], sp.outputs[2]
     mag = g.math("MAXIMUM", g.math("SUBTRACT", g.math("MULTIPLY", g.math("ADD", R_, B_), 0.5), G_), 0.0)
-    lum0 = g.math("ADD", g.math("ADD", g.math("MULTIPLY", R_, 0.2126), g.math("MULTIPLY", G_, 0.7152)), g.math("MULTIPLY", B_, 0.0722))
+    lum0 = g.math(
+        "ADD",
+        g.math("ADD", g.math("MULTIPLY", R_, 0.2126), g.math("MULTIPLY", G_, 0.7152)),
+        g.math("MULTIPLY", B_, 0.0722),
+    )
     shade = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smooth(0.03, 0.2, lum0)), mag)
     cc = g.new("ShaderNodeCombineColor")
     g.put(cc.inputs[0], g.math("SUBTRACT", R_, g.math("MULTIPLY", shade, 0.35)))
@@ -309,8 +327,13 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
         aimg, (ax0, ax1, ay0, ay1) = avg
         atex = g.new("ShaderNodeTexImage", interpolation="Linear", extension="EXTEND")
         atex.image = aimg
-        g.put(atex.inputs["Vector"], g.comb(g.math("DIVIDE", g.math("SUBTRACT", X, ax0), ax1 - ax0),
-                                            g.math("DIVIDE", g.math("SUBTRACT", Y, ay0), ay1 - ay0)))
+        g.put(
+            atex.inputs["Vector"],
+            g.comb(
+                g.math("DIVIDE", g.math("SUBTRACT", X, ax0), ax1 - ax0),
+                g.math("DIVIDE", g.math("SUBTRACT", Y, ay0), ay1 - ay0),
+            ),
+        )
         acol = atex.outputs["Color"]
         alum = g.new("ShaderNodeRGBToBW")
         g.put(alum.inputs[0], acol)
@@ -333,7 +356,9 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
         mp.inputs["Scale"].default_value = (1.0, 7.0, 1.0)
         mp.inputs["Rotation"].default_value = (0, 0, 0.6)
         g.put(mp.inputs["Vector"], obj)
-        straw = g.mix(g.smooth(0.3, 0.7, g.noise(mp.outputs[0], 28.0, 4.0, 0.6)), (0.7, 0.72, 0.6, 1), (1.35, 1.3, 1.0, 1))
+        straw = g.mix(
+            g.smooth(0.3, 0.7, g.noise(mp.outputs[0], 28.0, 4.0, 0.6)), (0.7, 0.72, 0.6, 1), (1.35, 1.3, 1.0, 1)
+        )
         grassy = g.smooth(0.42, 0.62, g.noise(obj, 0.6, 3.0, 0.5))
         pattern = g.mix(grassy, litter, straw)
         # base: the photo's local average, lifted toward dry winter tones; patches of olive-grey matted grass,
@@ -406,8 +431,22 @@ def photo_material(name, layers, sat=1.04, gain=1.0, avg=None):
 
 
 # Pittsburgh walls: worn red and brown brick, buff brick, painted and vinyl siding (sRGB, kept muted)
-FACADES = ["#7d6355", "#86705f", "#6e5a4f", "#a39a8b", "#b8b0a1", "#9b9890", "#c6c0b2", "#8a857c", "#a8957a", "#726458",
-           "#b1aa9c", "#857767", "#93806b", "#c0b9aa"]
+FACADES = [
+    "#7d6355",
+    "#86705f",
+    "#6e5a4f",
+    "#a39a8b",
+    "#b8b0a1",
+    "#9b9890",
+    "#c6c0b2",
+    "#8a857c",
+    "#a8957a",
+    "#726458",
+    "#b1aa9c",
+    "#857767",
+    "#93806b",
+    "#c0b9aa",
+]
 
 
 def facade_material():
@@ -456,7 +495,11 @@ def facade_material():
     # shading point, so a window is either drawn complete or not at all (no frame slivers at wall ends or eaves)
     uc = g.math("ABSOLUTE", g.math("MULTIPLY", g.math("FLOOR", g.math("ADD", uu, 0.5)), bayw))
     vc = g.math("ADD", g.math("MULTIPLY", g.math("ADD", g.math("FLOOR", vv), 0.54), 3.0), 0.35)
-    band = g.math("MULTIPLY", g.math("GREATER_THAN", vc, 1.8), g.math("LESS_THAN", g.math("ADD", vc, 0.9), g.math("SUBTRACT", hgt, 0.4)))
+    band = g.math(
+        "MULTIPLY",
+        g.math("GREATER_THAN", vc, 1.8),
+        g.math("LESS_THAN", g.math("ADD", vc, 0.9), g.math("SUBTRACT", hgt, 0.4)),
+    )
     edge_ok = g.math("LESS_THAN", g.math("ADD", uc, 0.75), g.math("DIVIDE", wl, 2.0))
     ok = g.math("MULTIPLY", g.math("MULTIPLY", band, edge_ok), g.math("GREATER_THAN", wl, 2.4))
     win = g.math("MULTIPLY", g.math("MULTIPLY", inx, iny), ok)
@@ -464,13 +507,21 @@ def facade_material():
     iny2 = g.math("MULTIPLY", g.math("GREATER_THAN", flo, 0.28), g.math("LESS_THAN", flo, 0.80))
     frame = g.math("MAXIMUM", g.math("SUBTRACT", g.math("MULTIPLY", g.math("MULTIPLY", inx2, iny2), ok), win), 0.0)
     # glass: dark interior with blinds / curtains in some windows, lighter toward the top (sky reflection)
-    blind = g.math("MULTIPLY", g.math("GREATER_THAN", cellr, 0.62), g.math("GREATER_THAN", flo, g.math("SUBTRACT", 0.78, g.math("MULTIPLY", cellr, 0.35))))
+    blind = g.math(
+        "MULTIPLY",
+        g.math("GREATER_THAN", cellr, 0.62),
+        g.math("GREATER_THAN", flo, g.math("SUBTRACT", 0.78, g.math("MULTIPLY", cellr, 0.35))),
+    )
     glass = g.mix(cellr, srgb("#2a3035"), srgb("#454c50"))
     glass = g.mix(blind, glass, srgb("#b9b2a4"))
     # recess: the head of each window in shadow, a light sill under it
     head = g.math("MULTIPLY", win, g.math("GREATER_THAN", flo, 0.71))
     glass = g.mix(head, glass, srgb("#15191c"))
-    sill = g.math("MULTIPLY", g.math("MULTIPLY", inx2, ok), g.math("MULTIPLY", g.math("GREATER_THAN", flo, 0.255), g.math("LESS_THAN", flo, 0.30)))
+    sill = g.math(
+        "MULTIPLY",
+        g.math("MULTIPLY", inx2, ok),
+        g.math("MULTIPLY", g.math("GREATER_THAN", flo, 0.255), g.math("LESS_THAN", flo, 0.30)),
+    )
     col = g.mix(frame, base, srgb("#d8d2c6"))
     col = g.mix(sill, col, srgb("#cfc9bc"))
     col = g.mix(win, col, glass)
@@ -482,8 +533,11 @@ def facade_material():
     mp.inputs["Scale"].default_value = (1.4, 1.4, 0.07)
     g.put(mp.inputs["Vector"], obj)
     streak = g.smooth(0.45, 0.75, g.noise(mp.outputs[0], 1.0, 3.0))
-    dark = g.math("MULTIPLY", g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", 1.0, foot), 0.3), g.math("MULTIPLY", streak, 0.08)),
-                  g.math("SUBTRACT", 1.0, win))
+    dark = g.math(
+        "MULTIPLY",
+        g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", 1.0, foot), 0.3), g.math("MULTIPLY", streak, 0.08)),
+        g.math("SUBTRACT", 1.0, win),
+    )
     col = g.mix(dark, col, srgb("#3b342c"))
     g.put(g.bsdf.inputs["Base Color"], col)
     g.put(g.bsdf.inputs["Roughness"], g.math("ADD", g.math("MULTIPLY", win, -0.75), 0.86))
@@ -597,6 +651,7 @@ def roof_colour(sample, ring):
     px = sample(cx + (gx[inside] - cx) * 0.7, cy + (gy[inside] - cy) * 0.7)  # sRGB 0..1
     c = np.median(px, axis=0)
     import colorsys
+
     h, s, v = colorsys.rgb_to_hsv(*c)
     s = min(s, 0.16) if not (0.0 <= h <= 0.11 or h >= 0.95) else min(s, 0.28)  # only red-browns keep some colour
     v = float(np.clip(v * 0.9, 0.17, 0.52))
@@ -731,6 +786,7 @@ def buildings(blds, frame, H, roof_mat, wall_mat, sample=None, skip_inside=None)
 
         def xy(s, t):
             return (cx + ux * s - uy * t, cy + uy * s + ux * t)
+
         # the outline with points added where it crosses the ridge line (gable ends)
         pts = clean
         if form == "gable":
@@ -743,6 +799,7 @@ def buildings(blds, frame, H, roof_mat, wall_mat, sample=None, skip_inside=None)
                     k = tp / (tp - tq)
                     pts.append((p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k))
         if form == "gable":
+
             def ztop(p):
                 return top - abs(st(p)[1]) * slope
         elif form == "hip":
@@ -751,8 +808,10 @@ def buildings(blds, frame, H, roof_mat, wall_mat, sample=None, skip_inside=None)
             def ztop(p):
                 return eave
         else:
+
             def ztop(p):
                 return top
+
         # walls
         for i in range(len(pts)):
             p, q = pts[i], pts[(i + 1) % len(pts)]
@@ -778,6 +837,7 @@ def buildings(blds, frame, H, roof_mat, wall_mat, sample=None, skip_inside=None)
             ruv.append(uvs)
             rcol.append(col)
             rflat.append(flat)
+
         if form == "flat":
             add_face([(x, y, top) for x, y in clean], [(x, y) for x, y in clean], 1.0)
         elif form == "gable":
@@ -804,6 +864,7 @@ def buildings(blds, frame, H, roof_mat, wall_mat, sample=None, skip_inside=None)
                 s_ = (x - cx) * ux + (y - cy) * uy
                 s_ = max(-ext, min(ext, s_))
                 return (cx + ux * s_, cy + uy * s_)
+
             rp = [ridge_pt(x, y) for x, y in clean]
             outer = []
             for (x, y), (rx, ry) in zip(clean, rp):
@@ -818,10 +879,14 @@ def buildings(blds, frame, H, roof_mat, wall_mat, sample=None, skip_inside=None)
                 ri, rj = rp[i], rp[j]
                 ea = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
                 if math.hypot(ri[0] - rj[0], ri[1] - rj[1]) < 0.02:
-                    add_face([(a_[0], a_[1], ze), (b_[0], b_[1], ze), (ri[0], ri[1], top)], [(0, sl), (ea, sl), (ea / 2, 0)])
+                    add_face(
+                        [(a_[0], a_[1], ze), (b_[0], b_[1], ze), (ri[0], ri[1], top)], [(0, sl), (ea, sl), (ea / 2, 0)]
+                    )
                 else:
-                    add_face([(a_[0], a_[1], ze), (b_[0], b_[1], ze), (rj[0], rj[1], top), (ri[0], ri[1], top)],
-                             [(0, sl), (ea, sl), (ea, 0), (0, 0)])
+                    add_face(
+                        [(a_[0], a_[1], ze), (b_[0], b_[1], ze), (rj[0], rj[1], top), (ri[0], ri[1], top)],
+                        [(0, sl), (ea, sl), (ea, 0), (0, 0)],
+                    )
         kept += 1
     coll = bpy.data.collections.new("buildings")
     bpy.context.scene.collection.children.link(coll)
@@ -865,7 +930,7 @@ def lot_line(ring, H, mat, width=0.09, lift=0.035):
         a, b, c = pts[i - 1], pts[i], pts[(i + 1) % m]
         d1 = Vector((b[0] - a[0], b[1] - a[1])).normalized()
         d2 = Vector((c[0] - b[0], c[1] - b[1])).normalized()
-        t = (d1 + d2)
+        t = d1 + d2
         t = t.normalized() if t.length > 1e-6 else d1
         nrm = Vector((t.y, -t.x))  # outward for a counter-clockwise ring
         cos = max(0.35, nrm.dot(Vector((d1.y, -d1.x))))
@@ -948,6 +1013,7 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
 
     def top(d):
         return under(d) + ROOF_T
+
     gable_top = under(W / 2)
     # local (a, b, z) -> world
     Mw = Matrix(((A.x, B.x, 0, base.x), (A.y, B.y, 0, base.y), (0, 0, 1, grade), (0, 0, 0, 1)))
@@ -971,13 +1037,23 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
         return ob
 
     def boxv(a0, a1, b0, b1, z0, z1):
-        v = [(a0, b0, z0), (a1, b0, z0), (a1, b1, z0), (a0, b1, z0), (a0, b0, z1), (a1, b0, z1), (a1, b1, z1), (a0, b1, z1)]
+        v = [
+            (a0, b0, z0),
+            (a1, b0, z0),
+            (a1, b1, z0),
+            (a0, b1, z0),
+            (a0, b0, z1),
+            (a1, b0, z1),
+            (a1, b1, z1),
+            (a0, b1, z1),
+        ]
         f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
         return v, f
 
     def box_uv(tile):
         def f(v, pi):
             return (v[0] / tile + v[1] / tile * 0.37, v[2] / tile + v[1] / tile * 0.61)
+
         return f
 
     def side_uv(tile, faces_axis):
@@ -987,6 +1063,7 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
                 return (v[0] / tile, v[1] / tile)
             along = v[0] if ax == "b" else v[1]
             return (along / tile, v[2] / tile)
+
         return f
 
     # walk-out rule, as cottageMesh.ts (WALK_OUT_M): on each wall the siding runs down to 0.3 m above the ground at
@@ -997,24 +1074,51 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
     v, f = boxv(0.02, L - 0.02, 0.02, W - 0.02, bottom, floor)
     mesh("plinth", v, f, [mats["concrete"]], box_uv(K.TILE["concrete"]))
     # walls with gable ends
-    v = [(0, 0, side_z[0]), (L, 0, side_z[1]), (L, W, side_z[2]), (0, W, side_z[3]), (0, 0, eave), (L, 0, eave), (L, W, eave), (0, W, eave),
-         (0, W / 2, gable_top), (L, W / 2, gable_top)]
+    v = [
+        (0, 0, side_z[0]),
+        (L, 0, side_z[1]),
+        (L, W, side_z[2]),
+        (0, W, side_z[3]),
+        (0, 0, eave),
+        (L, 0, eave),
+        (L, W, eave),
+        (0, W, eave),
+        (0, W / 2, gable_top),
+        (L, W / 2, gable_top),
+    ]
     f = [(0, 1, 5, 4), (1, 2, 6, 9, 5), (2, 3, 7, 6), (3, 0, 4, 8, 7)]
     axis = ["b", "a", "b", "a"]
     mesh("walls", v, f, [mats["siding"]], side_uv(K.TILE["siding"], axis))
     # corner boards, down to the siding bottom at that corner
     cb, cp = 0.11, 0.035
     for k_, (a, b, sa, sb) in enumerate(((0, 0, 1, 1), (L, 0, -1, 1), (L, W, -1, -1), (0, W, 1, -1))):
-        v, f = boxv(min(a - sa * cp, a + sa * cb), max(a - sa * cp, a + sa * cb), min(b - sb * cp, b + sb * cb), max(b - sb * cp, b + sb * cb), side_z[k_], eave)
+        v, f = boxv(
+            min(a - sa * cp, a + sa * cb),
+            max(a - sa * cp, a + sa * cb),
+            min(b - sb * cp, b + sb * cb),
+            max(b - sb * cp, b + sb * cb),
+            side_z[k_],
+            eave,
+        )
         mesh("corner_board", v, f, [mats["trim_paint"]])
     # roof: two slabs, top = roof_seam (u along the eave, v down the slope from the ridge), other faces trim
     a0, a1 = -OVERHANG, L + OVERHANG
     for side in (0, 1):
+
         def bat(d, side=side):
             return d if side == 0 else W - d
+
         d0, d1 = -OVERHANG, W / 2
-        v = [(a0, bat(d0), under(d0)), (a1, bat(d0), under(d0)), (a1, bat(d1), under(d1)), (a0, bat(d1), under(d1)),
-             (a0, bat(d0), top(d0)), (a1, bat(d0), top(d0)), (a1, bat(d1), top(d1)), (a0, bat(d1), top(d1))]
+        v = [
+            (a0, bat(d0), under(d0)),
+            (a1, bat(d0), under(d0)),
+            (a1, bat(d1), under(d1)),
+            (a0, bat(d1), under(d1)),
+            (a0, bat(d0), top(d0)),
+            (a1, bat(d0), top(d0)),
+            (a1, bat(d1), top(d1)),
+            (a0, bat(d1), top(d1)),
+        ]
         f = [(4, 5, 6, 7), (0, 3, 2, 1), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
         if side == 1:
             f = [tuple(reversed(x)) for x in f]
@@ -1026,6 +1130,7 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
                 s = (W / 2 - d) / (W / 2 - d0) * slope
                 return (vv[0] / K.TILE["roof_seam"], s / K.TILE["roof_seam"])
             return (vv[0], vv[2])
+
         mesh(f"roof_{side}", v, f, [mats["roof_seam"], mats["trim_paint"]], ruv, [0, 1, 1, 1, 1, 1])
     # ridge cap
     v, f = boxv(a0, a1, W / 2 - 0.09, W / 2 + 0.09, top(W / 2) - 0.02, ridge)
@@ -1064,12 +1169,14 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
     if g_front < floor - 0.9:
         v, f = boxv(door_s - 0.7, door_s + 0.7, -1.0, 0.0, g_front - 0.2, floor - 0.85)
         mesh("stoop_base", v, f, [mats["concrete"]], box_uv(K.TILE["concrete"]))
+
     # walk-out stair: on falling ground the kit's two steps (to 0.36 m below the floor, ending 1.56 m out) would end
     # in the air. Fill under them and carry the flight on in concrete (same 0.18 m risers, 0.28 m treads) until the
     # next step would meet the ground; at most 16 more steps.
     def g_under(b0, b1):
         pts = [W3(door_s + dx, bb, 0) for dx in (-0.7, 0, 0.7) for bb in (b0, (b0 + b1) / 2, b1)]
         return float(min(H([p.x for p in pts], [p.y for p in pts]))) - grade
+
     stair_reach = 1.56
     g_steps = g_under(-1.56, -1.0)
     if g_steps < floor - 0.9:
@@ -1099,15 +1206,28 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
             p, X, Y = W3(a0, -OVERHANG, top(-OVERHANG)), A, B
         else:
             p, X, Y = W3(a1, W + OVERHANG, top(-OVERHANG)), -A, -B
-        Mf = Matrix(((X.x, Y.x, 0, p.x), (X.y, Y.y, 0, p.y), (0, 0, 1, p.z), (0, 0, 0, 1))) @ Matrix.Diagonal((eave_len, 1, 1, 1))
+        Mf = Matrix(((X.x, Y.x, 0, p.x), (X.y, Y.y, 0, p.y), (0, 0, 1, p.z), (0, 0, 0, 1))) @ Matrix.Diagonal(
+            (eave_len, 1, 1, 1)
+        )
         place_part(parts["fascia_profile"], "fascia", Mf, coll)
         Mg = Matrix.Translation(-Y.to_3d() * 0.025) @ Mf
         place_part(parts["gutter_profile"], "gutter", Mg, coll)
-    facts = {"length_m": L, "width_m": W, "grade_m": grade, "low_m": low, "drop_m": grade - low, "eave_m": eave,
-             "ridge_m": ridge, "floor_m": floor, "corners": [list(c) for c in corners],
-             "centre": list(base + A * (L / 2) + B * (W / 2)),
-             "door_xy": list(W3(door_s, 0, 0))[:2], "out": [out.x, out.y], "A": [A.x, A.y],
-             "stair_reach_m": stair_reach}
+    facts = {
+        "length_m": L,
+        "width_m": W,
+        "grade_m": grade,
+        "low_m": low,
+        "drop_m": grade - low,
+        "eave_m": eave,
+        "ridge_m": ridge,
+        "floor_m": floor,
+        "corners": [list(c) for c in corners],
+        "centre": list(base + A * (L / 2) + B * (W / 2)),
+        "door_xy": list(W3(door_s, 0, 0))[:2],
+        "out": [out.x, out.y],
+        "A": [A.x, A.y],
+        "stair_reach_m": stair_reach,
+    }
     return coll, facts
 
 
@@ -1119,8 +1239,15 @@ def sky_world(info):
 
 def calibrate_world(sc) -> float:
     """Radiance of a white floor under the world alone (E / pi), from a tiny render (as Pixel Axon)."""
-    keep = (sc.camera, sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples, sc.view_settings.view_transform,
-            sc.view_settings.exposure, sc.render.use_compositing)
+    keep = (
+        sc.camera,
+        sc.render.resolution_x,
+        sc.render.resolution_y,
+        sc.cycles.samples,
+        sc.view_settings.view_transform,
+        sc.view_settings.exposure,
+        sc.render.use_compositing,
+    )
     me = bpy.data.meshes.new("calib")
     me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)])
     fl = bpy.data.objects.new("calib", me)
@@ -1161,8 +1288,15 @@ def calibrate_world(sc) -> float:
         o.hide_render = False
     bpy.data.objects.remove(fl)
     bpy.data.objects.remove(cam)
-    (sc.camera, sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples, sc.view_settings.view_transform,
-     sc.view_settings.exposure, sc.render.use_compositing) = keep
+    (
+        sc.camera,
+        sc.render.resolution_x,
+        sc.render.resolution_y,
+        sc.cycles.samples,
+        sc.view_settings.view_transform,
+        sc.view_settings.exposure,
+        sc.render.use_compositing,
+    ) = keep
     sc.render.image_settings.file_format = "PNG"
     return val
 
@@ -1231,6 +1365,7 @@ def camera(sc, view, T: Vector, long_dir, rect_corners, sun_plan):
         v = Vector(p) - T
         need = max(abs(v.dot(right)) / th, abs(v.dot(up)) / tv) - v.dot(fwd)
         dist = max(dist, need)
+
     # Re-aim: keep the camera on that ray but tighten the frame. Find the smallest distance at which the corners,
     # centred by turning the view (yaw and pitch only), fit the FOV with 3 % to spare.
     def aim(d):
@@ -1255,6 +1390,7 @@ def camera(sc, view, T: Vector, long_dir, rect_corners, sun_plan):
             f = (f + r_ * mx + u_ * my).normalized()
         ok = (max(xs) - min(xs)) <= 2 * th * 0.97 and (max(ys) - min(ys)) <= 2 * tv * 0.97
         return f if ok else None
+
     lo, hi = 1.0, dist * 1.05
     while aim(hi) is None:
         hi *= 1.2
@@ -1272,7 +1408,12 @@ def camera(sc, view, T: Vector, long_dir, rect_corners, sun_plan):
         u_ = r_.cross(fwd)
         for q in rect_corners:
             v = Vector(q) - P
-            print("  corner", tuple(round(c, 1) for c in q), round(v.dot(r_) / v.dot(fwd) / th, 2), round(v.dot(u_) / v.dot(fwd) / tv, 2))
+            print(
+                "  corner",
+                tuple(round(c, 1) for c in q),
+                round(v.dot(r_) / v.dot(fwd) / th, 2),
+                round(v.dot(u_) / v.dot(fwd) / tv, 2),
+            )
     loc = T + D3 * dist
     cd = bpy.data.cameras.new("cam")
     cd.sensor_fit = "VERTICAL"
@@ -1299,6 +1440,7 @@ def compositor(sc, haze_rgb, haze_amount=0.3, vignette=0.07):
 
     def pick(socks, name, typ=None):
         return next(s for s in socks if s.name == name and (typ is None or s.type == typ))
+
     fac = N("ShaderNodeMath")
     fac.operation = "MULTIPLY"
     Lk(rl.outputs["Mist"], fac.inputs[0])
@@ -1368,13 +1510,17 @@ def write_web(master: Path, web: Path, size):
     """WebP for the app: Pillow if this machine has it, else cwebp, else Blender."""
     web.parent.mkdir(parents=True, exist_ok=True)
     py = shutil.which("python3")
-    code = ("import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');"
-            "im=im.resize((int(sys.argv[3]),int(sys.argv[4])),Image.LANCZOS);im.save(sys.argv[2],'WEBP',quality=86,method=6)")
+    code = (
+        "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');"
+        "im=im.resize((int(sys.argv[3]),int(sys.argv[4])),Image.LANCZOS);im.save(sys.argv[2],'WEBP',quality=86,method=6)"
+    )
     if py and subprocess.run([py, "-c", code, str(master), str(web), str(size[0]), str(size[1])]).returncode == 0:
         return
     cw = shutil.which("cwebp") or "/usr/local/bin/cwebp"
     if os.path.exists(cw):
-        subprocess.run([cw, "-q", "86", "-m", "6", "-resize", str(size[0]), str(size[1]), str(master), "-o", str(web)], check=True)
+        subprocess.run(
+            [cw, "-q", "86", "-m", "6", "-resize", str(size[0]), str(size[1]), str(master), "-o", str(web)], check=True
+        )
         return
     raise RuntimeError("no WebP writer (install Pillow or cwebp)")
 
@@ -1427,6 +1573,7 @@ def garden_path(facts, house, lot_ring, H, mat, width=0.9):
             if abs(v.dot(A)) < half_l and abs(v.dot(B)) < half_w:
                 return True
         return False
+
     pts = [p0, ph]
     if hits_cottage(p0, ph):
         side = 1 if (ph - cc).dot(A) > 0 else -1
@@ -1492,7 +1639,7 @@ def trees_from_tiles(tiles_dir, rec, facts, frame):
     keep = (bg.get("today") or {}).get("keep") or ((rec.get("buildable") or {}).get("today") or {}).get("keep")
     polys = []
     if isinstance(keep, dict) and keep.get("type") in ("Polygon", "MultiPolygon"):
-        for poly in ([keep["coordinates"]] if keep["type"] == "Polygon" else keep["coordinates"]):
+        for poly in [keep["coordinates"]] if keep["type"] == "Polygon" else keep["coordinates"]:
             polys.append([frame.ring(r) for r in poly])
     trees = []
     for t in raw:
@@ -1540,8 +1687,18 @@ def trees_for(lot_id, rec, nb, facts, frame, lon0, lat0, H, cam_xyz, lots_dir=DR
             for poly in polys:
                 excl.append(frame.ring(poly[0]))
         inp = cache / f"{lot_id}_in.json"
-        inp.write_text(json.dumps({"lon0": lon0, "lat0": lat0, "half_m": INNER_HALF, "cover": str(vrt), "streets": str(streets),
-                                   "exclude": [[list(p) for p in e] for e in excl]}))
+        inp.write_text(
+            json.dumps(
+                {
+                    "lon0": lon0,
+                    "lat0": lat0,
+                    "half_m": INNER_HALF,
+                    "cover": str(vrt),
+                    "streets": str(streets),
+                    "exclude": [[list(p) for p in e] for e in excl],
+                }
+            )
+        )
         r = subprocess.run([py, str(HERE / "lot_trees.py"), str(inp), str(out)], capture_output=True, text=True)
         if r.returncode != 0:
             print("  trees failed:", r.stderr[-1500:])
@@ -1556,8 +1713,12 @@ def trees_for(lot_id, rec, nb, facts, frame, lon0, lat0, H, cam_xyz, lots_dir=DR
     B_ = Vector((-A_.y, A_.x))
     hl_, hw_ = facts["length_m"] / 2, facts["width_m"] / 2
     cam = cam_xyz
-    targets = [Vector((*(cc + A_ * sa * hl_ + B_ * sb * hw_), facts["grade_m"] + zz)) for sa in (-1, 0, 1) for sb in (-1, 0, 1)
-               for zz in (facts["eave_m"], facts["ridge_m"])]
+    targets = [
+        Vector((*(cc + A_ * sa * hl_ + B_ * sb * hw_), facts["grade_m"] + zz))
+        for sa in (-1, 0, 1)
+        for sb in (-1, 0, 1)
+        for zz in (facts["eave_m"], facts["ridge_m"])
+    ]
     mains_ = [b for b in rec["buildings"] if b.get("polygon") and b.get("role") == "main"]
     if mains_:
         mb = max(mains_, key=lambda b: abs(signed_area(frame.ring(D._outer(b["polygon"])))))
@@ -1629,6 +1790,7 @@ def main():
 
     def H(x, y):
         return H_abs(x, y) - z0
+
     print(f"  terrain z{pm.h['maxz']}: {grid.shape}, target ground {z0:.1f} m")
 
     sc = K.reset()
@@ -1656,7 +1818,9 @@ def main():
         # (cached beside the mosaic; the raw mosaic stays as fetched)
         lifted = key.with_name(key.stem + "_lift.png")
         if not lifted.exists():
-            bpy.data.images.remove(image_from_array("lift_tmp", D.shade_lift(decode_file(key), D.tile_px_m(frame, z)), lifted))
+            bpy.data.images.remove(
+                image_from_array("lift_tmp", D.shade_lift(decode_file(key), D.tile_px_m(frame, z)), lifted)
+            )
         if fine is None:
             fine = (decode_file(key), bounds)  # unlifted, for the roof colours
             fine_z = z
@@ -1674,7 +1838,9 @@ def main():
                 bw = D._box1d(D._box1d(a0, 2, 0), 2, 1)
                 bw = D._box1d(D._box1d(bw, 2, 0), 2, 1)
                 out = a0 + 0.7 * (a0 - bl) + 0.45 * (bl - bw)
-                bpy.data.images.remove(image_from_array("sharp_tmp", np.clip(out + 0.5, 0, 255).astype(np.uint8), sharp))
+                bpy.data.images.remove(
+                    image_from_array("sharp_tmp", np.clip(out + 0.5, 0, 255).astype(np.uint8), sharp)
+                )
             bpy.data.images.remove(img)
             img = bpy.data.images.load(str(sharp))
             img.colorspace_settings.name = "sRGB"
@@ -1704,6 +1870,7 @@ def main():
         c = np.clip(((np.asarray(x) - x0) / (x1 - x0) * ww).astype(int), 0, ww - 1)
         r = np.clip(((y1 - np.asarray(y)) / (y1 - y0) * hh).astype(int), 0, hh - 1)
         return arr[r, c].astype(np.float64) / 255.0
+
     ground = ground_mesh(H, photo)
     lot_band(ground, frame.ring(lot_ring_ll), 15.0)
 
@@ -1733,23 +1900,37 @@ def main():
         hobjs = hs.objects(hcoll, HB.materials(G))
         house_objs = list(hobjs.values())
         # buildings the specs do not cover (beyond the reach, or a tract that failed): the old plain extrusions
-        cents = np.array([[sum(p[0] for p in r_) / len(r_), sum(p[1] for p in r_) / len(r_)] for r_ in spec_rings]) if spec_rings else np.zeros((0, 2))
+        cents = (
+            np.array([[sum(p[0] for p in r_) / len(r_), sum(p[1] for p in r_) / len(r_)] for r_ in spec_rings])
+            if spec_rings
+            else np.zeros((0, 2))
+        )
 
         def covered(clean):
             cx_ = sum(p[0] for p in clean) / len(clean)
             cy_ = sum(p[1] for p in clean) / len(clean)
-            if any(point_in(cx_, cy_, r_) for r_ in spec_rings if abs(r_[0][0] - cx_) < 60 and abs(r_[0][1] - cy_) < 60):
+            if any(
+                point_in(cx_, cy_, r_) for r_ in spec_rings if abs(r_[0][0] - cx_) < 60 and abs(r_[0][1] - cy_) < 60
+            ):
                 return True
             return bool(len(cents)) and float(np.min(np.hypot(cents[:, 0] - cx_, cents[:, 1] - cy_))) < 1.5
+
         walls, roofs = buildings(nb, frame, H, roof_material(), facade_material(), sample, skip_inside=covered)
-        house_info = {**hs.counts, "specs": len(specs), "tracts": [tract_of[a.lot]] + tracts, "build_s": round(time.time() - t_h, 1)}
+        house_info = {
+            **hs.counts,
+            "specs": len(specs),
+            "tracts": [tract_of[a.lot]] + tracts,
+            "build_s": round(time.time() - t_h, 1),
+        }
         print(f"  houses from specs: {house_info}")
 
     lot_ring = frame.ring(lot_ring_ll)
     # camera: target at ground height; long side of the lot's minimum-area rectangle, pointing from the main house
     # toward the cottage (the camera stands at the backyard end, so the house does not hide the cottage)
     centre, ld, hl, hs = D.min_area_rect(lot_ring)
-    mains = [frame.ring(D._outer(b["polygon"])) for b in rec["buildings"] if b.get("polygon") and b.get("role") == "main"]
+    mains = [
+        frame.ring(D._outer(b["polygon"])) for b in rec["buildings"] if b.get("polygon") and b.get("role") == "main"
+    ]
     if mains:
         hp = max(mains, key=lambda r: abs(signed_area(r)))
         hx, hy = sum(p[0] for p in hp) / len(hp), sum(p[1] for p in hp) / len(hp)
@@ -1774,8 +1955,10 @@ def main():
             rc.append((x, y, max(float(H(x, y)), 0.0)))  # no lower than the ground at T (downhill margins)
     # the main house, roof included, stays in frame too
     if mains:
-        hh = max((b for b in rec["buildings"] if b.get("polygon") and b.get("role") == "main"),
-                 key=lambda b: abs(signed_area(frame.ring(D._outer(b["polygon"])))))
+        hh = max(
+            (b for b in rec["buildings"] if b.get("polygon") and b.get("role") == "main"),
+            key=lambda b: abs(signed_area(frame.ring(D._outer(b["polygon"])))),
+        )
         ztop = float(np.median(H([p[0] for p in hp], [p[1] for p in hp]))) + D.building_height_ft(hh) * FT
         rc += [(p[0], p[1], ztop) for p in hp]
     res = (int(a.res[0] * 1.5), int(a.res[1] * 1.5))
@@ -1784,7 +1967,9 @@ def main():
     sx_, sy_, sz_ = view["sun"]["dir"]
     sun_plan = Vector((sx_, -sz_)).normalized()
     cam, dist, cam_dir = camera(sc, view, T, ld, rc, sun_plan)
-    print(f"  camera {tuple(round(v, 1) for v in cam.location)}, distance {dist:.1f} m, lot {2 * hl:.1f} x {2 * hs:.1f} m")
+    print(
+        f"  camera {tuple(round(v, 1) for v in cam.location)}, distance {dist:.1f} m, lot {2 * hl:.1f} x {2 * hs:.1f} m"
+    )
 
     # cottage (door on the long wall that faces the camera)
     parts, kmats, info = import_kit()
@@ -1810,7 +1995,12 @@ def main():
     cott_obs = [o for o in ccoll.objects]
     tree_obs = list(tree_coll.objects) if tree_coll else []
     # trees stay out of the photo-sun blockers: the leaf-off photo already shows their shadows on the ground
-    d_sun, E = light(sc, view, [ground], [o for o in cott_obs if o.visible_shadow] + [walls, roofs] + house_objs + ([path] if path else []))
+    d_sun, E = light(
+        sc,
+        view,
+        [ground],
+        [o for o in cott_obs if o.visible_shadow] + [walls, roofs] + house_objs + ([path] if path else []),
+    )
     sky_rad = calibrate_world(sc)
     full = E * max(d_sun.z, 0) / math.pi + sky_rad
     ev = math.log2(0.92 / full) + view.get("exposure", {}).get("ev", 0.0)
@@ -1868,40 +2058,90 @@ def main():
         "place": a.place,
         "rendered": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
         "image": {"web": f"{a.place}/renders/{a.lot}.webp", "size": list(a.res), "master_size": list(res)},
-        "frame": {"origin_lonlat": [lon0, lat0], "axes": "local metres, x east, y north, z up; z = 0 at the ground under the origin",
-                  "ground_m_above_sea": round(z0, 2), "projection": "web mercator scaled by cos(origin latitude)"},
-        "camera": {"target": [0, 0, 0], "location": [round(v, 3) for v in cam.location], "distance_m": round(dist, 2),
-                   "plan_direction_from_target": [round(cam_dir[0], 4), round(cam_dir[1], 4)],
-                   "long_side_dir": [round(ld[0], 4), round(ld[1], 4)], **view["camera"]},
+        "frame": {
+            "origin_lonlat": [lon0, lat0],
+            "axes": "local metres, x east, y north, z up; z = 0 at the ground under the origin",
+            "ground_m_above_sea": round(z0, 2),
+            "projection": "web mercator scaled by cos(origin latitude)",
+        },
+        "camera": {
+            "target": [0, 0, 0],
+            "location": [round(v, 3) for v in cam.location],
+            "distance_m": round(dist, 2),
+            "plan_direction_from_target": [round(cam_dir[0], 4), round(cam_dir[1], 4)],
+            "long_side_dir": [round(ld[0], 4), round(ld[1], 4)],
+            **view["camera"],
+        },
         "sun": {**view["sun"], "blender_dir_to_sun": [round(v, 4) for v in d_sun]},
         "exposure_ev": round(ev, 3),
-        "render": {"engine": "Cycles (Metal GPU)", "samples": sc.cycles.samples, "adaptive_threshold": 0.01,
-                   "denoiser": "OpenImageDenoise, prefilter accurate, quality high", "view_transform": "Khronos PBR Neutral",
-                   "build_s": round(t_build, 1), "render_s": round(t_render, 1)},
-        "adu": {"type": "detached_new", "scenario": adu["scenario"], "status": adu["status"], "fits": unit["fits"],
-                "where": unit["where"], "ring_lonlat": unit["ring"], "width_ft": unit["width_ft"], "depth_ft": unit["depth_ft"],
-                "angle_deg": unit["angle_deg"], "stories": unit["stories"], "height_ft": unit["height_ft"], "eave_ft": unit["eave_ft"],
-                "footprint_m": [round(facts["length_m"], 3), round(facts["width_m"], 3)],
-                "plinth_drop_m": round(facts["drop_m"], 2), "centre_local_m": [round(ccen[0], 2), round(ccen[1], 2)],
-                "fields": "app siteData(lot, DEFAULT_UNIT, unitVerdict(lot, unitInput(DEFAULT_UNIT, 'today'))).unit "
-                          "(tools/blender/adu_box.mts); eave from cottage.ts eaveFt"},
+        "render": {
+            "engine": "Cycles (Metal GPU)",
+            "samples": sc.cycles.samples,
+            "adaptive_threshold": 0.01,
+            "denoiser": "OpenImageDenoise, prefilter accurate, quality high",
+            "view_transform": "Khronos PBR Neutral",
+            "build_s": round(t_build, 1),
+            "render_s": round(t_render, 1),
+        },
+        "adu": {
+            "type": "detached_new",
+            "scenario": adu["scenario"],
+            "status": adu["status"],
+            "fits": unit["fits"],
+            "where": unit["where"],
+            "ring_lonlat": unit["ring"],
+            "width_ft": unit["width_ft"],
+            "depth_ft": unit["depth_ft"],
+            "angle_deg": unit["angle_deg"],
+            "stories": unit["stories"],
+            "height_ft": unit["height_ft"],
+            "eave_ft": unit["eave_ft"],
+            "footprint_m": [round(facts["length_m"], 3), round(facts["width_m"], 3)],
+            "plinth_drop_m": round(facts["drop_m"], 2),
+            "centre_local_m": [round(ccen[0], 2), round(ccen[1], 2)],
+            "fields": "app siteData(lot, DEFAULT_UNIT, unitVerdict(lot, unitInput(DEFAULT_UNIT, 'today'))).unit "
+            "(tools/blender/adu_box.mts); eave from cottage.ts eaveFt",
+        },
         "buildings": len(nb),
         "houses": house_info,
-        "design": ({"file": Path(a.design).name, "exterior": ext, "ring_lonlat": ext_ring, "own_size": adu.get("exterior_own_size"),
-                    "fits": adu.get("exterior_fits")} if ext else None),
-        "drawn_as": "ghost (does not fit: see-through red box, no finished cottage)" if miss else "designed cottage" if ext else "kit cottage",
+        "design": (
+            {
+                "file": Path(a.design).name,
+                "exterior": ext,
+                "ring_lonlat": ext_ring,
+                "own_size": adu.get("exterior_own_size"),
+                "fits": adu.get("exterior_fits"),
+            }
+            if ext
+            else None
+        ),
+        "drawn_as": "ghost (does not fit: see-through red box, no finished cottage)"
+        if miss
+        else "designed cottage"
+        if ext
+        else "kit cottage",
         "credits": {
-            "aerial": "PEMA 2021-2023 orthoimagery via PASDA (Pennsylvania Spatial Data Access)" if "pema" in sources else None,
+            "aerial": "PEMA 2021-2023 orthoimagery via PASDA (Pennsylvania Spatial Data Access)"
+            if "pema" in sources
+            else None,
             "aerial_fallback": "Esri World Imagery" if "esri" in sources else None,
             "terrain": "USGS 3D Elevation Program (3DEP) 1 m DEM, public domain",
             "buildings": "City of Pittsburgh / Allegheny County building footprints, Microsoft building footprints (ODbL) where the city has none",
-            "houses": ("houses from the app's house generator (houseGen.ts): wall and roof materials, style, storeys and year from "
-                       "Allegheny County property assessments (WPRDC); roof form from USGS 3DEP lidar where measured; windows, "
-                       "porches and details are generated, not surveyed") if house_info else None,
+            "houses": (
+                "houses from the app's house generator (houseGen.ts): wall and roof materials, style, storeys and year from "
+                "Allegheny County property assessments (WPRDC); roof form from USGS 3DEP lidar where measured; windows, "
+                "porches and details are generated, not surveyed"
+            )
+            if house_info
+            else None,
             "cottage": "procedural kit (tools/blender/cottage_kit.py)",
-            "trees": (f"{len(tree_info.get('trees', []))} procedural leaf-off trees placed from the tree class of the project's "
-                      "land cover model (0.6 m, NAIP imagery); positions and sizes are approximate. " + tree_info.get("method", ""))
-            if tree_info else None,
+            "trees": (
+                f"{len(tree_info.get('trees', []))} procedural leaf-off trees placed from the tree class of the project's "
+                "land cover model (0.6 m, NAIP imagery); positions and sizes are approximate. "
+                + tree_info.get("method", "")
+            )
+            if tree_info
+            else None,
         },
         "aerial_tiles": ntiles,
     }
@@ -1915,7 +2155,9 @@ def main():
         return
     if tree_info:
         # the live 3D view's tree list: the same trees, the cottage rule applied, the camera's sight line left to it
-        n = lot_trees.export_web(tree_info["all_trees"], lon0, lat0, unit["ring"], a.lot, web_dir / f"{a.lot}.trees.json")
+        n = lot_trees.export_web(
+            tree_info["all_trees"], lon0, lat0, unit["ring"], a.lot, web_dir / f"{a.lot}.trees.json"
+        )
         print(f"  web trees: {n} -> {a.lot}.trees.json")
     write_index(web_dir)
     review.mkdir(parents=True, exist_ok=True)

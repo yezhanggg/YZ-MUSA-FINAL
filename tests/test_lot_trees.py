@@ -38,23 +38,36 @@ def test_chunk_grid(tmp_path: Path) -> None:
 def _disc_raster(path: Path, crs: str, px: float, tree: int) -> None:
     rasterio = pytest.importorskip("rasterio")
     from rasterio.transform import from_origin
+
     n = 160
     yy, xx = np.mgrid[0:n, 0:n]
     cls = np.full((n, n), 3, np.uint8)
     cls[(xx - 80) ** 2 + (yy - 80) ** 2 < 20**2] = tree  # a canopy disc of 20 pixels
-    with rasterio.open(path, "w", driver="GTiff", width=n, height=n, count=1, dtype="uint8", crs=crs,
-                       transform=from_origin(1000.0, 5000.0, px, px), nodata=255) as dst:
+    with rasterio.open(
+        path,
+        "w",
+        driver="GTiff",
+        width=n,
+        height=n,
+        count=1,
+        dtype="uint8",
+        crs=crs,
+        transform=from_origin(1000.0, 5000.0, px, px),
+        nodata=255,
+    ) as dst:
         dst.write(cls, 1)
 
 
 def _trunks(path: Path, tree: int) -> np.ndarray:
     import rasterio
     from shapely import STRtree, box
+
     LT._W.clear()
     src = rasterio.open(path)
     unit = float(src.crs.linear_units_factor[1])
-    LT._W.update(path=str(path), bld=(STRtree([]), []), streets=(STRtree([]), []), box=box, tree=tree,
-                 nodata=(255,), unit=unit)
+    LT._W.update(
+        path=str(path), bld=(STRtree([]), []), streets=(STRtree([]), []), box=box, tree=tree, nodata=(255,), unit=unit
+    )
     try:
         a, stats = LT._chunk((0, 0))
     finally:
@@ -80,8 +93,16 @@ def test_chunk_works_in_metres_for_a_feet_crs(tmp_path: Path) -> None:
 def test_tiles_round_trip(tmp_path: Path) -> None:
     lon = np.array([-75.1652, -75.1650, -75.4800])
     lat = np.array([39.9526, 39.9530, 40.6000])
-    info = LT.write_tiles(tmp_path, lon, lat, [8.0, 12.3, 18.0], [2.5, 4.05, 7.0], [0, 1, 3], [0, 64, 255],
-                          meta={"place": "x", "cover": "landcover_2018"})
+    info = LT.write_tiles(
+        tmp_path,
+        lon,
+        lat,
+        [8.0, 12.3, 18.0],
+        [2.5, 4.05, 7.0],
+        [0, 1, 3],
+        [0, 64, 255],
+        meta={"place": "x", "cover": "landcover_2018"},
+    )
     assert info["count"] == 3 and info["cover"] == "landcover_2018" and sum(info["tiles"].values()) == 3
     got = LT.read_tiles(tmp_path, -75.6, 39.9, -75.1, 40.7)
     got.sort(key=lambda t: (t["lon"], t["lat"]))

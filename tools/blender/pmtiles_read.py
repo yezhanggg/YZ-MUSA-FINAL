@@ -8,8 +8,10 @@ import struct
 from pathlib import Path
 
 HEADER = struct.Struct("<11Q6B4iB2i")
-FIELDS = ("root_off root_len meta_off meta_len leaf_off leaf_len data_off data_len n_addr n_entries n_contents "
-          "clustered int_comp tile_comp tile_type minz maxz minlon minlat maxlon maxlat cz clon clat").split()
+FIELDS = (
+    "root_off root_len meta_off meta_len leaf_off leaf_len data_off data_len n_addr n_entries n_contents "
+    "clustered int_comp tile_comp tile_type minz maxz minlon minlat maxlon maxlat cz clon clat"
+).split()
 
 
 def zxy_to_id(z: int, x: int, y: int) -> int:

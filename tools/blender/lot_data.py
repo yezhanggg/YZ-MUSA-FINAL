@@ -66,8 +66,12 @@ def write_render_index(web_dir: Path) -> None:
     asks once per place instead of probing each lot (app/src/tool/render/still.ts)."""
     lots = sorted(p.stem for p in web_dir.glob("*.webp"))
     trees = sorted(p.name[: -len(".trees.json")] for p in web_dir.glob("*.trees.json"))
-    (web_dir / "index.json").write_text(json.dumps({"version": 1, "stills": {k: f"{k}.webp" for k in lots},
-                                                    "trees": {k: f"{k}.trees.json" for k in trees}}, indent=2))
+    (web_dir / "index.json").write_text(
+        json.dumps(
+            {"version": 1, "stills": {k: f"{k}.webp" for k in lots}, "trees": {k: f"{k}.trees.json" for k in trees}},
+            indent=2,
+        )
+    )
 
 
 # ------------------------------------------------------------------ lot records
@@ -157,8 +161,17 @@ def neighbour_buildings(place_dir: Path, lon: float, lat: float, radius_m: float
                 br = _outer(b.get("polygon"))
                 if len(br) < 4:
                     continue
-                out.append({"lot_id": r["lot"]["id"], "id": b.get("id"), "role": b.get("role"), "source": b.get("source"),
-                            "height_ft": building_height_ft(b), "height_source": b.get("height_source"), "ring": br})
+                out.append(
+                    {
+                        "lot_id": r["lot"]["id"],
+                        "id": b.get("id"),
+                        "role": b.get("role"),
+                        "source": b.get("source"),
+                        "height_ft": building_height_ft(b),
+                        "height_source": b.get("height_source"),
+                        "ring": br,
+                    }
+                )
     cache.mkdir(parents=True, exist_ok=True)
     key.write_text(json.dumps(out))
     return out + ctx
@@ -167,11 +180,21 @@ def neighbour_buildings(place_dir: Path, lon: float, lat: float, radius_m: float
 def adu_box(place_dir: Path, lot_id: str, design: str | None = None) -> dict:
     """The tested cottage of the lot, from the app's own code (tools/blender/adu_box.mts); with a Design Studio file,
     also its exterior (exterior, exterior_ring, exterior_own_size, exterior_fits)."""
-    node = shutil.which("node") or next((p for p in glob.glob(os.path.expanduser("~/.nvm/versions/node/*/bin/node"))), None)
+    node = shutil.which("node") or next(
+        (p for p in glob.glob(os.path.expanduser("~/.nvm/versions/node/*/bin/node"))), None
+    )
     if not node:
         raise RuntimeError("node not found: needed to run tools/blender/adu_box.mts")
-    cmd = [node, "--experimental-transform-types", "--no-warnings", "--import", str(HERE / "ts_register.mjs"),
-           str(HERE / "adu_box.mts"), str(place_dir), lot_id] + ([str(design)] if design else [])
+    cmd = [
+        node,
+        "--experimental-transform-types",
+        "--no-warnings",
+        "--import",
+        str(HERE / "ts_register.mjs"),
+        str(HERE / "adu_box.mts"),
+        str(place_dir),
+        lot_id,
+    ] + ([str(design)] if design else [])
     res = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True, timeout=180)
     if res.returncode != 0:
         raise RuntimeError(f"adu_box.mts failed: {res.stderr[-2000:]}")
@@ -186,6 +209,7 @@ def hull(pts):
 
     def cross(o, a, b):
         return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
     lo, up = [], []
     for p in pts:
         while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
@@ -242,7 +266,12 @@ def tiles_local_bounds(frame: Frame, z: int, tx0: int, tx1: int, ty0: int, ty1: 
     mx1 = (tx1 + 1) * T - math.pi * R_EARTH
     my1 = math.pi * R_EARTH - ty0 * T
     my0 = math.pi * R_EARTH - (ty1 + 1) * T
-    return ((mx0 - frame.mx0) * frame.k, (mx1 - frame.mx0) * frame.k, (my0 - frame.my0) * frame.k, (my1 - frame.my0) * frame.k)
+    return (
+        (mx0 - frame.mx0) * frame.k,
+        (mx1 - frame.mx0) * frame.k,
+        (my0 - frame.my0) * frame.k,
+        (my1 - frame.my0) * frame.k,
+    )
 
 
 def _fetch(url: str, dest: Path) -> bool:
@@ -283,6 +312,7 @@ def _fetch_source(src: str, url: str, z: int, tiles: list[tuple[int, int]], cach
             return xy, p
         p.parent.mkdir(parents=True, exist_ok=True)
         return xy, (p if _fetch_retry(url.format(z=z, x=x, y=y), p) else None)
+
     with ThreadPoolExecutor(max_workers=workers) as ex:
         return dict(ex.map(one, tiles))
 
@@ -367,8 +397,8 @@ def mosaic(frame: Frame, half: float, z: int, cache: Path, decode, tile_px: int 
         if a.shape[0] != tile_px:
             continue
         r0, c0 = (y - ty0) * tile_px, (x - tx0) * tile_px
-        img[r0:r0 + tile_px, c0:c0 + tile_px] = a[..., :3]
-        have[r0:r0 + tile_px, c0:c0 + tile_px] = True
+        img[r0 : r0 + tile_px, c0 : c0 + tile_px] = a[..., :3]
+        have[r0 : r0 + tile_px, c0 : c0 + tile_px] = True
         srcs.add(src)
     if "esri" in srcs:  # a display adjustment, recorded in the sources
         img = leaf_off(img)
@@ -392,7 +422,7 @@ def terrain_grid(pm, frame: Frame, half: float, z: int, decode_png):
                 continue
             a = decode_png(b).astype(np.float64)
             h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
-            H[(ty - ty0) * n:(ty - ty0 + 1) * n, (tx - tx0) * n:(tx - tx0 + 1) * n] = h
+            H[(ty - ty0) * n : (ty - ty0 + 1) * n, (tx - tx0) * n : (tx - tx0 + 1) * n] = h
     if np.isnan(H).all():
         raise RuntimeError("no terrain tiles here")
     if np.isnan(H).any():  # fill holes with the mean (outside the city's DEM)
@@ -431,6 +461,7 @@ class Heights:
         def w(t):
             t2, t3 = t * t, t * t * t
             return [(-t3 + 2 * t2 - t) / 2, (3 * t3 - 5 * t2 + 2) / 2, (-3 * t3 + 4 * t2 + t) / 2, (t3 - t2) / 2]
+
         wx, wy = w(tx), w(ty)
         out = np.zeros_like(fx)
         for j in range(4):

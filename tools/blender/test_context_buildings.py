@@ -51,7 +51,14 @@ def test_height_and_role():
 
 def test_scene_tracts_every_neighbour_tract_but_own_and_none_for_context():
     tract_of = {"L1": "T1", "L2": "T2", "L3": "T3"}
-    nb = [{"lot_id": "L1"}, {"lot_id": "L2"}, {"lot_id": "L3"}, {"lot_id": "L2"}, {"lot_id": None}, {"lot_id": "unknown"}]
+    nb = [
+        {"lot_id": "L1"},
+        {"lot_id": "L2"},
+        {"lot_id": "L3"},
+        {"lot_id": "L2"},
+        {"lot_id": None},
+        {"lot_id": "unknown"},
+    ]
     assert C.scene_tracts(nb, tract_of, "T1") == ["T2", "T3"]
 
 

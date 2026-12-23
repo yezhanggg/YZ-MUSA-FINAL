@@ -111,7 +111,7 @@ def join() -> tuple[dict, list[dict], str]:
             m = re.match(r"\s*#\s+(?:\d+\s+)?(.+?)\s*(\n|$)", src)
             if m:
                 heading = m.group(1)
-                rest = src[m.end():].lstrip("\n")
+                rest = src[m.end() :].lstrip("\n")
                 c["source"] = f"# Part {i}. {heading}\n\n{rest}".splitlines(keepends=True)
             else:
                 part_cells.insert(0, md(f"# Part {i}. {heading}"))
@@ -146,10 +146,12 @@ def tidy(main, fig_src: Path, fig_dst: Path) -> list[dict]:
     for span in main.select("pre.sourceCode code > span[id]"):
         del span["id"]
     for btn in main.select("button.code-copy-button"):
-        btn.replace_with(BeautifulSoup(
-            f'<button type="button" class="nb-copy" aria-label="Copy the code" title="Copy the code">{COPY_ICON}</button>',
-            "html.parser",
-        ))
+        btn.replace_with(
+            BeautifulSoup(
+                f'<button type="button" class="nb-copy" aria-label="Copy the code" title="Copy the code">{COPY_ICON}</button>',
+                "html.parser",
+            )
+        )
 
     # Pictures: next to the page, sized so the page does not jump while they load.
     fig_dst.mkdir(parents=True, exist_ok=True)
@@ -217,7 +219,9 @@ def main() -> None:
 
     out = OUT / f"{NAME}.json"
     figs = list((OUT / NAME / "fig").glob("*.png"))
-    print(f"  {out.relative_to(ROOT)}  {out.stat().st_size / 1e3:.0f} KB  ({len(toc)} headings, {counts['code']} code cells)")
+    print(
+        f"  {out.relative_to(ROOT)}  {out.stat().st_size / 1e3:.0f} KB  ({len(toc)} headings, {counts['code']} code cells)"
+    )
     print(f"  {len(figs)} figures  {sum(f.stat().st_size for f in figs) / 1e3:.0f} KB")
 
 

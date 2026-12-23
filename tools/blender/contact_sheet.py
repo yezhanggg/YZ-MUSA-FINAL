@@ -48,8 +48,10 @@ def main():
         r = side.get("render", {})
         line1 = f"{i + 1}. {side.get('address') or ''}  {lot}"
         drawn = side.get("drawn_as", "").split(" (")[0]  # "ghost (does not fit: ...)" -> "ghost"
-        line2 = (f"{drawn}  |  {adu.get('status', '')}  |  build {r.get('build_s', '?')} s, render {r.get('render_s', '?')} s"
-                 f"  |  {side.get('rendered', '')[:16]}")
+        line2 = (
+            f"{drawn}  |  {adu.get('status', '')}  |  build {r.get('build_s', '?')} s, render {r.get('render_s', '?')} s"
+            f"  |  {side.get('rendered', '')[:16]}"
+        )
         dr.text((x + 8, y + th + 4), line1, fill=(235, 235, 235), font=font)
         while line2 and dr.textlength(line2, font=font) > tw - 16:
             line2 = line2[:-2]
