@@ -49,6 +49,10 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E402"]   # tests import after pytest.importorskip
 "musa6950/**" = ["E402"]
+# Helpers written inside a loop and called in the same pass of it (roof maths per building, a filter per image):
+# they never outlive the pass, so the loop's values are the right ones.
+"tools/blender/render_lot.py" = ["B023"]
+"tools/lidar/roofs.py" = ["B023"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["pipeline", "shared"]

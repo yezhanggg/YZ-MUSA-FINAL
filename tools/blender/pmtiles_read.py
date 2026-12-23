@@ -8,10 +8,32 @@ import struct
 from pathlib import Path
 
 HEADER = struct.Struct("<11Q6B4iB2i")
-FIELDS = (
-    "root_off root_len meta_off meta_len leaf_off leaf_len data_off data_len n_addr n_entries n_contents "
-    "clustered int_comp tile_comp tile_type minz maxz minlon minlat maxlon maxlat cz clon clat"
-).split()
+FIELDS = [
+    "root_off",
+    "root_len",
+    "meta_off",
+    "meta_len",
+    "leaf_off",
+    "leaf_len",
+    "data_off",
+    "data_len",
+    "n_addr",
+    "n_entries",
+    "n_contents",
+    "clustered",
+    "int_comp",
+    "tile_comp",
+    "tile_type",
+    "minz",
+    "maxz",
+    "minlon",
+    "minlat",
+    "maxlon",
+    "maxlat",
+    "cz",
+    "clon",
+    "clat",
+]
 
 
 def zxy_to_id(z: int, x: int, y: int) -> int:
@@ -58,16 +80,16 @@ def _directory(raw: bytes) -> list[tuple[int, int, int, int]]:
     for k in range(n):
         v, i = _varint(raw, i)
         offs.append(offs[k - 1] + lens[k - 1] if v == 0 and k > 0 else v - 1)
-    return list(zip(ids, runs, lens, offs))
+    return list(zip(ids, runs, lens, offs, strict=False))
 
 
 class PMTiles:
     def __init__(self, path: str | Path):
-        self.f = open(path, "rb")
+        self.f = open(path, "rb")  # noqa: SIM115 (kept open while the reader lives)
         h = self.f.read(127)
         if h[:7] != b"PMTiles" or h[7] != 3:
             raise ValueError(f"{path} is not PMTiles v3")
-        self.h = dict(zip(FIELDS, HEADER.unpack(h[8:127])))
+        self.h = dict(zip(FIELDS, HEADER.unpack(h[8:127]), strict=False))
         self.root = _directory(self._read(self.h["root_off"], self.h["root_len"], True))
         self._leaves: dict[int, list] = {}
 

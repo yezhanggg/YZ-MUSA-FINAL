@@ -21,6 +21,7 @@ edge), largest first, keeping crowns apart. Crown radius = distance to the edge 
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import struct
@@ -60,7 +61,7 @@ def greedy_trunks(depth, X, Y, allow=None, cap=None, min_depth=MIN_DEPTH) -> lis
     xs, ys, ds = X.ravel()[cand].tolist(), Y.ravel()[cand].tolist(), d[cand].tolist()
     grid: dict[tuple[int, int], list] = {}
     out = []
-    for x, y, dp in zip(xs, ys, ds):
+    for x, y, dp in zip(xs, ys, ds, strict=False):
         r = min(max(dp + 1.5, 2.5), 7.0)
         cx, cy = int(x // REACH), int(y // REACH)
         hit = False
@@ -192,7 +193,7 @@ def main(inp: str, outp: str) -> None:
     road = np.zeros(h * w, bool)
     for geom in st.geometry:
         c = np.array([frame.xy(x, y) for x, y in geom.coords])
-        for p, q in zip(c[:-1], c[1:]):
+        for p, q in zip(c[:-1], c[1:], strict=False):
             d = q - p
             L2 = float(d @ d) or 1e-9
             t = np.clip(((pts - p) @ d) / L2, 0, 1)
@@ -297,10 +298,8 @@ def place_buildings(place_dir: Path):
             for b in r.get("buildings") or []:
                 g = b.get("polygon")
                 if g and g.get("type") in ("Polygon", "MultiPolygon"):
-                    try:
+                    with contextlib.suppress(Exception):
                         out.append(shape(g))
-                    except Exception:  # noqa: BLE001
-                        pass
     return out
 
 
@@ -361,7 +360,7 @@ def _settle(a: np.ndarray) -> np.ndarray:
     clash = d < 0.75 * (a[i, 2] + a[j, 2])
     i, j = np.minimum(i, j)[clash], np.maximum(i, j)[clash]
     later: dict[int, list[int]] = {}
-    for p, q in zip(i.tolist(), j.tolist()):
+    for p, q in zip(i.tolist(), j.tolist(), strict=False):
         later.setdefault(p, []).append(q)
     gone = np.zeros(len(a), bool)
     for p in sorted(later):
@@ -461,7 +460,7 @@ def write_tiles(out: Path, lon, lat, height, crown_r, variant, rot, meta: dict |
     starts = np.flatnonzero(np.r_[True, key[1:] != key[:-1]])
     ends = np.r_[starts[1:], len(key)]
     tiles, total = {}, 0
-    for s0, s1 in zip(starts, ends):
+    for s0, s1 in zip(starts, ends, strict=False):
         x, y = int(tx[s0]), int(ty[s0])
         f = out / str(TILE_Z) / str(x) / f"{y}.bin"
         f.parent.mkdir(parents=True, exist_ok=True)

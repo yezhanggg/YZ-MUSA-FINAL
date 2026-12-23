@@ -4,7 +4,7 @@ Scripts that make the 3D cottage look real. They run Blender with no window ("he
 Blender 5.3 is at `/Applications/Blender.app/Contents/MacOS/Blender` (called `Blender` below).
 Always give absolute paths.
 
-## cottage_kit.py — the kit of house parts, textures and sky
+## cottage_kit.py: the kit of house parts, textures and sky
 
 What it makes, in `app/public/render/`:
 
@@ -39,7 +39,7 @@ How it works, briefly:
 `pack_kit.sh` runs glTF Transform (MIT, through `npx`, not a project dependency): dedup, weld, prune,
 then meshopt compression with 16-bit positions, 10-bit normals, 12-bit UVs.
 
-## kit_preview.py — a check picture
+## kit_preview.py: a check picture
 
 Builds a small test cottage from the packed kit (plinth, siding walls, standing-seam roof, gutter,
 door, stoop, light, two windows) on a lawn under the same sky, and renders it in Cycles on the GPU:
@@ -65,7 +65,7 @@ Run time: about 30 s on an M3 Pro (both pictures). The output folder is not comm
 - Light to match the stills: DirectionalLight from `sun.direction_to_sun_threejs` at intensity 4,
   `sky_env.hdr` as `scene.environment` at intensity 1, `NeutralToneMapping`.
 
-## render_lot.py — a photoreal still of one lot with its cottage
+## render_lot.py: a photoreal still of one lot with its cottage
 
 ```sh
 Blender -b --factory-startup -P tools/blender/render_lot.py -- --lot 42003-0086N00208000000
@@ -188,7 +188,7 @@ built the host folder that holds the place (Pittsburgh is in `~/musa-drive/host_
 Time on an M3 Pro: about 1 minute to build a scene the first time (neighbour scan and photo tiles), seconds after
 that; the render times are in each JSON sidecar.
 
-## lot_trees.py --place — trees for every lot of a place
+## lot_trees.py --place: trees for every lot of a place
 
 The live 3D view shows trees around every lot, not only the lots with a still. They come from one run over the
 whole place, written as small tiles the browser fetches for the ground it draws.
@@ -259,13 +259,13 @@ to `<host folder>/lots/<place>/trees/` and push that repository. Without the fol
 (the index request fails quietly). Another place: run the same command with its name once its land cover model
 and lot records exist; nothing in the code is Pittsburgh-only.
 
-## contact_sheet.py — the stills on one sheet
+## contact_sheet.py: the stills on one sheet
 
 ```sh
 python3 tools/blender/contact_sheet.py --out ~/musa-drive/qa/b2/contact_sheet.png    # showcase + stills_list.json
 ```
 
-## batch_stills.py — stills for a list of lots
+## batch_stills.py: stills for a list of lots
 
 Runs `render_lot.py` for each lot in turn, one Blender at a time (a still needs several GB; the machine has 18 GB).
 System Python, no Blender import of its own.
@@ -295,7 +295,7 @@ cottage; the two such lots of the list (1316 N Sheridan, 601 Seagirt) stay in it
 does, so the cottage keeps 5 ft from a neighbour's wall that reaches over the lot line, and it skips the geometry join
 when the detail head says `"geometry": "inline"`.
 
-## render_design.py + export_design.mjs — photoreal renders of a Design Studio design
+## render_design.py + export_design.mjs: photoreal renders of a Design Studio design
 
 Five architect-style pictures of a design from the Studio (`#/design`): a cut-away axonometric "dollhouse" at
 golden hour, eye-level interiors of the living/kitchen, bedroom and bath (daylight through the windows plus warm
@@ -369,7 +369,7 @@ How it works, briefly:
   get a 5000 K white balance so the warm lamps (2700–3200 K) read warm, not orange.
 - Cycles on Metal, adaptive sampling, OpenImageDenoise, light tree, Khronos PBR Neutral.
 
-## House spec — the neighbours' and the lot's houses as the live view builds them
+## House spec: the neighbours' and the lot's houses as the live view builds them
 
 The live 3D views (full-screen `LiveScene` and the site view panel) build every house from a JSON *house spec*,
 a pure function of the footprint, the assessor look record (`<lot dir>/look/<tract>.json`), the LiDAR roof record

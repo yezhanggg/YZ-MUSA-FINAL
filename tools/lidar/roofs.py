@@ -47,7 +47,7 @@ import time
 import traceback
 import zlib
 from collections import Counter, defaultdict
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -990,7 +990,6 @@ def check(place: str, lot_ids: list[str], out_dir: Path) -> None:
         recs = []
         for b, bx, by in near:
             rec = roof_of(b, pts, rng)
-            seg_pts = getattr(roof_of, "_last", None)
             if rec and "_skip" not in rec:
                 # redraw coloured planes: reproject planes' points (recompute for display)
                 recs.append((b, rec))
@@ -1025,7 +1024,7 @@ def check(place: str, lot_ids: list[str], out_dir: Path) -> None:
                         res = np.abs(q @ P[:, :3].T + P[:, 3])
                         best = res.argmin(axis=1)
                         ok = res[np.arange(len(q)), best] < 0.2
-                    for j, (x, y) in enumerate(zip(pts.x[inside], pts.y[inside])):
+                    for j, (x, y) in enumerate(zip(pts.x[inside], pts.y[inside], strict=False)):
                         px, py = to_px(x, y, W)
                         if px < W + 2:
                             continue
@@ -1044,10 +1043,10 @@ def check(place: str, lot_ids: list[str], out_dir: Path) -> None:
         for b, bx, by in near:
             own = b["lot"] == lid
             for off in (0, W):
-                if off and min(to_px(x, y, W)[0] for x, y in zip(bx, by)) < W:
+                if off and min(to_px(x, y, W)[0] for x, y in zip(bx, by, strict=False)) < W:
                     continue
                 dr.line(
-                    [to_px(x, y, off) for x, y in zip(bx, by)],
+                    [to_px(x, y, off) for x, y in zip(bx, by, strict=False)],
                     fill=(0, 255, 255) if own else (255, 160, 0),
                     width=2 if own else 1,
                 )

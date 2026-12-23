@@ -24,7 +24,7 @@ mapped by the same metric box projection the web view uses. Cycles on Metal, ada
 Neutral, auto exposure from a small preview. Writes <shot>.png (master) and <shot>.webp per shot + render.json.
 """
 
-import bpy
+import contextlib
 import json
 import math
 import os
@@ -35,8 +35,9 @@ import sys
 import time
 from pathlib import Path
 
-from mathutils import Matrix, Vector
+import bpy
 from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 ALL_SHOTS = ["dollhouse", "living", "bedroom", "bath", "exterior"]
 
@@ -237,10 +238,8 @@ def feeds(node, target_type, depth=4):
 def setin(node, name, v):
     s = node.inputs.get(name)
     if s is not None:
-        try:
+        with contextlib.suppress(TypeError, ValueError):
             s.default_value = v
-        except (TypeError, ValueError):
-            pass
 
 
 def shadow_pass(mat, bsdf_out, amount=1.0):
@@ -358,10 +357,8 @@ def upgrade_material(mat, info):
         setin(b, "Roughness", min(max(rough, 0.45), 0.6))
         setin(b, "Specular IOR Level", 0.4)
         mat.use_backface_culling = False
-        try:
+        with contextlib.suppress(Exception):
             mat.use_backface_culling_shadow = False
-        except Exception:  # noqa: BLE001
-            pass
         out = next(n for n in N if n.type == "OUTPUT_MATERIAL")
         tr = N.new("ShaderNodeBsdfTranslucent")
         bc = b.inputs["Base Color"]
@@ -385,10 +382,8 @@ def upgrade_material(mat, info):
         setin(b, "Roughness", max(0.8, rough))
         setin(b, "Specular IOR Level", 0.35)
     # Importer sets blend modes from glTF alpha: Cycles ignores them, but keep everything opaque.
-    try:
+    with contextlib.suppress(Exception):
         mat.surface_render_method = "DITHERED"
-    except Exception:  # noqa: BLE001
-        pass
 
 
 def flat_material(name, color, rough=0.9, emit=None):
@@ -871,10 +866,8 @@ def area_light(coll, name, loc, size, watts, normal, shape="DISK", kelvin=3000, 
     L.energy = watts
     L.color = kelvin_rgb(kelvin)
     if portal:
-        try:
+        with contextlib.suppress(Exception):
             L.cycles.is_portal = True
-        except Exception:  # noqa: BLE001
-            pass
     ob = bpy.data.objects.new(name, L)
     ob.location = loc
     ob.rotation_euler = Vector(normal).to_track_quat("-Z", "Y").to_euler()
@@ -909,7 +902,7 @@ class Design:
             if o.type == "MESH" and tag_of(o).get("kind") in ("wall", "opening") and o not in self.roof
         ]
         for o in self.full:
-            if o.type == "MESH" and tag_of(o).get("kind") == "opening" and not o in self.full_shell:
+            if o.type == "MESH" and tag_of(o).get("kind") == "opening" and o not in self.full_shell:
                 self.full_shell.append(o)
         # openings: the whole opening subtree (frames, glass, leaves) is tagged 'opening'
         self.open_full = [o for o in self.full if self._in_opening(o)]
@@ -1386,10 +1379,12 @@ class Design:
                 self.look(cam, P(x, y, room["z"] + eye), P(cx, cy, room["z"] + eye * 0.85))
                 cam.data.clip_start = 0.05
                 for ob in self.full:
-                    if any(p.name.split(".")[0] == f"opening:{o['id']}" for p in [ob, *ancestors(ob)]):
-                        if not ob.hide_render:
-                            ob.hide_render = True
-                            self.hidden_for_shot.append(ob)
+                    if (
+                        any(p.name.split(".")[0] == f"opening:{o['id']}" for p in [ob, *ancestors(ob)])
+                        and not ob.hide_render
+                    ):
+                        ob.hide_render = True
+                        self.hidden_for_shot.append(ob)
                 return cam
         # doorway spots: just outside each door of the room, looking in (the leaf is hidden if chosen)
         door_at = {}
@@ -1429,7 +1424,7 @@ class Design:
                     seen_w += o["width"] * (1.0 if o["kind"] == "window" else 0.6)
             n_items = 0
             near = 9.0
-            for it, r in rects:
+            for it, _r in rects:
                 vx, vy = it["pos"]["x"] - x, it["pos"]["y"] - y
                 vl = math.hypot(vx, vy) or 1
                 if math.acos(max(-1, min(1, (vx * ux + vy * uy) / vl))) < fov / 2 and in_poly(
@@ -1635,10 +1630,8 @@ def render_settings(sc, samples, res, interior):
     c.adaptive_min_samples = 32
     c.use_denoising = True
     c.denoiser = "OPENIMAGEDENOISE"
-    try:
+    with contextlib.suppress(Exception):
         c.denoising_use_gpu = True
-    except Exception:  # noqa: BLE001
-        pass
     c.denoising_prefilter = "ACCURATE"
     c.denoising_quality = "HIGH"
     c.max_bounces = 10
@@ -1721,10 +1714,8 @@ def auto_exposure(sc, work: Path, key, target, clamp=(-1.5, 3.0)):
     ) = keep
     sc.render.film_transparent = False
     sc.render.image_settings.color_mode = "RGB"
-    try:
+    with contextlib.suppress(OSError):
         os.remove(work / "_expo.png")
-    except OSError:
-        pass
     return ev
 
 
@@ -1762,7 +1753,8 @@ def main():
     info = glb_extras(o["glb"])
     doc = info.get("doc") or {}
     if o["doc"]:
-        doc = json.load(open(os.path.expanduser(o["doc"])))
+        with open(os.path.expanduser(o["doc"])) as fh:
+            doc = json.load(fh)
     out = Path(o["out"])
     out.mkdir(parents=True, exist_ok=True)
     sc = reset()
@@ -1771,7 +1763,7 @@ def main():
     D = Design(sc, info, doc)
     nm = D.upgrade_materials()
     D.unlit_paper()
-    front = D.build_extras()
+    D.build_extras()
     D.build_lights()
     print(
         f"[design] imported {len(D.obs)} objects, {nm} materials upgraded, {len(D.lamps.objects)} lights in {time.time() - t0:.1f}s"

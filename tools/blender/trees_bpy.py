@@ -73,7 +73,7 @@ def _variant(seed: int, bark, leaf, coll):
     def spline(pts, radii):
         sp = cu.splines.new("POLY")
         sp.points.add(len(pts) - 1)
-        for p, (c, r) in enumerate(zip(pts, radii)):
+        for p, (c, r) in enumerate(zip(pts, radii, strict=False)):
             sp.points[p].co = (c.x, c.y, c.z, 1.0)
             sp.points[p].radius = r
 

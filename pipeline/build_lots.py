@@ -1676,7 +1676,10 @@ def facts_of(r: dict[str, Any]) -> dict[str, Any]:
     sale = r.get("sale_date")
     sale_s = None
     if _present(sale) and not pd.isna(sale):
-        sale_s = pd.Timestamp(sale).date().isoformat()
+        ts = pd.Timestamp(sale)
+        # a text that reads as "no date" gives NaT, not a Timestamp: leave the sale date empty
+        if isinstance(ts, pd.Timestamp):
+            sale_s = ts.date().isoformat()
     z = str(r.get("zip") or "").strip()[:5]
     return {
         "year_built": _int(r.get("year_built")),

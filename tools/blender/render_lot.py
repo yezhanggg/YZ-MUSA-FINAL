@@ -25,6 +25,7 @@ and a copy of the WebP in test-results/render-compare/stills/.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import json
 import math
@@ -42,12 +43,12 @@ from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import cottage_kit as K  # noqa: E402
-import lot_data as D  # noqa: E402
 import context_buildings as CB  # noqa: E402
-import trees_bpy  # noqa: E402
+import cottage_kit as K  # noqa: E402
 import houses_bpy as HB  # noqa: E402
+import lot_data as D  # noqa: E402
 import lot_trees  # noqa: E402
+import trees_bpy  # noqa: E402
 from pmtiles_read import PMTiles  # noqa: E402
 
 REPO = HERE.parent.parent
@@ -618,7 +619,7 @@ def lot_band(ob, ring, width):
     q = np.roll(r, -1, axis=0)
     dmin = np.full(len(p), np.inf)
     inside = np.zeros(len(p), bool)
-    for a_, b_ in zip(r, q):
+    for a_, b_ in zip(r, q, strict=False):
         d = b_ - a_
         t = np.clip(((p - a_) @ d) / max(d @ d, 1e-9), 0, 1)
         dmin = np.minimum(dmin, np.hypot(*(p - (a_ + t[:, None] * d)).T))
@@ -645,7 +646,7 @@ def roof_colour(sample, ring):
     cx, cy = xs.mean(), ys.mean()
     gx, gy = np.meshgrid(np.linspace(xs.min(), xs.max(), 14), np.linspace(ys.min(), ys.max(), 14))
     gx, gy = gx.ravel(), gy.ravel()
-    inside = np.array([point_in(x, y, ring) for x, y in zip(gx, gy)])
+    inside = np.array([point_in(x, y, ring) for x, y in zip(gx, gy, strict=False)])
     if inside.sum() < 4:
         return K.hexlin("#5d5a56")
     px = sample(cx + (gx[inside] - cx) * 0.7, cy + (gy[inside] - cy) * 0.7)  # sRGB 0..1
@@ -867,7 +868,7 @@ def buildings(blds, frame, H, roof_mat, wall_mat, sample=None, skip_inside=None)
 
             rp = [ridge_pt(x, y) for x, y in clean]
             outer = []
-            for (x, y), (rx, ry) in zip(clean, rp):
+            for (x, y), (rx, ry) in zip(clean, rp, strict=False):
                 dx, dy = x - rx, y - ry
                 n_ = math.hypot(dx, dy) or 1.0
                 outer.append((x + dx / n_ * oh, y + dy / n_ * oh))
@@ -977,7 +978,7 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
     coll = bpy.data.collections.new("cottage")
     bpy.context.scene.collection.children.link(coll)
     ring = frame.ring(unit["ring"])[:4]
-    O, P1, P3 = Vector(ring[0]), Vector(ring[1]), Vector(ring[3])
+    O, P1, P3 = Vector(ring[0]), Vector(ring[1]), Vector(ring[3])  # noqa: E741 (O: the origin corner)
     U, V = P1 - O, P3 - O
     long_ = U.length >= V.length
     A, B = (U, V) if long_ else (V, U)
@@ -1032,7 +1033,7 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
                     vi = me.loops[li].vertex_index
                     uv.data[li].uv = uvf(verts_abz[vi], poly.index)
         if mat_idx:
-            for poly, i in zip(ob.data.polygons, mat_idx):
+            for poly, i in zip(ob.data.polygons, mat_idx, strict=False):
                 poly.material_index = i
         return ob
 
@@ -1161,7 +1162,7 @@ def cottage(unit, frame, H, parts, mats, door_toward=None):
     door_s = L / 2
     placed += place_part(parts["door"], "door", wall_M("front", door_s, floor), coll)
     placed += place_part(parts["door_light"], "door_light", wall_M("front", door_s + 0.78, floor + 1.85), coll)
-    stoop = place_part(parts["stoop"], "stoop", wall_M("front", door_s, floor), coll)
+    place_part(parts["stoop"], "stoop", wall_M("front", door_s, floor), coll)
     # concrete under the stoop down to the ground in front of the door, if the kit stoop does not reach it
     out = -B
     front_pts = [W3(door_s + dx, 0, 0) + out.to_3d() * dd for dx in (-0.7, 0, 0.7) for dd in (0.2, 0.8, 1.5)]
@@ -1452,15 +1453,11 @@ def compositor(sc, haze_rgb, haze_amount=0.3, vignette=0.07):
     pick(hz.inputs, "B", "RGBA").default_value = (*haze_rgb, 1.0)
     img = pick(hz.outputs, "Result", "RGBA")
     em = N("CompositorNodeEllipseMask")
-    try:
+    with contextlib.suppress(Exception):
         em.inputs["Size"].default_value = (1.15, 1.15)
-    except Exception:  # noqa: BLE001
-        pass
     bl = N("CompositorNodeBlur")
-    try:
+    with contextlib.suppress(Exception):
         bl.inputs["Size"].default_value = (400, 400)
-    except Exception:  # noqa: BLE001
-        pass
     Lk(em.outputs["Mask"], bl.inputs["Image"])
     vf = N("ShaderNodeMath")
     vf.operation = "MULTIPLY_ADD"
@@ -1581,13 +1578,13 @@ def garden_path(facts, house, lot_ring, H, mat, width=0.9):
         pts = [p0, w, ph]
         if hits_cottage(w, ph):
             return None
-    for p, q in zip(pts[:-1], pts[1:]):
+    for p, q in zip(pts[:-1], pts[1:], strict=False):
         for k in range(21):
             r = p + (q - p) * (k / 20)
             if not _in_ring(r.x, r.y, lot_ring):
                 return None
-    verts, faces, uvs = [], [], []
-    for p, q in zip(pts[:-1], pts[1:]):
+    verts, faces = [], []
+    for p, q in zip(pts[:-1], pts[1:], strict=False):
         d = q - p
         Ls = d.length
         if Ls < 0.3:
@@ -1988,12 +1985,11 @@ def main():
     tree_coll, tree_info = trees_for(a.lot, rec, nb, facts, frame, lon0, lat0, H, cam.location.copy(), a.lots_dir)
 
     # lot line
-    line = lot_line(lot_ring, H, line_material())
+    lot_line(lot_ring, H, line_material())
 
     # light
     sc.world = sky_world(info)
     cott_obs = [o for o in ccoll.objects]
-    tree_obs = list(tree_coll.objects) if tree_coll else []
     # trees stay out of the photo-sun blockers: the leaf-off photo already shows their shadows on the ground
     d_sun, E = light(
         sc,

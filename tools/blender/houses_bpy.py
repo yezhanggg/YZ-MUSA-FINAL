@@ -14,7 +14,6 @@ Used by render_lot.py (Blender's Python); `spec_json` runs Node.
 
 from __future__ import annotations
 
-import colorsys
 import glob
 import json
 import math
@@ -108,7 +107,7 @@ def write_ground_grid(path: Path, frame, H_abs, half: float, step: float = 2.0):
     lons = np.linspace(lon0, lon1, n)
     lats = np.linspace(lat0, lat1, n)
     LO, LA = np.meshgrid(lons, lats)
-    xy = np.array([frame.xy(a, b) for a, b in zip(LO.ravel(), LA.ravel())])
+    xy = np.array([frame.xy(a, b) for a, b in zip(LO.ravel(), LA.ravel(), strict=False)])
     z = H_abs(xy[:, 0], xy[:, 1])
     path.write_text(
         json.dumps(
@@ -131,7 +130,7 @@ def to_frame(specs, frame):
     affine fit over every ring point (both frames are local; the fit absorbs origin and scale)."""
     src, dst = [], []
     for s in specs:
-        for p, q in zip(s["ring"], s["lonlat"]):
+        for p, q in zip(s["ring"], s["lonlat"], strict=False):
             src.append(p)
             dst.append(frame.xy(q[0], q[1]))
     if len(src) < 3:
@@ -187,7 +186,7 @@ def photo_colour(sample, ring):
     ys = np.array([p[1] for p in ring])
     cx, cy = xs.mean(), ys.mean()
     gx, gy = np.meshgrid(np.linspace(xs.min(), xs.max(), 12), np.linspace(ys.min(), ys.max(), 12))
-    pts = [(x, y) for x, y in zip(gx.ravel(), gy.ravel()) if _point_in(x, y, ring)]
+    pts = [(x, y) for x, y in zip(gx.ravel(), gy.ravel(), strict=False) if _point_in(x, y, ring)]
     if len(pts) < 4:
         return None
     px = sample(np.array([cx + (x - cx) * 0.7 for x, _ in pts]), np.array([cy + (y - cy) * 0.7 for _, y in pts]))
@@ -700,7 +699,7 @@ class Houses:
                 st = to_st(p)
                 rp.append(from_st((max(lo, min(hi, st[0])), 0.0)))
             outr = []
-            for p, r_ in zip(ring, rp):
+            for p, r_ in zip(ring, rp, strict=False):
                 dx, dy = p[0] - r_[0], p[1] - r_[1]
                 l_ = math.hypot(dx, dy) or 1.0
                 outr.append((p[0] + dx / l_ * oh, p[1] + dy / l_ * oh))
@@ -1475,7 +1474,7 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
     PL, ROOF_T, CAP_H, FOOTING, WALK = 0.6 * FT, 0.17, 0.045, 0.25, 0.3
     coll = bpy.data.collections.new(coll_name)
     bpy.context.scene.collection.children.link(coll)
-    O, P1, P3 = np.array(ring_xy[0]), np.array(ring_xy[1]), np.array(ring_xy[3])
+    O, P1, P3 = np.array(ring_xy[0]), np.array(ring_xy[1]), np.array(ring_xy[3])  # noqa: E741 (O: the origin corner)
     U, V = P1 - O, P3 - O
     lu, lv = float(np.hypot(*U)), float(np.hypot(*V))
     F, Dv, f0 = U, V, O
@@ -1867,11 +1866,11 @@ def designed_cottage(ext, ring_xy, H, mats, coll_name="cottage", ghost=None):
         h = min(L, Wd) / 2
         zo, zr = top(-OH), top(h)
         c0, c1, c2, c3 = (a0, -OH), (a1, -OH), (a1, Wd + OH), (a0, Wd + OH)
-        r0 = (h, Wd / 2) if L >= Wd else (L / 2, h)
-        r1 = (L - h, Wd / 2) if L >= Wd else (L / 2, Wd - h)
+        r0 = (h, Wd / 2) if Wd <= L else (L / 2, h)
+        r1 = (L - h, Wd / 2) if Wd <= L else (L / 2, Wd - h)
         fl = (
             [[c0, c1, r1, r0], [c1, c2, r1], [c2, c3, r0, r1], [c3, c0, r0]]
-            if L >= Wd
+            if Wd <= L
             else [[c0, c1, r0], [c1, c2, r1, r0], [c2, c3, r1], [c3, c0, r0, r1]]
         )
         for fpts in fl:

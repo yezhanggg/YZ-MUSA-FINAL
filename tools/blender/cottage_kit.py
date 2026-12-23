@@ -35,7 +35,6 @@ How to run (about 1 minute on an M3 Pro)
 import argparse
 import json
 import math
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -212,7 +211,7 @@ def bake_set(name, fields, n, sc):
     me = bpy.data.meshes.new(f"bake_{name}")
     me.from_pydata([(0, 0, 0), (tile, 0, 0), (tile, tile, 0), (0, tile, 0)], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new(name="UVMap")
-    for li, co in zip(range(4), [(0, 0), (1, 0), (1, 1), (0, 1)]):
+    for li, co in zip(range(4), [(0, 0), (1, 0), (1, 1), (0, 1)], strict=False):
         uv.data[li].uv = co
     ob = bpy.data.objects.new(f"bake_{name}", me)
     sc.collection.objects.link(ob)
@@ -555,7 +554,7 @@ def swatch(sc, name, mat, tile):
     me = bpy.data.meshes.new(name)
     me.from_pydata([(0, 0, 0), (tile, 0, 0), (tile, 0, tile), (0, 0, tile)], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new(name="UVMap")
-    for li, co in zip(range(4), [(0, 0), (1, 0), (1, 1), (0, 1)]):
+    for li, co in zip(range(4), [(0, 0), (1, 0), (1, 1), (0, 1)], strict=False):
         uv.data[li].uv = co
     me.materials.append(mat)
     ob = bpy.data.objects.new(name, me)
@@ -815,7 +814,10 @@ def main():
         vs = np.array([v.co[:] for v in ob.data.vertices])
         lo, hi = vs.min(0), vs.max(0)
         g0, g1 = gl(lo), gl(hi)
-        return {"min": [min(p, q) for p, q in zip(g0, g1)], "max": [max(p, q) for p, q in zip(g0, g1)]}
+        return {
+            "min": [min(p, q) for p, q in zip(g0, g1, strict=False)],
+            "max": [max(p, q) for p, q in zip(g0, g1, strict=False)],
+        }
 
     info = {
         "file": "cottage_kit.glb",

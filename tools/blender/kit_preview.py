@@ -52,7 +52,7 @@ def mesh_obj(name, verts, faces, mats, uvs=None, mat_idx=None, smooth=False):
             for li in p.loop_indices:
                 uv.data[li].uv = uvs(Vector(me.vertices[me.loops[li].vertex_index].co), p.normal)
     if mat_idx:
-        for p, i in zip(me.polygons, mat_idx):
+        for p, i in zip(me.polygons, mat_idx, strict=False):
             p.material_index = i
     for p in me.polygons:
         p.use_smooth = smooth

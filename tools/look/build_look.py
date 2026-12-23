@@ -176,9 +176,10 @@ def main(argv: list[str] | None = None) -> int:
     # lots by tract: (lot id, parcel id)
     tracts: dict[str, list[tuple[str, str]]] = {}
     for f in lot_files(place_dir / "detail"):
-        doc = json.load(gzip.open(f))
+        with gzip.open(f) as fh:
+            doc = json.load(fh)
         tracts[f.name.removesuffix(".json.gz")] = [
-            (l["lot"]["id"], l["lot"].get("parcel_id") or "") for l in doc["lots"]
+            (lot["lot"]["id"], lot["lot"].get("parcel_id") or "") for lot in doc["lots"]
         ]
     want = {p for rows in tracts.values() for _, p in rows if p}
 
