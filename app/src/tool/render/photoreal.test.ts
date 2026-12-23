@@ -283,7 +283,7 @@ describe('the live materials\' extra faces', () => {
     expect(patchMaterial(m)).toBe(true);
     expect(patchMaterial(m)).toBe(false);
     expect(m.version).toBeGreaterThan(v);
-    expect(m.customProgramCacheKey()).toBe('mine|bh-photoreal-1');
+    expect(m.customProgramCacheKey()).toBe('mine|bh-photoreal-2');
     const sh = { uniforms: {} as Record<string, unknown>, fragmentShader: FRAG, vertexShader: '' };
     m.onBeforeCompile(sh as never, null as never);
     expect(ran).toBe(1);

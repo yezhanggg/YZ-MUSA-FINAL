@@ -3,6 +3,11 @@
 // roofing and tile; plain painted trim; and the windows and doors (sashes with a meeting rail, six-over-six muntins,
 // curtains and blinds, panelled doors, sectional garage doors). Patterns fade to their average colour where they
 // would be smaller than a pixel, so they do not shimmer far away.
+// Each pattern also has its relief (hlBump, metres out of the face): raked mortar joints, the lap of each siding
+// board, the butt of each shingle course, a metal roof's standing seams. It tilts the normal the light is worked
+// out from (RELIEF), so the sun rakes across a wall as it does across a real one; it fades with the pattern. From
+// across the street a camera no longer sees bricks but still sees a wall's mottling and a roof's run-off streaks:
+// those stay at any distance.
 import * as THREE from 'three';
 
 const lin = (hex: string) => {
@@ -30,6 +35,7 @@ float hl_in(float x, float a, float b) {
   return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x));
 }
 // How much of a pattern of this cell size (in the given coordinate) survives at this distance: 1 near, 0 far.
+float hlBump = 0.0;
 float hl_detail(float coord) { return 1.0 - smoothstep(0.25, 0.6, fwidth(coord)); }
 float hl_fine(float coord, float a, float b) { return 1.0 - smoothstep(a, b, fwidth(coord)); }
 `;
@@ -52,6 +58,9 @@ vec3 hl_brick(vec3 base, float U, float Z, float seed) {
   float detB = hl_fine(cy, 0.2, 0.4);
   float detM = hl_fine(cy, 0.07, 0.15);
   vec3 bricks = mix(base * 0.97, b, detB);
+  // relief: the joints raked about 3 mm back, the bricks a little uneven
+  float edge = min(min(fy - 0.13, 1.0 - fy) * 0.0762, min(fx - 0.045, 1.0 - fx) * 0.215);
+  hlBump = (0.003 * smoothstep(-0.002, 0.004, edge) + 0.0012 * id) * detM;
   return mix(mix(bricks, mcol, 0.16 * (1.0 - detM)), mix(b, mcol, mortar), detM);
 }
 // Lap siding: 0.178 m boards, the shadow of each lap at its foot.
@@ -62,9 +71,12 @@ vec3 hl_siding(vec3 base, float Z, float expo, float seed) {
   float det = hl_fine(cy, 0.08, 0.18);
   float board = hl_h2(vec2(floor(cy), 1.0), seed);
   vec3 near = base * sh * (0.985 + 0.03 * board);
+  // relief: each board's foot stands out over the one below
+  hlBump = 0.008 * (1.0 - f) * det;
   return mix(base * 0.93, near, det);
 }
 vec3 hl_stucco(vec3 base, vec3 p) {
+  hlBump = (0.003 * hl_noise(p * 9.0) + 0.0012 * hl_noise(p * 41.0)) * hl_fine(p.z / 0.03, 0.5, 1.2);
   return base * (0.9 + 0.14 * hl_noise(p * 2.7)) * (0.97 + 0.04 * hl_noise(p * 23.0));
 }
 // Coursed stone: 0.22 to 0.34 m courses, stones 0.35 to 0.9 m long, strong stone-to-stone variation.
@@ -81,12 +93,15 @@ vec3 hl_stone(vec3 base, float U, float Z, float seed) {
   float mortar = 1.0 - hl_in(fy, 0.06, 0.97) * hl_in(fx, 0.03, 0.985);
   float det = hl_fine(cy, 0.05, 0.12);
   vec3 near = mix(s, ${lin('#8a8478')} * 0.95, mortar * 0.85);
+  // relief: rough faces standing proud of the joints, no two alike
+  hlBump = ((1.0 - mortar) * (0.006 + 0.005 * id) + 0.002 * hl_noise(vec3(U, Z, seed) * 28.0)) * det;
   return mix(base * 0.92, near, det);
 }
 vec3 hl_block(vec3 base, float U, float Z) {
   float cy = Z / 0.2032, row = floor(cy);
   float cx = U / 0.406 + 0.5 * mod(row, 2.0);
   float j = 1.0 - hl_in(fract(cy), 0.04, 1.0) * hl_in(fract(cx), 0.02, 1.0);
+  hlBump = -0.003 * j * hl_detail(cy);
   return mix(base, base * 0.8, j * hl_detail(cy) * 0.7);
 }
 vec3 hl_wall(float id, vec3 base, float U, float Z, vec3 p, float seed) {
@@ -99,6 +114,22 @@ vec3 hl_wall(float id, vec3 base, float U, float Z, vec3 p, float seed) {
 }
 `;
 
+// The pattern's relief tilts the normal (after Mikkelsen's bump mapping from screen derivatives): the surface's
+// own slope in view space, minus the height's gradient across it. Goes in before the normal map's place, so what
+// reads the finished normal after it (the photoreal pass's relief, photoreal.ts) sees it.
+const RELIEF = /* glsl */ `
+{
+  vec3 hlP = -vViewPosition;
+  vec3 hlPx = dFdx(hlP), hlPy = dFdy(hlP);
+  vec3 hlR1 = cross(hlPy, normal), hlR2 = cross(normal, hlPx);
+  float hlDet = dot(hlPx, hlR1);
+  vec3 hlGrad = sign(hlDet) * (dFdx(hlBump) * hlR1 + dFdy(hlBump) * hlR2);
+  normal = normalize(abs(hlDet) * normal - hlGrad);
+}
+#include <normal_fragment_maps>`;
+/** Tells the photoreal pass this material has relief without a normal map. */
+const RELIEF_FLAG = '#define BH_RELIEF\n';
+
 export function houseWallMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.7, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
@@ -109,7 +140,8 @@ export function houseWallMaterial(): THREE.MeshStandardMaterial {
       )
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCol2 = wallCol2;\nvWallUv = wallUv;\nvWallMat = wallMat;\nvWallRnd = wallRnd;\nvObj = position;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vCol2;\nvarying vec2 vWallUv;\nvarying vec4 vWallMat;\nvarying float vWallRnd;\nvarying vec3 vObj;\nfloat hlRough;\n${NOISE}\n${WALL_GLSL}`)
+      .replace('#include <common>', `${RELIEF_FLAG}#include <common>\nvarying vec3 vCol2;\nvarying vec2 vWallUv;\nvarying vec4 vWallMat;\nvarying float vWallRnd;\nvarying vec3 vObj;\nfloat hlRough;\n${NOISE}\n${WALL_GLSL}`)
+      .replace('#include <normal_fragment_maps>', RELIEF)
       .replace(
         '#include <color_fragment>',
         /* glsl */ `#include <color_fragment>
@@ -120,23 +152,32 @@ export function houseWallMaterial(): THREE.MeshStandardMaterial {
   vec3 base = mix(diffuseColor.rgb, vCol2, up);
   // large-scale weathering of the wall colour
   base *= 0.9 + 0.16 * hl_noise(vObj * 0.35 + vWallRnd * 11.0);
+  // and its mottling, half a metre to two metres wide (more on masonry than on painted boards): still there from
+  // across the street, where the bricks themselves are not
+  float masonry = id < 0.5 || (id > 1.5 && id < 4.5) ? 1.0 : 0.0;
+  base *= 1.0 + mix(0.1, 0.17, masonry) * (hl_fbm(vec3(U * 1.3, Z * 1.9, vWallRnd * 17.0)) - 0.5);
   vec3 col = hl_wall(id, base, U, Z, vObj, vWallRnd * 31.0);
   // a band of trim where siding meets brick
   col = mix(col, ${lin('#e2ddd2')}, hl_in(Z, vWallMat.z - 0.05, vWallMat.z + 0.07) * step(0.5, abs(vWallMat.y - vWallMat.x)));
   // the foundation under the first floor: parged or stone
   if (Z < vWallMat.w - 0.08 && (id < 2.5 || id > 3.5)) col = hl_stone(${lin('#8f897d')}, U, Z, vWallRnd * 7.0);
+  // (no relief across the trim band or where the wall meets the foundation: a step there would read as a ledge)
+  hlBump *= 1.0 - hl_in(Z, vWallMat.w - 0.14, vWallMat.w + 0.02);
   col = mix(col, col * 0.8, hl_in(Z, vWallMat.w - 0.12, vWallMat.w - 0.06));
   // dirt at the foot and faint run-off streaks
   float foot = smoothstep(0.0, 1.0, V);
   float streak = smoothstep(0.55, 0.85, hl_noise(vObj * vec3(1.3, 1.3, 0.06)));
-  col = mix(col, ${lin('#3b342c')}, (1.0 - foot) * 0.32 + streak * 0.07);
+  col = mix(col, ${lin('#3b342c')}, (1.0 - foot) * 0.32 + streak * mix(0.08, 0.13, masonry));
+  // pale salts and bleaching in other streaks (masonry)
+  float pale = smoothstep(0.6, 0.9, hl_noise(vObj * vec3(0.9, 0.9, 0.05) + 31.0));
+  col = mix(col, col * 1.12 + 0.02, pale * 0.5 * masonry);
   diffuseColor.rgb = col;
   hlRough = id > 0.5 && id < 1.5 ? 0.62 : id > 4.5 ? 0.75 : 0.9;
 }`,
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = hlRough;');
   };
-  m.customProgramCacheKey = () => 'hl-wall-2';
+  m.customProgramCacheKey = () => 'hl-wall-3';
   return m;
 }
 
@@ -155,6 +196,8 @@ vec3 hl_shingle(vec3 base, vec2 uv, float seed) {
   float gap = 1.0 - hl_in(fract(cx), 0.015, 0.985) * 0.35;
   float det = hl_fine(cy, 0.1, 0.22);
   vec3 near = base * sh * butt * (1.0 - (1.0 - gap) * 0.6);
+  // relief: each course's butt over the one below, tabs of two thicknesses, the grit
+  hlBump = (0.005 * (1.0 - f) + 0.003 * id + 0.0012 * hl_noise(vec3(uv * 160.0, seed))) * det;
   return mix(base * 0.92, near, det);
 }
 vec3 hl_slate(vec3 base, vec2 uv, float seed) {
@@ -169,6 +212,7 @@ vec3 hl_slate(vec3 base, vec2 uv, float seed) {
   float joint = 1.0 - hl_in(fract(cx), 0.02, 0.98);
   float det = hl_fine(cy, 0.1, 0.22);
   vec3 near = base * tint * sh * butt * (1.0 - joint * 0.45);
+  hlBump = (0.007 * (1.0 - f) + 0.002 * id) * (1.0 - joint) * det;
   return mix(base * 0.9, near, det);
 }
 vec3 hl_metal(vec3 base, vec2 uv) {
@@ -178,6 +222,8 @@ vec3 hl_metal(vec3 base, vec2 uv) {
   float shadow = hl_in(f, 0.03, 0.07);
   float det = hl_detail(cx);
   vec3 near = base * (1.0 + seam * 0.35 - shadow * 0.25);
+  // relief: the standing seams, and the pans between them never quite flat (oil-canning)
+  hlBump = (0.02 * seam + 0.0025 * sin(f * 6.2832) * hl_noise(vec3(floor(cx), uv.y * 0.7, 3.0))) * det;
   return mix(base, near, det);
 }
 vec3 hl_roll(vec3 base, vec2 uv, vec3 p) {
@@ -194,6 +240,7 @@ vec3 hl_tile(vec3 base, vec2 uv, float seed) {
   float butt = mix(1.0, 0.7, smoothstep(0.85, 1.0, fract(cy)));
   float id = hl_h2(vec2(floor(cx), floor(cy)), seed);
   float det = hl_detail(cy);
+  hlBump = (0.03 * sin(fract(cx) * 3.14159) + 0.012 * (1.0 - fract(cy))) * det;
   return mix(base, base * barrel * butt * (0.9 + 0.2 * id), det);
 }
 `;
@@ -205,7 +252,8 @@ export function houseRoofMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <common>', '#include <common>\nattribute vec2 roofUv;\nattribute float roofMat;\nvarying vec2 vRoofUv;\nvarying float vRoofMat;\nvarying vec3 vObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoofUv = roofUv;\nvRoofMat = roofMat;\nvObj = position;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vRoofUv;\nvarying float vRoofMat;\nvarying vec3 vObj;\nfloat hlRough;\nfloat hlMetal;\n${NOISE}\n${ROOF_GLSL}`)
+      .replace('#include <common>', `${RELIEF_FLAG}#include <common>\nvarying vec2 vRoofUv;\nvarying float vRoofMat;\nvarying vec3 vObj;\nfloat hlRough;\nfloat hlMetal;\n${NOISE}\n${ROOF_GLSL}`)
+      .replace('#include <normal_fragment_maps>', RELIEF)
       .replace(
         '#include <color_fragment>',
         /* glsl */ `#include <color_fragment>
@@ -223,13 +271,17 @@ export function houseRoofMaterial(): THREE.MeshStandardMaterial {
   // weathering: moss-dark patches and sun-faded areas
   float p = hl_noise(vObj * 0.3);
   col *= mix(vec3(1.06), vec3(0.82, 0.83, 0.8), p * 0.55);
+  // from across the street: patches of worn granules, and dark run-off streaks down the slope (not on metal)
+  float worn = hl_fbm(vec3(vRoofUv * 0.9, seed * 3.0 + 1.0));
+  float run = smoothstep(0.55, 0.9, hl_noise(vec3(vRoofUv.x * 2.2, vRoofUv.y * 0.13, seed + 5.0)));
+  col *= (1.0 + 0.16 * (worn - 0.5)) * (1.0 - 0.11 * run * (id > 1.5 && id < 2.5 ? 0.3 : 1.0));
   diffuseColor.rgb = col;
 }`,
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = hlRough;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = hlMetal;');
   };
-  m.customProgramCacheKey = () => 'hl-roof-2';
+  m.customProgramCacheKey = () => 'hl-roof-3';
   return m;
 }
 

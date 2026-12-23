@@ -11,7 +11,7 @@
 // with no server.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Box, Download, ImageIcon, Keyboard, Loader2, RotateCcw, Ruler, Sparkles, Sun, X } from 'lucide-react';
+import { Box, Download, Globe2, ImageIcon, Keyboard, Loader2, RotateCcw, Ruler, Sparkles, Sun, X } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { GLASS, GlassButton, Segmented } from '../../components/primitives';
 import { useTool } from '../store';
@@ -24,6 +24,7 @@ import { useStill } from './still';
 import { loadView } from './view';
 import type { LiveApi, LiveStatus } from './LiveScene';
 import type { PhotorealState } from './PhotorealPass';
+import { googleKey } from './realFrame';
 import { unitMeasures, type MeasuredGap } from '../../lib/lot/verdict';
 import { gapText, lineWord, sideText } from './measure';
 import { captioned, downloadPng, fileNameOf, loadImage, type Caption } from './saveImage';
@@ -157,6 +158,23 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
     if (!photoreal || !live) setTraced({ phase: 'off', progress: 0 });
   }, [photoreal, live]);
 
+  // Real surroundings: Google's 3D mesh round the cottage, only in a build with a key (realFrame.ts). It has its
+  // own photographed light, so it and Photoreal are one or the other.
+  const canReal = useMemo(() => !!googleKey(), []);
+  const [real, setReal] = useState(false);
+  const toggleReal = useCallback(() => {
+    setReal((v) => !v);
+    setPhotoreal(false);
+  }, []);
+  const realFail = useCallback(() => {
+    setReal(false);
+    setNote('The real surroundings could not be loaded. The live view stays.');
+  }, []);
+  const togglePhotoreal = useCallback(() => {
+    setPhotoreal((v) => !v);
+    setReal(false);
+  }, []);
+
   // Save image.
   const api = useRef<LiveApi | null>(null);
   const onApi = useCallback((a: LiveApi | null) => void (api.current = a), []);
@@ -229,7 +247,8 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
       const act: Record<string, (() => void) | null> = {
         r: k.live ? () => setReset((n) => n + 1) : null,
         m: k.canMeasure ? () => setMeasureOn((v) => !v) : null,
-        p: k.live ? () => setPhotoreal((v) => !v) : null,
+        p: k.live ? togglePhotoreal : null,
+        g: k.live && canReal ? toggleReal : null,
         s: () => void k.save(),
         t: k.still && !k.phone ? () => setTab((t) => (t === 'live' ? 'still' : 'live')) : null,
         '?': () => setHelp((h) => !h),
@@ -257,7 +276,7 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
       {live ? (
         <div className="absolute inset-0" data-render-live>
           <Suspense fallback={<Shimmer loading>Loading the 3D view</Shimmer>}>
-            <LiveScene record={record} unit={cottage ? unit : null} sun={sun} reset={reset} small={small} onStatus={setStatus} measure={measure} flyIn={flyIn} onApi={onApi} photoreal={photoreal} onPhotoreal={setTraced} />
+            <LiveScene record={record} unit={cottage ? unit : null} sun={sun} reset={reset} small={small} onStatus={setStatus} measure={measure} flyIn={flyIn} onApi={onApi} photoreal={photoreal} onPhotoreal={setTraced} real={real} onRealFail={realFail} />
           </Suspense>
           <Shimmer loading={!status?.photo}>{status ? 'Loading the aerial photo' : 'Loading the 3D view'}</Shimmer>
         </div>
@@ -344,7 +363,9 @@ export default function RenderOverlay({ record, r }: { record: LotRecord; r: Lot
             canMeasure={canMeasure}
             photoreal={photoreal}
             traced={traced}
-            onPhotoreal={() => setPhotoreal((v) => !v)}
+            onPhotoreal={togglePhotoreal}
+            real={real}
+            onReal={canReal ? toggleReal : undefined}
             measureOn={measureOn}
             onMeasure={() => setMeasureOn((v) => !v)}
             onReset={() => setReset((n) => n + 1)}
@@ -410,9 +431,23 @@ function Shimmer({ loading, children }: { loading: boolean; children: ReactNode 
 const TOOL = cx('tap inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-caption font-semibold text-slate-800 transition-colors hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-violet-500 disabled:opacity-45', GLASS);
 
 /** The view's tools: measurements, save, reset and the key list. */
-function ViewTools(p: { live: boolean; photoreal?: boolean; traced?: PhotorealState; onPhotoreal?: () => void; canMeasure?: boolean; measureOn?: boolean; onMeasure?: () => void; onReset?: () => void; onSave: () => void; saving: boolean; canSave: boolean; help: boolean; setHelp: (v: boolean) => void; hasStill: boolean }) {
+function ViewTools(p: { live: boolean; real?: boolean; onReal?: () => void; photoreal?: boolean; traced?: PhotorealState; onPhotoreal?: () => void; canMeasure?: boolean; measureOn?: boolean; onMeasure?: () => void; onReset?: () => void; onSave: () => void; saving: boolean; canSave: boolean; help: boolean; setHelp: (v: boolean) => void; hasStill: boolean }) {
   return (
     <div className="pointer-events-auto relative flex items-center gap-2">
+      {p.live && p.onReal && (
+        <button
+          type="button"
+          onClick={p.onReal}
+          aria-label="Real surroundings"
+          aria-pressed={!!p.real}
+          title="The real street in 3D, from Google (G)"
+          data-real-toggle
+          className={cx(TOOL, p.real && 'bg-slate-900/85 text-white ring-slate-900/20 hover:bg-slate-900')}
+        >
+          <Globe2 className="h-4 w-4" aria-hidden />
+          Real 3D
+        </button>
+      )}
       {p.live && p.onPhotoreal && (
         <button
           type="button"
@@ -456,6 +491,7 @@ function ViewTools(p: { live: boolean; photoreal?: boolean; traced?: PhotorealSt
               ['R', 'Reset the view', p.live],
               ['M', 'Measurements on or off', p.live && p.canMeasure],
               ['P', 'Photoreal light on or off', p.live],
+              ['G', 'Real surroundings on or off', p.live && !!p.onReal],
               ['S', 'Save image', true],
               ['T', 'Live or Rendered', p.hasStill],
               ['Esc', 'Close', true],

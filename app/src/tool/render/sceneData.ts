@@ -43,6 +43,8 @@ export interface LotScene {
   neighbours: Footprint[];
   /** The trees under the scene's ground: the place's tree tiles, the lot's own list inside its square; [] when neither. */
   trees: TreeRec[];
+  /** The tree files have been tried (loaded or none): only then may the view place its own (treeGuess.ts). */
+  treesDone: boolean;
   credits: string[];
 }
 
@@ -128,6 +130,7 @@ export function useLotScene(record: LotRecord): LotScene {
     own,
     neighbours,
     trees: trees?.id === id ? trees.list : [],
+    treesDone: trees?.id === id,
     credits,
   };
 }

@@ -115,6 +115,7 @@ The eval lives in `../agent/eval/` (65 questions in `questions.json`). `agent/ev
 | `VITE_LOT_DATA_URL` | Build time | `/data/lots2/` | Base URL of the lot records and their parcel tiles |
 | `LOT_DATA_DIR` | Dev and preview server, Node provider, e2e test | `~/musa-drive/lots` | Folder served at `/data/lots2/` |
 | `LOT_DATA_DIR_<PLACE>` | Node provider, eval question maker | none | Points one place somewhere else, for example `LOT_DATA_DIR_PHILADELPHIA` |
+| `VITE_GOOGLE_MAPS_KEY` | Build time (Vercel, or `app/.env.local` in dev) | none | Google Map Tiles API key. With it the 3D view offers **Real 3D**: Google's Photorealistic 3D Tiles round the cottage. It is in the page, so restrict it to this site's address and to the Map Tiles API; Google bills its use |
 | `ANTHROPIC_API_KEY` | Server function (Vercel, or the repo-root `.env` in dev) | none | Without it the assistant says it is not set up |
 | `AGENT_MODEL` | Server function | `claude-haiku-5-5` | Model for the assistant |
 | `AGENT_DAILY_CAP` | Server function | 2000 | Model requests per UTC day per instance |

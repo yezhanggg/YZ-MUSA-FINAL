@@ -9,9 +9,11 @@
 //           the shape's plain colour (the tint) it is the light that falls on the surface.
 //   shine   the live scene drawn once more for what matte shapes cannot carry: the sky and the sun mirrored in
 //           glass, metal roofs and paint, and the glow of lit windows at dusk
-// Picture = (colour x light / tint + shine) x exposure, hazed with distance, over the sky dome, then the live view's
-// lift, a little more light in the deepest shade, Khronos PBR Neutral and sRGB. Direct light is exact. Bounced
-// light takes each surface's plain colour, not its pattern.
+// Picture = (colour x light / tint + shine) x exposure, hazed with distance, over the sky dome, then a camera's
+// finish (FINISH_FRAG): the glare round what is brighter than white (the sun, its glints in glass and metal, lit
+// windows), the live view's lift, a little more light in the deepest shade, Khronos PBR Neutral, a slight darkening
+// toward the corners, fine grain and sRGB. Direct light is exact. Bounced light takes each surface's plain colour,
+// not its pattern.
 //
 // Relief that lives in a normal map (board and batten, roof seams) is not in the traced shapes. The colour pass
 // carries it: each such surface's colour is scaled by how much its bumps would change the light it gets (the sun
@@ -37,6 +39,14 @@ export const REFINE_SAMPLES = 256;
 export const TREE_RADIUS = 170;
 /** How much the deepest shade is brightened before the tone map (0.3: by 30 %, fading out by mid-shade). */
 export const SHADOW_LIFT = 0.3;
+/** The lens (linear light, before the tone map): what is brighter than GLARE_FROM spreads round itself. */
+export const GLARE_FROM = 1.15;
+export const GLARE = 0.085;
+/** Corners darker by this share, and the grain's size (display values, 0 to 1). */
+export const VIGNETTE = 0.14;
+export const GRAIN = 0.018;
+/** Sizes of the glare's blurred copies of the picture: a half, a quarter, an eighth and a sixteenth of it. */
+const GLARE_LEVELS = 4;
 
 // ------------------------------------------------------------------ exposure
 
@@ -381,10 +391,11 @@ const PATCH_PARS = /* glsl */ `uniform float bhMode;
 uniform float bhSunK;
 uniform float bhSkyK;`;
 
-// After the normal map is read. The light a bumpy surface gets over the light its flat face gets: the sun (where the
+// After the normal map is read (or a pattern's own relief: houseLook.ts sets BH_RELIEF). The light a bumpy
+// surface gets over the light its flat face gets: the sun (where the
 // live shadow map lets it through) and a sky that favours the open side of the face and straight up.
 const PATCH_RELIEF = /* glsl */ `
-#ifdef USE_NORMALMAP
+#if defined( USE_NORMALMAP ) || defined( BH_RELIEF )
 if ( bhMode > 0.5 && bhMode < 1.5 ) {
   float bhVis = 1.0;
   vec3 bhL = vec3( 0.0, 1.0, 0.0 );
@@ -439,7 +450,7 @@ export function patchMaterial(mat: THREE.Material): boolean {
     sh.fragmentShader = patchFragment(sh.fragmentShader);
   };
   m.customProgramCacheKey = function (this: THREE.Material) {
-    return `${own ? own.call(this) : was}|bh-photoreal-1`;
+    return `${own ? own.call(this) : was}|bh-photoreal-2`;
   };
   m.userData.bhPatched = true;
   m.needsUpdate = true;
@@ -481,6 +492,22 @@ export function halton(i: number, b: number): number {
 /** Draws of the traced shapes' colours summed into the tint, each shifted as the tracer shifts its rays. */
 const TINT_DRAWS = 32;
 
+// Khronos PBR Neutral (as three.js NeutralToneMapping).
+const NEUTRAL_GLSL = /* glsl */ `vec3 neutral(vec3 color) {
+  const float startCompression = 0.8 - 0.04;
+  const float desaturation = 0.15;
+  float x = min(color.r, min(color.g, color.b));
+  float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+  color -= offset;
+  float peak = max(color.r, max(color.g, color.b));
+  if (peak < startCompression) return color;
+  float d = 1.0 - startCompression;
+  float newPeak = 1.0 - d * d / (peak + d - startCompression);
+  color *= newPeak / peak;
+  float g = 1.0 - 1.0 / (desaturation * (peak - newPeak) + 1.0);
+  return mix(color, vec3(newPeak), g);
+}`;
+
 const JOIN_VERT = /* glsl */ `
 varying vec2 vUv;
 void main() {
@@ -501,10 +528,8 @@ uniform sampler2D tTint;
 uniform sampler2D tSky;
 uniform vec2 lightSize;
 uniform float grey;
-uniform float opacity;
 uniform float samples;
 uniform float exposure;
-uniform float shadowLift;
 uniform float skyK;
 uniform vec2 nearFar;
 uniform vec3 fogColor;
@@ -557,26 +582,12 @@ vec4 lightAt(vec2 uv) {
   return ws > 1e-5 ? vec4(sum / ws, w) : vec4(mid, w);
 }
 
-vec3 neutral(vec3 color) {
-  const float startCompression = 0.8 - 0.04;
-  const float desaturation = 0.15;
-  float x = min(color.r, min(color.g, color.b));
-  float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
-  color -= offset;
-  float peak = max(color.r, max(color.g, color.b));
-  if (peak < startCompression) return color;
-  float d = 1.0 - startCompression;
-  float newPeak = 1.0 - d * d / (peak + d - startCompression);
-  color *= newPeak / peak;
-  float g = 1.0 - 1.0 / (desaturation * (peak - newPeak) + 1.0);
-  return mix(color, vec3(newPeak), g);
-}
-
 void main() {
   // the colour is already multiplied by how much of the pixel the surface covers (col.a)
   vec4 col = texture2D(tColour, vUv);
   float cover = clamp(col.a, 0.0, 1.0);
-  vec3 sky = texture2D(tSky, vUv).rgb;
+  // (no sky read where a surface covers the pixel: nothing of it shows, and nothing odd in it can leak)
+  vec3 sky = cover < 0.999 ? texture2D(tSky, vUv).rgb : vec3(0.0);
   vec4 light = lightAt(vUv);
   // where nothing was traced at all, a flat skylight keeps the surface readable
   vec3 l = light.a > 0.0 || dot(light.rgb, vec3(1.0)) > 0.0 ? light.rgb : vec3(0.33);
@@ -590,7 +601,64 @@ void main() {
   float z = texture2D(tDepth, vUv).r * 2.0 - 1.0;
   float dist = 2.0 * nearFar.x * nearFar.y / (nearFar.y + nearFar.x - z * (nearFar.y - nearFar.x));
   surf = mix(surf, fogColor * cover, smoothstep(fogRange.x, fogRange.y, dist));
-  vec3 c = sky * (1.0 - cover) + surf;
+  // linear light: the finish (FINISH_FRAG) comes after
+  gl_FragColor = vec4(max(sky * (1.0 - cover) + surf, 0.0), 1.0);
+}`;
+
+// The glare's blurred copies: each half the size of the one before, through a 13-tap filter (no blocks, no
+// flicker from one bright pixel). The first keeps only what is brighter than white, held to a ceiling so the sun's
+// disc does not flood the picture.
+const DOWN_FRAG = /* glsl */ `
+uniform sampler2D tMap;
+uniform float first;
+uniform float from;
+varying vec2 vUv;
+vec3 rd(vec2 o) {
+  vec3 c = texture2D(tMap, vUv + o / vec2(textureSize(tMap, 0))).rgb;
+  if (first < 0.5) return c;
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return min(c, vec3(10.0)) * smoothstep(from, from + 0.7, l);
+}
+void main() {
+  vec3 o = rd(vec2(0.0)) * 0.125;
+  o += (rd(vec2(-2.0, -2.0)) + rd(vec2(2.0, -2.0)) + rd(vec2(-2.0, 2.0)) + rd(vec2(2.0, 2.0))) * 0.03125;
+  o += (rd(vec2(0.0, -2.0)) + rd(vec2(-2.0, 0.0)) + rd(vec2(2.0, 0.0)) + rd(vec2(0.0, 2.0))) * 0.0625;
+  o += (rd(vec2(-1.0, -1.0)) + rd(vec2(1.0, -1.0)) + rd(vec2(-1.0, 1.0)) + rd(vec2(1.0, 1.0))) * 0.125;
+  gl_FragColor = vec4(o, 1.0);
+}`;
+
+// The camera's finish, to the screen.
+const FINISH_FRAG = /* glsl */ `
+uniform sampler2D tHdr;
+uniform sampler2D tG0;
+uniform sampler2D tG1;
+uniform sampler2D tG2;
+uniform sampler2D tG3;
+uniform float opacity;
+uniform float shadowLift;
+uniform float glare;
+uniform float vignette;
+uniform float grain;
+varying vec2 vUv;
+
+NEUTRAL
+vec3 soft(sampler2D t) {
+  vec2 s = 1.0 / vec2(textureSize(t, 0));
+  vec3 c = texture2D(t, vUv).rgb * 4.0;
+  c += (texture2D(t, vUv + vec2(s.x, 0.0)).rgb + texture2D(t, vUv - vec2(s.x, 0.0)).rgb + texture2D(t, vUv + vec2(0.0, s.y)).rgb + texture2D(t, vUv - vec2(0.0, s.y)).rgb) * 2.0;
+  c += texture2D(t, vUv + s).rgb + texture2D(t, vUv - s).rgb + texture2D(t, vUv + vec2(s.x, -s.y)).rgb + texture2D(t, vUv + vec2(-s.x, s.y)).rgb;
+  return c / 16.0;
+}
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+void main() {
+  vec3 c = texture2D(tHdr, vUv).rgb;
+  // glare: tight round the source, with a wide faint veil
+  c += (soft(tG0) * 0.34 + soft(tG1) * 0.28 + soft(tG2) * 0.22 + soft(tG3) * 0.16) * glare * 4.0;
   // the live view's lift (LiveScene LIFT)
   float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
   float k = 0.16 * smoothstep(0.2, 0.45, lum) * (1.0 - smoothstep(0.6, 0.85, lum));
@@ -598,9 +666,17 @@ void main() {
   // screen shows as near black on dark roofs and brick
   k += shadowLift * (1.0 - smoothstep(0.0, 0.16, lum));
   c = max(mix(vec3(lum), c, 1.1), 0.0) * (1.0 + k);
-  gl_FragColor = linearToOutputTexel(vec4(neutral(c), 1.0));
+  c = neutral(c);
+  // the lens: a little darker toward the corners
+  vec2 q = vUv - 0.5;
+  c *= 1.0 - vignette * smoothstep(0.25, 0.75, dot(q, q) * 2.0);
+  gl_FragColor = linearToOutputTexel(vec4(c, 1.0));
+  // grain, finest in the mid-tones (after the screen's curve, as film or a sensor shows it)
+  float g = hash(gl_FragCoord.xy) + hash(gl_FragCoord.yx + 17.0) - 1.0;
+  float l2 = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  gl_FragColor.rgb = clamp(gl_FragColor.rgb + g * grain * (0.35 + 0.65 * (1.0 - abs(2.0 * l2 - 1.0))), 0.0, 1.0);
   gl_FragColor.a = opacity;
-}`;
+}`.replace('NEUTRAL', NEUTRAL_GLSL);
 
 export interface PhotorealParts {
   /** The live lights, the sun first: all off for the colour pass, all but the sun off for the shine pass. */
@@ -647,6 +723,12 @@ export class Photoreal {
   private sky: THREE.WebGLRenderTarget;
   private quad: FullScreenQuad;
   private join: THREE.ShaderMaterial;
+  private hdr: THREE.WebGLRenderTarget;
+  private glare: THREE.WebGLRenderTarget[] = [];
+  private down: THREE.ShaderMaterial;
+  private downQuad: FullScreenQuad;
+  private finish: THREE.ShaderMaterial;
+  private finishQuad: FullScreenQuad;
   private copy: THREE.ShaderMaterial;
   private copyQuad: FullScreenQuad;
   private size = new THREE.Vector2();
@@ -703,21 +785,44 @@ export class Photoreal {
         tSky: { value: null },
         lightSize: { value: new THREE.Vector2(1, 1) },
         grey: { value: GREY },
-        opacity: { value: 1 },
         samples: { value: 1 },
         exposure: { value: 1 },
-        shadowLift: { value: SHADOW_LIFT },
         skyK: { value: 1 },
         nearFar: { value: new THREE.Vector2(0.5, 12000) },
         fogColor: { value: new THREE.Color(0, 0, 0) },
         fogRange: { value: new THREE.Vector2(1e9, 2e9) },
+      },
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    this.quad = new FullScreenQuad(this.join);
+    // The joined picture in linear light, its blurred copies for the glare, and the finish to the screen.
+    this.hdr = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+    for (let i = 0; i < GLARE_LEVELS; i++) this.glare.push(new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false }));
+    this.down = new THREE.ShaderMaterial({ vertexShader: JOIN_VERT, fragmentShader: DOWN_FRAG, uniforms: { tMap: { value: null }, first: { value: 0 }, from: { value: GLARE_FROM } }, depthTest: false, depthWrite: false, toneMapped: false });
+    this.downQuad = new FullScreenQuad(this.down);
+    this.finish = new THREE.ShaderMaterial({
+      vertexShader: JOIN_VERT,
+      fragmentShader: FINISH_FRAG,
+      uniforms: {
+        tHdr: { value: this.hdr.texture },
+        tG0: { value: this.glare[0].texture },
+        tG1: { value: this.glare[1].texture },
+        tG2: { value: this.glare[2].texture },
+        tG3: { value: this.glare[3].texture },
+        opacity: { value: 1 },
+        shadowLift: { value: SHADOW_LIFT },
+        glare: { value: GLARE },
+        vignette: { value: VIGNETTE },
+        grain: { value: GRAIN },
       },
       transparent: true,
       depthTest: false,
       depthWrite: false,
       toneMapped: false,
     });
-    this.quad = new FullScreenQuad(this.join);
+    this.finishQuad = new FullScreenQuad(this.finish);
     this.copy = new THREE.ShaderMaterial({ vertexShader: JOIN_VERT, fragmentShader: COPY_FRAG, uniforms: { tMap: { value: null }, weight: { value: 1 } }, depthTest: false, depthWrite: false, toneMapped: false });
     this.copyQuad = new FullScreenQuad(this.copy);
     this.add = new THREE.ShaderMaterial({
@@ -979,12 +1084,30 @@ export class Photoreal {
     u.tSky.value = this.sky.texture;
     u.tLight.value = light.texture;
     u.lightSize.value.set(light.width, light.height);
-    u.opacity.value = opacity;
     u.samples.value = Math.max(1, this.tracer.samples);
+    const w = this.colour.width, h = this.colour.height;
+    if (this.hdr.width !== w || this.hdr.height !== h) {
+      this.hdr.setSize(w, h);
+      this.glare.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))));
+    }
+    const target = gl.getRenderTarget();
     const auto = gl.autoClear;
     gl.autoClear = false;
-    gl.setRenderTarget(null);
+    // the joined picture in linear light
+    gl.setRenderTarget(this.hdr);
     this.quad.render(gl);
+    // its bright parts, blurred at four sizes
+    this.glare.forEach((t, i) => {
+      this.down.uniforms.tMap.value = i ? this.glare[i - 1].texture : this.hdr.texture;
+      this.down.uniforms.first.value = i ? 0 : 1;
+      gl.setRenderTarget(t);
+      this.downQuad.render(gl);
+    });
+    // and the finish, over what is on the screen
+    this.finish.uniforms.opacity.value = opacity;
+    gl.setRenderTarget(null);
+    this.finishQuad.render(gl);
+    gl.setRenderTarget(target);
     gl.autoClear = auto;
   }
 
@@ -1004,6 +1127,12 @@ export class Photoreal {
     this.sky.dispose();
     this.join.dispose();
     this.quad.dispose();
+    this.hdr.dispose();
+    this.glare.forEach((t) => t.dispose());
+    this.down.dispose();
+    this.downQuad.dispose();
+    this.finish.dispose();
+    this.finishQuad.dispose();
     this.copy.dispose();
     this.copyQuad.dispose();
   }

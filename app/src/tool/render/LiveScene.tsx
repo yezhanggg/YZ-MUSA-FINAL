@@ -1,20 +1,23 @@
 // The live 3D scene of the full-screen view (react-three-fiber). Lit like the Cycles stills: a sun of view.json's
 // direction and strength with a 4096 shadow map (2048 on small screens), the sky map as the environment, Khronos
-// PBR Neutral tone mapping after N8AO ambient occlusion and 4x multisampling. The aerial photo is drawn as flown
+// PBR Neutral tone mapping after N8AO ambient occlusion and 4x multisampling, then a lens's finish (glare round
+// the sun and its glints, a slight darkening toward the corners, fine grain). The sky dome follows the slider's
+// sun (skyLook.ts): its disc and glow, a warm horizon when it is low, deep blue when it is down. The aerial photo is drawn as flown
 // (unlit: it carries its own light) with the live sun's shadows laid over it. Drawn on demand only: the frame loop
 // sleeps until the camera, the sun or the data change. The shadow map is redrawn only when the sun or the scene
 // changes.
 // The trees (the place's tree tiles out to the far ground, the stills' list renders/<lot>.trees.json near the lot when
-// there is one) stand instanced in three levels of detail; they shade the buildings and the cottage but not the
+// there is one; with neither, the view's own from each lot's tree cover and the photo, treeGuess.ts) stand instanced
+// in three levels of detail; they shade the buildings and the cottage but not the
 // photo, which already shows their winter shadows: the photo's shade layer reads a second, unlit copy of the sun
 // whose shadow map leaves the trees out (they live on their own layer). The photo has the stills' de-purple, and the
 // lot and a 15 m band around it the stills' winter ground (winterGround.ts).
 //
 // Plan metres (x east, y north, z up) inside one group turned to three.js axes (+Y up, north -Z).
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { AdaptiveDpr, Line, OrbitControls } from '@react-three/drei';
-import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
 import { BlendFunction, Effect, ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
@@ -31,17 +34,25 @@ import { designForBox, duskGlow, watchLotDesign } from './designCottage';
 import type { DesignDoc } from '../design/model';
 import { eaveFt } from '../cottage';
 import { averageTexture, bandMask, photoLook } from './winterGround';
-import { dropInSight, lotRules, placeTrees, planPolygons, sightTargets } from './trees';
+import { dropInSight, lotRules, placeTrees, planPolygons, sightTargets, type PlacedTree } from './trees';
+import { guessLots, guessTrees } from './treeGuess';
+import { loadedLots } from '../../lib/lot/load';
 import { barkMaterial, TreeField } from './treeMesh';
 import type { LotRecord } from '../../lib/lot/types';
 import type { UnitMeasures } from '../../lib/lot/verdict';
 import { dimensions, type DimLabel } from './measure';
 import { PhotorealPass, type PhotorealState } from './PhotorealPass';
+import { hazeColour, hazeToward, SKY_FRAG, SKY_VERT } from './skyLook';
+import { GLARE_FROM, GRAIN, VIGNETTE } from './photoreal';
+import { GEOID_GUESS_M, GOOGLE_CREDIT, googleKey, lotProbes } from './realFrame';
+
+// Google's mesh and its loader come in only when the real surroundings are turned on.
+const RealWorld = lazy(() => import('./RealWorld'));
 
 export const SKY_URL = `${import.meta.env.BASE_URL}render/sky_env.hdr`;
-/** The horizon haze of the sky map (linear), used for the fog and the sky under the horizon. */
-const HAZE = new THREE.Color(0.8, 0.79, 0.76);
 const FOG_NEAR = 220;
+/** The fog's colour before its first frame (each frame sets it: World). */
+const FOG_START = '#cfccc4';
 const FOG_FAR = OUTER_HALF + 60;
 
 /** Plan (x east, y north, z up) to three.js (x east, y up, z south). */
@@ -66,6 +77,10 @@ export interface LiveProps {
   /** Photoreal light, traced in the browser while the camera rests (photoreal.ts). */
   photoreal?: boolean;
   onPhotoreal?: (s: PhotorealState) => void;
+  /** The real surroundings (Google's 3D mesh) in place of the view's own ground, houses and trees (realFrame.ts). */
+  real?: boolean;
+  /** Google's mesh could not be loaded. */
+  onRealFail?: () => void;
 }
 
 export interface LiveApi {
@@ -80,7 +95,13 @@ export interface LiveStatus {
   view: ViewSpec | null;
 }
 
-type WorldProps = Omit<LiveProps, 'sun' | 'onStatus' | 'onApi'> & { scene: LotScene; sun: { dir: [number, number, number]; intensity: number }; onCover: (cover: boolean) => void };
+type WorldProps = Omit<LiveProps, 'sun' | 'onStatus' | 'onApi'> & {
+  scene: LotScene;
+  sun: { dir: [number, number, number]; intensity: number };
+  onCover: (cover: boolean) => void;
+  /** How many trees the view placed itself (treeGuess.ts), for the credits. */
+  onGuess: (n: number) => void;
+};
 
 // ------------------------------------------------------------------ grade
 
@@ -100,39 +121,58 @@ class LiftEffect extends Effect {
   }
 }
 
-// ------------------------------------------------------------------ sky
+// After the tone map (0 to 1, linear): the lens, as the photoreal picture's finish (photoreal.ts FINISH_FRAG). A
+// little darker toward the corners, and fine grain, even to the eye (so scaled by the screen curve's slope).
+const FINISH = /* glsl */ `
+uniform float vignette;
+uniform float grain;
+float bhGrainHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+  vec3 c = inputColor.rgb;
+  vec2 q = uv - 0.5;
+  c *= 1.0 - vignette * smoothstep(0.25, 0.75, dot(q, q) * 2.0);
+  float l = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4, 1.0);
+  float d = pow(l, 0.4545);
+  float g = bhGrainHash(gl_FragCoord.xy) + bhGrainHash(gl_FragCoord.yx + 17.0) - 1.0;
+  c += g * grain * (0.35 + 0.65 * (1.0 - abs(2.0 * d - 1.0))) * 2.2 * pow(l, 0.545);
+  outputColor = vec4(max(c, 0.0), inputColor.a);
+}`;
 
-const SKY_VERT = /* glsl */ `
-varying vec3 vDir;
-void main() {
-  vDir = normalize((modelMatrix * vec4(position, 0.0)).xyz);
-  vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  gl_Position = p.xyww;
-}`;
-// The sky map above the horizon, melting into the haze toward it and below it (the map's own ground is dark).
-const SKY_FRAG = /* glsl */ `
-uniform sampler2D map;
-uniform vec3 haze;
-uniform float strength;
-varying vec3 vDir;
-void main() {
-  vec3 d = normalize(vDir);
-  vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
-  vec3 sky = texture2D(map, vec2(uv.x, max(uv.y, 0.505))).rgb * strength;
-  float t = smoothstep(-0.02, 0.22, d.y);
-  gl_FragColor = vec4(mix(haze, sky, t), 1.0);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`;
+class FinishEffect extends Effect {
+  constructor() {
+    super('FinishEffect', FINISH, {
+      blendFunction: BlendFunction.NORMAL,
+      uniforms: new Map<string, THREE.Uniform>([
+        ['vignette', new THREE.Uniform(VIGNETTE)],
+        ['grain', new THREE.Uniform(GRAIN)],
+      ]),
+    });
+  }
+}
+
+// ------------------------------------------------------------------ sky
 
 // Tags the photoreal pass reads (photoreal.ts): the sky dome, the shade layers and the photo ground.
 const SKY_TAG = { bhSky: true };
 const SHADE_TAG = { bhShade: true };
 const PHOTO_TAG = { bhPhoto: true };
 
-function Sky({ tex, strength }: { tex: THREE.Texture | null; strength: number }) {
+function Sky({ tex, strength, sunDir, light, haze }: { tex: THREE.Texture | null; strength: number; sunDir: readonly [number, number, number]; light: number; haze: THREE.Color }) {
+  const { invalidate } = useThree();
   const mat = useMemo(
-    () => new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: { map: { value: null }, haze: { value: HAZE.clone() }, strength: { value: 1 } }, side: THREE.BackSide, depthWrite: false, fog: false }),
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: SKY_VERT,
+        fragmentShader: SKY_FRAG,
+        uniforms: { map: { value: null }, haze: { value: new THREE.Color() }, strength: { value: 1 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, light: { value: 1 } },
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+      }),
     [],
   );
   useEffect(() => {
@@ -140,6 +180,14 @@ function Sky({ tex, strength }: { tex: THREE.Texture | null; strength: number })
     mat.uniforms.strength.value = strength;
     mat.needsUpdate = true;
   }, [mat, tex, strength]);
+  // The sun of the slider: its place in the sky, and how much of the day's light is left.
+  useEffect(() => {
+    mat.uniforms.sunDir.value.set(...sunDir).normalize();
+    mat.uniforms.light.value = Math.min(1, Math.max(0, light));
+    mat.uniforms.haze.value.copy(haze);
+    invalidate();
+  }, [mat, sunDir, light, haze, invalidate]);
+  useEffect(() => () => mat.dispose(), [mat]);
   if (!tex) return null;
   return (
     <mesh material={mat} renderOrder={-1} frustumCulled={false} userData={SKY_TAG}>
@@ -577,7 +625,7 @@ function orbitOf(eye: THREE.Vector3, target: THREE.Vector3): Orbit {
 
 // ------------------------------------------------------------------ the world
 
-function World({ record, unit, scene, sun, reset, small, measure, flyIn, photoreal, onPhotoreal, onCover }: WorldProps) {
+function World({ record, unit, scene, sun, reset, small, measure, flyIn, photoreal, onPhotoreal, onCover, onGuess, real, onRealFail }: WorldProps) {
   const { gl, camera, invalidate, size } = useThree();
   const controls = useRef<OrbitImpl | null>(null);
   const light = useRef<THREE.DirectionalLight>(null);
@@ -600,7 +648,7 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
       const h = raw(x, y);
       return Number.isFinite(h) ? h - ref : 0;
     };
-    return { at: f, drop: hs.length ? Math.max(...hs) - Math.min(...hs) : 0 };
+    return { at: f, drop: hs.length ? Math.max(...hs) - Math.min(...hs) : 0, ref: hs.length ? ref : null };
   }, [frame, heights, corners]);
 
   // The inner photo is redrawn in place as its tiles arrive (ground.ts): one texture per canvas, re-uploaded on each
@@ -687,9 +735,18 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
   // against the default camera (cottage and main house in sight).
   const barkMat = useMemo(barkMaterial, []);
   useEffect(() => () => barkMat.dispose(), [barkMat]);
+  // No tree files for this place: the view places its own (treeGuess.ts), each lot's canopy as its record gives
+  // it, at the spots of the finished photo that look most like a crown. Waits for the photo, so they do not move.
+  const guessed = useMemo<PlacedTree[]>(() => {
+    if (real || scene.trees.length || !scene.treesDone || !sample) return [];
+    const lots = guessLots(loadedLots(), frame.toLocal, INNER_HALF - 8);
+    return guessTrees(lots, sample, INNER_HALF).map((t) => ({ ...t, z: ground.at(t.x, t.y) }));
+  }, [real, scene.trees, scene.treesDone, sample, frame, ground]);
+  useEffect(() => onGuess(guessed.length), [guessed, onGuess]);
   const field = useMemo(() => {
-    if (!scene.trees.length || !pose) return null;
-    const placed = lotRules(placeTrees(scene.trees, frame.toLocal, ground.at), corners, planPolygons(record.buildable?.today?.keep, frame.toLocal));
+    if (real || (!scene.trees.length && !guessed.length) || !pose) return null;
+    const all = scene.trees.length ? placeTrees(scene.trees, frame.toLocal, ground.at) : guessed;
+    const placed = lotRules(all, corners, planPolygons(record.buildable?.today?.keep, frame.toLocal));
     const mb = mainBuilding(record, frame);
     const hFt = unit?.heightFt ?? 15;
     const targets = sightTargets(
@@ -700,8 +757,11 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
     const f = new TreeField(kept, barkMat, TREE_LAYER);
     f.update(pose.eye);
     return f;
-  }, [scene.trees, pose, frame, ground, record, unit, corners, barkMat]);
+  }, [real, scene.trees, guessed, pose, frame, ground, record, unit, corners, barkMat]);
   useEffect(() => () => field?.dispose(), [field]);
+  // The real surroundings: Google's mesh under the cottage, matched to the view's ground at the lot's open spots.
+  const realKey = real ? googleKey() : null;
+  const probes = useMemo(() => (realKey ? lotProbes(lotRings, allFps.map((f) => f.rings[0])) : []), [realKey, lotRings, allFps]);
   const placed = useRef<string>('');
   const userMoved = useRef(false);
   /** The camera move under way (fly-in or reset), or one waiting for the photo. */
@@ -866,7 +926,7 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
     invalidate();
-  }, [gl, invalidate, innerGeo, blds, cottage, skyTex, field]);
+  }, [gl, invalidate, innerGeo, blds, cottage, skyTex, field, realKey]);
 
   const shadowSize = small ? 2048 : 4096;
   const photoLight = sun.intensity / Math.max(0.01, scene.view?.sun.intensity ?? 4);
@@ -875,6 +935,19 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
     const v = scene.view?.sun ?? DEFAULT_VIEW.sun;
     return { dirY: v.dir[1] / (Math.hypot(v.dir[0], v.dir[1], v.dir[2]) || 1), intensity: v.intensity, skyScale: scene.view?.sun.skyIntensity ?? 1 };
   }, [scene.view]);
+  // The haze by the sun (skyLook.ts): the dome's horizon and the fog over the far ground, one colour.
+  const sunUp = sun.dir[1] / (Math.hypot(sun.dir[0], sun.dir[1], sun.dir[2]) || 1);
+  const haze = useMemo(() => new THREE.Color(...hazeColour(photoLight, sunUp)), [photoLight, sunUp]);
+  // The fog takes the dome's horizon colour on the side the camera looks to (warm toward a low sun).
+  const look = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera: cam, scene: sc }) => {
+    const fog = sc.fog as THREE.Fog | null;
+    if (!fog?.isFog) return;
+    cam.getWorldDirection(look);
+    const a = Math.hypot(look.x, look.z), b = Math.hypot(sun.dir[0], sun.dir[2]);
+    const toward = a > 1e-3 && b > 1e-3 ? 0.5 + (0.5 * (look.x * sun.dir[0] + look.z * sun.dir[2])) / (a * b) : 0.5;
+    fog.color.setRGB(...hazeToward(photoLight, sunUp, toward));
+  });
   // Dusk: the cottage's windows light up warm as the sun goes down.
   const glow = duskGlow(photoLight, sun.dir[1]);
   useEffect(() => {
@@ -883,12 +956,12 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
   }, [cottage, glow, invalidate]);
   return (
     <>
-      <Sky tex={skyTex} strength={scene.view?.sun.skyIntensity ?? 1} />
-      <fog attach="fog" args={[HAZE.clone().convertLinearToSRGB(), FOG_NEAR, FOG_FAR]} />
+      <Sky tex={skyTex} strength={scene.view?.sun.skyIntensity ?? 1} sunDir={sun.dir} light={photoLight} haze={haze} />
+      <fog attach="fog" args={[FOG_START, FOG_NEAR, FOG_FAR]} />
       <hemisphereLight ref={hemi} args={['#dfe8f2', '#6d6658', 0.25]} />
       {/* The photoreal pass's flat white light: off but for its colour pass. */}
       <ambientLight ref={flat} intensity={0} />
-      {photoreal && (
+      {photoreal && !realKey && (
         <PhotorealPass
           sky={skyTex}
           sun={sun}
@@ -906,13 +979,21 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
       <directionalLight ref={light} castShadow shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0002} shadow-normalBias={0.03} shadow-radius={4} shadow-blurSamples={12} color="#fff6ea" />
       <directionalLight ref={groundSun} castShadow intensity={0} shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0002} shadow-normalBias={0.03} shadow-radius={4} shadow-blurSamples={12} />
       <primitive object={target} />
+      {realKey && (
+        <Suspense fallback={null}>
+          <RealWorld apiKey={realKey} frame={frame} startHeight={(ground.ref ?? 300) + GEOID_GUESS_M} probes={probes} groundAt={ground.at} light={photoLight} onFail={onRealFail} />
+        </Suspense>
+      )}
       <group rotation={[-Math.PI / 2, 0, 0]}>
-        <Photo geo={outerGeo} tex={outerTex} fallback="#8e8b80" light={photoLight} />
-        <Photo geo={innerGeo} tex={innerTex} fallback="#8e8b80" light={photoLight} winter={winter} />
-        <mesh name="house-walls" geometry={blds.walls} material={wallMat} castShadow receiveShadow />
-        <mesh name="house-roofs" geometry={blds.roofs} material={roofMat} castShadow receiveShadow />
-        <mesh name="house-trim" geometry={blds.trim} material={trimMat} castShadow receiveShadow />
-        <mesh name="house-glass" geometry={blds.glass} material={glassMat} receiveShadow />
+        {/* the view's own ground, houses and trees: not under Google's mesh, which has them all */}
+        <group visible={!realKey}>
+          <Photo geo={outerGeo} tex={outerTex} fallback="#8e8b80" light={photoLight} />
+          <Photo geo={innerGeo} tex={innerTex} fallback="#8e8b80" light={photoLight} winter={winter} />
+          <mesh name="house-walls" geometry={blds.walls} material={wallMat} castShadow receiveShadow />
+          <mesh name="house-roofs" geometry={blds.roofs} material={roofMat} castShadow receiveShadow />
+          <mesh name="house-trim" geometry={blds.trim} material={trimMat} castShadow receiveShadow />
+          <mesh name="house-glass" geometry={blds.glass} material={glassMat} receiveShadow />
+        </group>
         <LotLine rings={lotRings} ground={ground.at} />
         {field && <Trees field={field} />}
         {cottage && cottagePos && (
@@ -938,11 +1019,15 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
 
 export default function LiveScene({ sun, onStatus, onApi, ...props }: LiveProps) {
   const scene = useLotScene(props.record);
-  const status: LiveStatus = { photo: !!scene.inner, ground: scene.heightsDone, credits: scene.credits, view: scene.view };
+  const [guessN, setGuessN] = useState(0);
+  const realOn = !!props.real && !!googleKey();
+  const credits = realOn ? [GOOGLE_CREDIT] : guessN ? [...scene.credits, 'Trees: amount per lot from land cover, places read from the photo (approx.)'] : scene.credits;
+  const status: LiveStatus = { photo: !!scene.inner, ground: scene.heightsDone, credits, view: scene.view };
   const key = JSON.stringify([status.photo, status.ground, status.credits, !!status.view]);
   useEffect(() => onStatus?.(status), [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const light = useMemo(() => sun ?? (scene.view ? { dir: scene.view.sun.dir, intensity: scene.view.sun.intensity } : DEFAULT_VIEW.sun), [sun, scene.view]);
   const lift = useMemo(() => new LiftEffect(), []);
+  const finish = useMemo(() => new FinishEffect(), []);
   // The photoreal picture covers the canvas: the live composer rests.
   const [cover, setCover] = useState(false);
   const covered = cover && !!props.photoreal;
@@ -963,13 +1048,16 @@ export default function LiveScene({ sun, onStatus, onApi, ...props }: LiveProps)
       aria-label="3D view of the lot"
       style={{ background: 'linear-gradient(180deg, #c9d3dc 0%, #d9dcd8 55%, #cfcdc4 100%)' }}
     >
-      <World {...props} scene={scene} sun={light} onCover={setCover} />
+      <World {...props} scene={scene} sun={light} onCover={setCover} onGuess={setGuessN} />
       <Capture onApi={onApi} />
       <AdaptiveDpr />
       <EffectComposer multisampling={4} enabled={!covered}>
         <N8AO aoRadius={3.5} distanceFalloff={1.2} intensity={2.1} quality="medium" halfRes />
         <primitive object={lift} />
+        {/* the lens: glare round what is brighter than white (the sun, its glints, lit windows) */}
+        <Bloom mipmapBlur luminanceThreshold={GLARE_FROM} luminanceSmoothing={0.3} intensity={0.5} radius={0.72} levels={5} />
         <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+        <primitive object={finish} />
       </EffectComposer>
     </Canvas>
   );
