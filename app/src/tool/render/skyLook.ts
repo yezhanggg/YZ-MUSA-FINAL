@@ -123,3 +123,13 @@ void main() {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
+
+/**
+ * How strong the sun's shade lies on the ground (0 to 1) for the sun's strength against the default view's (1): full
+ * from about 5 degrees up, thinning through the last degrees, none once the sun is down (the sky alone lights the
+ * ground then, evenly, and a shadow map of a sun on the horizon would streak across the whole street).
+ */
+export function shadeShare(light: number): number {
+  const t = Math.min(1, Math.max(0, light / 0.35));
+  return t * t * (3 - 2 * t);
+}

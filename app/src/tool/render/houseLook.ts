@@ -8,7 +8,41 @@
 // out from (RELIEF), so the sun rakes across a wall as it does across a real one; it fades with the pattern. From
 // across the street a camera no longer sees bricks but still sees a wall's mottling and a roof's run-off streaks:
 // those stay at any distance.
+// Two things keep the patterns in the picture from farther back, as the Cycles stills have them (their bricks and
+// shingles are drawn about three times life size):
+//   Joint lines (mortar, the lap of a board, the butt of a shingle course) are the exact share of each pixel they
+//   cover (hl_line), so they thin out with distance and never shimmer, and need no early cut-off.
+//   The patterns are drawn larger than life once life size would be too fine to see (hlScale, set from the camera's
+//   distance by patternScale: 1, 1.75 or 3 times, cross-faded over the last part of each step).
 import * as THREE from 'three';
+
+/** The steps of the pattern scale. */
+export const PATTERN_STEPS = [1, 1.75, 3] as const;
+/** A brick course should cover about this many pixels. */
+const COURSE_PX = 5;
+const BRICK_COURSE_M = 0.0762;
+
+/**
+ * The pattern scale for a view: `mPerPx` metres a pixel at the point the camera looks at. Returns the two scales
+ * to draw and the share of the second one (0 to 1).
+ */
+export function patternScale(mPerPx: number): [number, number, number] {
+  const want = Number.isFinite(mPerPx) && mPerPx > 0 ? (COURSE_PX * mPerPx) / BRICK_COURSE_M : 1;
+  const top = PATTERN_STEPS[PATTERN_STEPS.length - 1];
+  if (want <= PATTERN_STEPS[0]) return [PATTERN_STEPS[0], PATTERN_STEPS[0], 0];
+  if (want >= top) return [top, top, 0];
+  let i = 0;
+  while (want >= PATTERN_STEPS[i + 1]) i++;
+  const a = PATTERN_STEPS[i], b = PATTERN_STEPS[i + 1];
+  const t = Math.min(1, Math.max(0, ((want - a) / (b - a) - 0.55) / 0.45));
+  return [a, b, t * t * (3 - 2 * t)];
+}
+
+/** The shared uniform both house materials read (one view, one scale). */
+export const patternUniform = { value: new THREE.Vector3(1, 1, 0) };
+/** Dusk: how far the neighbours' lamps are on (0 by day, 1 at dusk). About half the windows light up, each its own
+ *  warm tone, through curtains and blinds too. */
+export const windowGlow = { value: 0 };
 
 const lin = (hex: string) => {
   const c = new THREE.Color(hex);
@@ -34,6 +68,14 @@ float hl_in(float x, float a, float b) {
   float w = max(fwidth(x) * 0.75, 1e-4);
   return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x));
 }
+// The share of a pixel inside the first d of each cell of x (one line a cell), averaged over the pixel's own width w
+// (in cells): exact for parallel lines, so they thin out with distance and do not shimmer.
+float hl_line(float x, float d, float w) {
+  w = max(w, 1e-4);
+  float a = x - 0.5 * w, b = x + 0.5 * w;
+  return clamp(((floor(b) * d + min(fract(b), d)) - (floor(a) * d + min(fract(a), d))) / w, 0.0, 1.0);
+}
+uniform vec3 hlScale;
 // How much of a pattern of this cell size (in the given coordinate) survives at this distance: 1 near, 0 far.
 float hlBump = 0.0;
 float hl_detail(float coord) { return 1.0 - smoothstep(0.25, 0.6, fwidth(coord)); }
@@ -46,34 +88,37 @@ vec3 hl_brick(vec3 base, float U, float Z, float seed) {
   float cy = Z / 0.0762;
   float row = floor(cy);
   float cx = U / 0.215 + 0.5 * mod(row, 2.0);
+  float wy = fwidth(Z) / 0.0762, wx = fwidth(U) / 0.215;
   float id = hl_h2(vec2(floor(cx), row), seed);
   float shade = 0.84 + 0.26 * id;
   vec3 b = base * shade;
   b = mix(b, base * vec3(0.62, 0.55, 0.52), step(0.93, id));      // a few dark clinkers
   b = mix(b, base * vec3(1.12, 1.05, 0.98), step(id, 0.05));       // and pale ones
   float fy = fract(cy), fx = fract(cx);
-  float mortar = 1.0 - hl_in(fy, 0.13, 1.0) * hl_in(fx, 0.045, 1.0);
+  // the joints: 13 % of a course, 4.5 % of a brick's length, each as much of the pixel as it covers
+  float jy = hl_line(cy, 0.13, wy), jx = hl_line(cx, 0.045, wx);
+  float mortar = 1.0 - (1.0 - jy) * (1.0 - jx);
   vec3 mcol = ${lin('#a39b8e')};
-  // per-brick colour holds to ~3 px a course, the mortar lines to ~8 px
-  float detB = hl_fine(cy, 0.2, 0.4);
-  float detM = hl_fine(cy, 0.07, 0.15);
+  // per-brick colour holds to about 2 px a course
+  float detB = 1.0 - smoothstep(0.3, 0.6, wy);
   vec3 bricks = mix(base * 0.97, b, detB);
   // relief: the joints raked about 3 mm back, the bricks a little uneven
   float edge = min(min(fy - 0.13, 1.0 - fy) * 0.0762, min(fx - 0.045, 1.0 - fx) * 0.215);
-  hlBump = (0.003 * smoothstep(-0.002, 0.004, edge) + 0.0012 * id) * detM;
-  return mix(mix(bricks, mcol, 0.16 * (1.0 - detM)), mix(b, mcol, mortar), detM);
+  hlBump = (0.003 * smoothstep(-0.002, 0.004, edge) + 0.0012 * id) * (1.0 - smoothstep(0.1, 0.25, wy));
+  return mix(bricks, mcol, mortar);
 }
 // Lap siding: 0.178 m boards, the shadow of each lap at its foot.
 vec3 hl_siding(vec3 base, float Z, float expo, float seed) {
   float cy = Z / expo;
   float f = fract(cy);
-  float sh = mix(0.66, 1.0, smoothstep(0.0, 0.14, f)) * (0.97 + 0.05 * f);
-  float det = hl_fine(cy, 0.08, 0.18);
+  float wy = fwidth(Z) / expo;
+  // the shadow under each lap: the bottom tenth of a board, as much of the pixel as it covers
+  float lap = hl_line(cy, 0.1, wy);
+  float det = 1.0 - smoothstep(0.3, 0.6, wy);
   float board = hl_h2(vec2(floor(cy), 1.0), seed);
-  vec3 near = base * sh * (0.985 + 0.03 * board);
   // relief: each board's foot stands out over the one below
-  hlBump = 0.008 * (1.0 - f) * det;
-  return mix(base * 0.93, near, det);
+  hlBump = 0.008 * (1.0 - f) * (1.0 - smoothstep(0.1, 0.25, wy));
+  return base * (1.0 - 0.34 * lap) * (0.97 + 0.04 * f * det) * (1.0 + 0.03 * (board - 0.5) * det);
 }
 vec3 hl_stucco(vec3 base, vec3 p) {
   hlBump = (0.003 * hl_noise(p * 9.0) + 0.0012 * hl_noise(p * 41.0)) * hl_fine(p.z / 0.03, 0.5, 1.2);
@@ -87,22 +132,24 @@ vec3 hl_stone(vec3 base, float U, float Z, float seed) {
   float rr = hl_h2(vec2(row, 3.0), seed);
   float L = 0.42 + 0.45 * rr;
   float cx = U / L + rr * 7.0;
+  float wy = fwidth(Z) / rowH, wx = fwidth(U) / L;
   float id = hl_h2(vec2(floor(cx), row), seed + 5.0);
   vec3 s = base * (0.74 + 0.42 * id) * mix(vec3(1.0), vec3(1.05, 0.98, 0.9), step(0.7, hl_h2(vec2(floor(cx), row), seed + 9.0)));
-  float fy = fract(cy), fx = fract(cx);
-  float mortar = 1.0 - hl_in(fy, 0.06, 0.97) * hl_in(fx, 0.03, 0.985);
-  float det = hl_fine(cy, 0.05, 0.12);
-  vec3 near = mix(s, ${lin('#8a8478')} * 0.95, mortar * 0.85);
+  float mortar = 1.0 - (1.0 - hl_line(cy + 0.03, 0.09, wy)) * (1.0 - hl_line(cx + 0.015, 0.045, wx));
+  float det = 1.0 - smoothstep(0.25, 0.5, wy);
+  vec3 near = mix(mix(base * 0.95, s, det), ${lin('#8a8478')} * 0.95, mortar * 0.85);
   // relief: rough faces standing proud of the joints, no two alike
-  hlBump = ((1.0 - mortar) * (0.006 + 0.005 * id) + 0.002 * hl_noise(vec3(U, Z, seed) * 28.0)) * det;
-  return mix(base * 0.92, near, det);
+  hlBump = ((1.0 - mortar) * (0.006 + 0.005 * id) + 0.002 * hl_noise(vec3(U, Z, seed) * 28.0)) * (1.0 - smoothstep(0.08, 0.2, wy));
+  return near;
 }
 vec3 hl_block(vec3 base, float U, float Z) {
   float cy = Z / 0.2032, row = floor(cy);
   float cx = U / 0.406 + 0.5 * mod(row, 2.0);
-  float j = 1.0 - hl_in(fract(cy), 0.04, 1.0) * hl_in(fract(cx), 0.02, 1.0);
-  hlBump = -0.003 * j * hl_detail(cy);
-  return mix(base, base * 0.8, j * hl_detail(cy) * 0.7);
+  float wy = fwidth(Z) / 0.2032, wx = fwidth(U) / 0.406;
+  float j = 1.0 - (1.0 - hl_line(cy, 0.06, wy)) * (1.0 - hl_line(cx, 0.03, wx));
+  hlBump = -0.003 * j * (1.0 - smoothstep(0.1, 0.25, wy));
+  float id = hl_h2(vec2(floor(cx), row), 4.0);
+  return mix(base * (0.95 + 0.1 * id * (1.0 - smoothstep(0.3, 0.6, wy))), base * 0.72, j * 0.8);
 }
 vec3 hl_wall(float id, vec3 base, float U, float Z, vec3 p, float seed) {
   if (id < 0.5) return hl_brick(base, U, Z, seed);
@@ -111,6 +158,17 @@ vec3 hl_wall(float id, vec3 base, float U, float Z, vec3 p, float seed) {
   if (id < 3.5) return hl_stone(base, U, Z, seed);
   if (id < 4.5) return hl_block(base, U, Z);
   return hl_siding(base, Z, 0.26, seed);
+}
+// The wall's pattern at the view's scale: two steps cross-faded while the camera is between them.
+vec3 hl_wallAt(float id, vec3 base, float U, float Z, vec3 p, float seed) {
+  vec3 a = hl_wall(id, base, U / hlScale.x, Z / hlScale.x, p, seed);
+  if (hlScale.z > 0.002) {
+    float ba = hlBump;
+    vec3 b = hl_wall(id, base, U / hlScale.y, Z / hlScale.y, p, seed);
+    a = mix(a, b, hlScale.z);
+    hlBump = mix(ba, hlBump, hlScale.z);
+  }
+  return a;
 }
 `;
 
@@ -133,6 +191,7 @@ const RELIEF_FLAG = '#define BH_RELIEF\n';
 export function houseWallMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.7, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.hlScale = patternUniform;
     sh.vertexShader = sh.vertexShader
       .replace(
         '#include <common>',
@@ -156,11 +215,11 @@ export function houseWallMaterial(): THREE.MeshStandardMaterial {
   // across the street, where the bricks themselves are not
   float masonry = id < 0.5 || (id > 1.5 && id < 4.5) ? 1.0 : 0.0;
   base *= 1.0 + mix(0.1, 0.17, masonry) * (hl_fbm(vec3(U * 1.3, Z * 1.9, vWallRnd * 17.0)) - 0.5);
-  vec3 col = hl_wall(id, base, U, Z, vObj, vWallRnd * 31.0);
+  vec3 col = hl_wallAt(id, base, U, Z, vObj, vWallRnd * 31.0);
   // a band of trim where siding meets brick
   col = mix(col, ${lin('#e2ddd2')}, hl_in(Z, vWallMat.z - 0.05, vWallMat.z + 0.07) * step(0.5, abs(vWallMat.y - vWallMat.x)));
   // the foundation under the first floor: parged or stone
-  if (Z < vWallMat.w - 0.08 && (id < 2.5 || id > 3.5)) col = hl_stone(${lin('#8f897d')}, U, Z, vWallRnd * 7.0);
+  if (Z < vWallMat.w - 0.08 && (id < 2.5 || id > 3.5)) col = hl_stone(${lin('#8f897d')}, U / hlScale.x, Z / hlScale.x, vWallRnd * 7.0);
   // (no relief across the trim band or where the wall meets the foundation: a step there would read as a ledge)
   hlBump *= 1.0 - hl_in(Z, vWallMat.w - 0.14, vWallMat.w + 0.02);
   col = mix(col, col * 0.8, hl_in(Z, vWallMat.w - 0.12, vWallMat.w - 0.06));
@@ -177,7 +236,7 @@ export function houseWallMaterial(): THREE.MeshStandardMaterial {
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = hlRough;');
   };
-  m.customProgramCacheKey = () => 'hl-wall-3';
+  m.customProgramCacheKey = () => 'hl-wall-4';
   return m;
 }
 
@@ -188,32 +247,33 @@ vec3 hl_shingle(vec3 base, vec2 uv, float seed) {
   float off = hl_h2(vec2(row, 2.0), seed) * 0.33;
   float w = 0.33;
   float cx = (uv.x + off) / w;
+  float wy = fwidth(uv.y) / 0.143, wx = fwidth(uv.x) / w;
   float id = hl_h2(vec2(floor(cx), row), seed);
   // dimensional shingles: tabs of two shades and the shadow at the butt of each course
-  float sh = 0.84 + 0.24 * id;
+  float det = 1.0 - smoothstep(0.3, 0.6, wy);
+  float sh = mix(0.96, 0.84 + 0.24 * id, det);
   float f = fract(cy);
-  float butt = mix(1.0, 0.62, smoothstep(0.82, 1.0, f));
-  float gap = 1.0 - hl_in(fract(cx), 0.015, 0.985) * 0.35;
-  float det = hl_fine(cy, 0.1, 0.22);
-  vec3 near = base * sh * butt * (1.0 - (1.0 - gap) * 0.6);
+  // the butt's shadow (the last fifth of a course) and the slots between tabs, each as much of the pixel as it covers
+  float butt = 1.0 - 0.3 * hl_line(cy + 0.2, 0.2, wy);
+  float gap = 1.0 - 0.2 * hl_line(cx + 0.015, 0.03, wx);
   // relief: each course's butt over the one below, tabs of two thicknesses, the grit
-  hlBump = (0.005 * (1.0 - f) + 0.003 * id + 0.0012 * hl_noise(vec3(uv * 160.0, seed))) * det;
-  return mix(base * 0.92, near, det);
+  hlBump = (0.005 * (1.0 - f) + 0.003 * id + 0.0012 * hl_noise(vec3(uv * 160.0, seed))) * (1.0 - smoothstep(0.1, 0.25, wy));
+  return base * sh * butt * gap;
 }
 vec3 hl_slate(vec3 base, vec2 uv, float seed) {
   float cy = uv.y / 0.12;
   float row = floor(cy);
   float cx = uv.x / 0.24 + 0.5 * mod(row, 2.0);
+  float wy = fwidth(uv.y) / 0.12, wx = fwidth(uv.x) / 0.24;
   float id = hl_h2(vec2(floor(cx), row), seed);
-  vec3 tint = mix(vec3(1.0), id > 0.85 ? vec3(1.08, 0.94, 1.06) : vec3(0.95, 1.03, 1.02), step(0.7, id));
-  float sh = 0.78 + 0.34 * hl_h2(vec2(floor(cx), row), seed + 3.0);
+  float det = 1.0 - smoothstep(0.3, 0.6, wy);
+  vec3 tint = mix(vec3(1.0), mix(vec3(1.0), id > 0.85 ? vec3(1.08, 0.94, 1.06) : vec3(0.95, 1.03, 1.02), step(0.7, id)), det);
+  float sh = mix(0.95, 0.78 + 0.34 * hl_h2(vec2(floor(cx), row), seed + 3.0), det);
   float f = fract(cy);
-  float butt = mix(1.0, 0.6, smoothstep(0.84, 1.0, f));
-  float joint = 1.0 - hl_in(fract(cx), 0.02, 0.98);
-  float det = hl_fine(cy, 0.1, 0.22);
-  vec3 near = base * tint * sh * butt * (1.0 - joint * 0.45);
-  hlBump = (0.007 * (1.0 - f) + 0.002 * id) * (1.0 - joint) * det;
-  return mix(base * 0.9, near, det);
+  float butt = 1.0 - 0.32 * hl_line(cy + 0.18, 0.18, wy);
+  float joint = hl_line(cx + 0.02, 0.04, wx);
+  hlBump = (0.007 * (1.0 - f) + 0.002 * id) * (1.0 - joint) * (1.0 - smoothstep(0.1, 0.25, wy));
+  return base * tint * sh * butt * (1.0 - joint * 0.45);
 }
 vec3 hl_metal(vec3 base, vec2 uv) {
   float cx = uv.x / 0.45;
@@ -248,6 +308,7 @@ vec3 hl_tile(vec3 base, vec2 uv, float seed) {
 export function houseRoofMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, envMapIntensity: 0.7, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.hlScale = patternUniform;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 roofUv;\nattribute float roofMat;\nvarying vec2 vRoofUv;\nvarying float vRoofMat;\nvarying vec3 vObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoofUv = roofUv;\nvRoofMat = roofMat;\nvObj = position;');
@@ -263,8 +324,17 @@ export function houseRoofMaterial(): THREE.MeshStandardMaterial {
   float seed = floor(vObj.x * 0.05) + floor(vObj.y * 0.05) * 7.0;
   vec3 col;
   hlRough = 0.85; hlMetal = 0.0;
-  if (id < 0.5) col = hl_shingle(base, vRoofUv, seed);
-  else if (id < 1.5) { col = hl_slate(base, vRoofUv, seed); hlRough = 0.6; }
+  if (id < 1.5) {
+    // shingles and slate at the view's scale: two steps cross-faded while the camera is between them
+    col = id < 0.5 ? hl_shingle(base, vRoofUv / hlScale.x, seed) : hl_slate(base, vRoofUv / hlScale.x, seed);
+    if (hlScale.z > 0.002) {
+      float ba = hlBump;
+      vec3 cb = id < 0.5 ? hl_shingle(base, vRoofUv / hlScale.y, seed) : hl_slate(base, vRoofUv / hlScale.y, seed);
+      col = mix(col, cb, hlScale.z);
+      hlBump = mix(ba, hlBump, hlScale.z);
+    }
+    if (id > 0.5) hlRough = 0.6;
+  }
   else if (id < 2.5) { col = hl_metal(base, vRoofUv); hlRough = 0.42; hlMetal = 0.35; }
   else if (id < 3.5) col = hl_roll(base, vRoofUv, vObj);
   else col = hl_tile(base, vRoofUv, seed);
@@ -281,7 +351,7 @@ export function houseRoofMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = hlRough;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = hlMetal;');
   };
-  m.customProgramCacheKey = () => 'hl-roof-3';
+  m.customProgramCacheKey = () => 'hl-roof-4';
   return m;
 }
 
@@ -292,11 +362,13 @@ export function houseTrimMaterial(): THREE.MeshStandardMaterial {
 export function houseGlassMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, envMapIntensity: 1.3 });
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.hlScale = patternUniform;
+    sh.uniforms.hlGlow = windowGlow;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 opening;\nattribute vec2 opInfo;\nvarying vec4 vOp;\nvarying vec2 vOpInfo;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp = opening;\nvOpInfo = opInfo;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vOp;\nvarying vec2 vOpInfo;\nfloat hlRough;\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vOp;\nvarying vec2 vOpInfo;\nfloat hlRough;\nuniform float hlGlow;\nvec3 hlEmit = vec3(0.0);\n${NOISE}`)
       .replace(
         '#include <color_fragment>',
         /* glsl */ `#include <color_fragment>
@@ -350,12 +422,19 @@ export function houseGlassMaterial(): THREE.MeshStandardMaterial {
     g = mix(g, ${lin('#9fb1c2')}, refl * (1.0 - cur) * (1.0 - blind));
     col = mix(sash, g, glassM);
     hlRough = mix(0.5, 0.05, glassM * (1.0 - cur) * (1.0 - blind));
+    // dusk: the lamp on in about half the rooms, warm, brighter low in the pane (the lamp is below the ceiling),
+    // softer through a curtain or a blind
+    float lit = step(0.5, fract(r * 91.7 + 0.13));
+    vec3 lamp = mix(${lin('#ffab52')}, ${lin('#ffd7a1')}, fract(r * 37.3));
+    float through = mix(1.0, 0.55, max(cur, blind));
+    hlEmit = lamp * glassM * lit * through * (1.15 - 0.45 * smoothstep(0.0, 1.0, y / h)) * 2.4 * hlGlow;
   }
   diffuseColor.rgb = col;
 }`,
       )
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = hlRough;');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = hlRough;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += hlEmit;');
   };
-  m.customProgramCacheKey = () => 'hl-glass-2';
+  m.customProgramCacheKey = () => 'hl-glass-3';
   return m;
 }

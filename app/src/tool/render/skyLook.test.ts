@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HAZE, hazeColour, hazeToward, lowSun, SKY_FRAG } from './skyLook';
+import { HAZE, hazeColour, hazeToward, lowSun, SKY_FRAG, shadeShare } from './skyLook';
 
 const lum = (c: readonly number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const up = (deg: number) => Math.sin((deg * Math.PI) / 180);
@@ -51,5 +51,25 @@ describe('the dome\'s shader', () => {
     // (a hair under 0 has no power: it left black specks down the screen opposite the sun)
     expect(SKY_FRAG).toContain('float toward = clamp(');
     expect(SKY_FRAG).toContain('gl_FragColor = vec4(max(c, 0.0), 1.0);');
+  });
+});
+
+describe('shadeShare', () => {
+  it('is full by day and none once the sun is down', () => {
+    expect(shadeShare(1)).toBe(1);
+    expect(shadeShare(0.35)).toBe(1);
+    expect(shadeShare(0)).toBe(0);
+  });
+  it('thins out steadily through the sun\'s last degrees', () => {
+    let last = 0;
+    for (const l of [0.05, 0.1, 0.2, 0.3]) {
+      const v = shadeShare(l);
+      expect(v).toBeGreaterThan(last);
+      expect(v).toBeLessThan(1);
+      last = v;
+    }
+  });
+  it('takes any number without leaving 0..1', () => {
+    for (const l of [-1, 4]) expect(shadeShare(l)).toBeGreaterThanOrEqual(0), expect(shadeShare(l)).toBeLessThanOrEqual(1);
   });
 });

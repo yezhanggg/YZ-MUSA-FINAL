@@ -26,7 +26,7 @@ import type { SiteData } from '../siteLayers';
 import { SITE_FIT, SITE_MISS } from '../siteLayers';
 import { gridMesh, INNER_HALF, INNER_STEP, mosaicUV, OUTER_HALF, OUTER_STEP, SKIRT, type Frame, type Mosaic, type P2 } from './ground';
 import { buildHouses, disposeHouses, useHouseData } from './houses';
-import { houseGlassMaterial, houseRoofMaterial, houseTrimMaterial, houseWallMaterial } from './houseLook';
+import { houseGlassMaterial, houseRoofMaterial, houseTrimMaterial, houseWallMaterial, patternScale, patternUniform, windowGlow } from './houseLook';
 import { DEFAULT_VIEW, defaultCamera, minAreaRect, type CameraPose, type ViewSpec } from './camera';
 import { groundFn, lotPoints, mainBuilding, unitCorners, useLotScene, type LotScene } from './sceneData';
 import { buildCottage } from './cottageKit';
@@ -42,7 +42,7 @@ import type { LotRecord } from '../../lib/lot/types';
 import type { UnitMeasures } from '../../lib/lot/verdict';
 import { dimensions, type DimLabel } from './measure';
 import { PhotorealPass, type PhotorealState } from './PhotorealPass';
-import { hazeColour, hazeToward, SKY_FRAG, SKY_VERT } from './skyLook';
+import { hazeColour, hazeToward, shadeShare, SKY_FRAG, SKY_VERT } from './skyLook';
 import { GLARE_FROM, GRAIN, VIGNETTE } from './photoreal';
 import { GEOID_GUESS_M, GOOGLE_CREDIT, googleKey, lotProbes } from './realFrame';
 
@@ -317,17 +317,25 @@ float groundShadowMask() {
 /** `light`: the live sun's strength against the default one (1); the photo dims toward dusk with it. `winter`: the
  * lot band and the photo's box mean for the winter ground (inner photo only). */
 function Photo({ geo, tex, fallback, cast, light = 1, winter }: { geo: THREE.BufferGeometry; tex: THREE.Texture | null; fallback: string; cast?: boolean; light?: number; winter?: { band: ReturnType<typeof bandMask>; avg: THREE.Texture | null } }) {
+  const { invalidate } = useThree();
   const look = useMemo(() => photoLook(fallback, !!winter), [fallback, !!winter]); // eslint-disable-line react-hooks/exhaustive-deps
   const mat = look.material;
   const shade = useMemo(shadeMaterial, []);
   useEffect(() => {
     mat.map = tex;
-    mat.color.set(tex ? '#ffffff' : fallback).multiplyScalar(0.4 + 0.6 * Math.min(1, light));
+    // (0.27 with the sun down: what the shaded ground kept before the shade itself faded out with the sun)
+    mat.color.set(tex ? '#ffffff' : fallback).multiplyScalar(0.27 + 0.73 * Math.min(1, light));
     // the photo's own colour, without the dusk dimming (the photoreal pass lights it itself)
     mat.userData.bhBase = new THREE.Color(tex ? '#ffffff' : fallback);
     mat.needsUpdate = true;
   }, [mat, tex, fallback, light]);
   useEffect(() => look.setWinter(winter?.band ?? null, winter?.avg ?? null), [look, winter?.band, winter?.avg]);
+  // The shade is the direct sun's: it thins out through the sun's last degrees and is gone once it is down (the
+  // ground is then lit by the sky alone, evenly).
+  useEffect(() => {
+    shade.opacity = shadeShare(light);
+    invalidate();
+  }, [shade, light, invalidate]);
   useEffect(() => () => void (look.dispose(), shade.dispose()), [look, shade]);
   return (
     <>
@@ -940,6 +948,16 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
   const haze = useMemo(() => new THREE.Color(...hazeColour(photoLight, sunUp)), [photoLight, sunUp]);
   // The fog takes the dome's horizon colour on the side the camera looks to (warm toward a low sun).
   const look = useMemo(() => new THREE.Vector3(), []);
+  // The walls' and roofs' patterns at the scale this view can show (houseLook.ts): from how far the camera stands
+  // off the point it looks at, and how many pixels the picture is tall.
+  useFrame(({ camera: cam, gl: r }) => {
+    const pc = cam as THREE.PerspectiveCamera;
+    const d = controls.current ? pc.position.distanceTo(controls.current.target) : 60;
+    const mPerPx = (2 * d * Math.tan((pc.fov * Math.PI) / 360)) / Math.max(1, r.domElement.height);
+    const [a, b, k] = patternScale(mPerPx);
+    const v = patternUniform.value;
+    if (v.x !== a || v.y !== b || Math.abs(v.z - k) > 0.004) v.set(a, b, k);
+  });
   useFrame(({ camera: cam, scene: sc }) => {
     const fog = sc.fog as THREE.Fog | null;
     if (!fog?.isFog) return;
@@ -952,8 +970,10 @@ function World({ record, unit, scene, sun, reset, small, measure, flyIn, photore
   const glow = duskGlow(photoLight, sun.dir[1]);
   useEffect(() => {
     cottage?.setGlow(glow);
+    windowGlow.value = glow;
     invalidate();
   }, [cottage, glow, invalidate]);
+  useEffect(() => () => void (windowGlow.value = 0), []);
   return (
     <>
       <Sky tex={skyTex} strength={scene.view?.sun.skyIntensity ?? 1} sunDir={sun.dir} light={photoLight} haze={haze} />
