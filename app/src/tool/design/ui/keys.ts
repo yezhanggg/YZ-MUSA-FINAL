@@ -3,6 +3,8 @@
 //   V select · W wall · D door · N window · M measure · R room · Del delete · Cmd-Z / Shift-Cmd-Z undo / redo
 //   Cmd-D duplicate · Cmd-S save · arrows nudge 1" (Shift 1') · [ ] turn 15° (Shift 90°) · 1 2 3 Plan / 3D / Split
 //   ? keys · Esc: close a menu, stop placing, cancel a drag, back to Select, clear the selection, then (pressed twice) close.
+// The simple shell (opts.simple) keeps the edit keys (undo, redo, duplicate, delete, nudge, turn, Esc) and leaves out
+// the keys for what it does not show: the drawing tools, Plan / 3D / Split, the side panels and the key list.
 import { useEffect, useRef } from 'react';
 import { useDesign, type Tool } from '../store';
 import { deleteSelection, duplicateSelection, nudgeSelection, rotateSelection } from './actions';
@@ -69,10 +71,10 @@ export const SHORTCUTS: [string, string][] = SHORTCUT_GROUPS.flatMap((g) => g.ke
 /** A second Esc within this long (ms) closes the studio. */
 export const ESC_AGAIN_MS = 1800;
 
-export function useStudioKeys(root: React.RefObject<HTMLElement | null>, close: () => void, opts: { phone: boolean }) {
-  const live = useRef({ close, phone: opts.phone });
+export function useStudioKeys(root: React.RefObject<HTMLElement | null>, close: () => void, opts: { phone: boolean; simple?: boolean }) {
+  const live = useRef({ close, phone: opts.phone, simple: !!opts.simple });
   const escAt = useRef(0);
-  live.current = { close, phone: opts.phone };
+  live.current = { close, phone: opts.phone, simple: !!opts.simple };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const studio = useStudio.getState();
@@ -91,10 +93,11 @@ export function useStudioKeys(root: React.RefObject<HTMLElement | null>, close: 
         if (studio.sheet) return studio.set({ sheet: false });
         if (d.placing) return d.setPlacing(null);
         if (d.pending) return d.cancel();
-        if (d.camera === 'walk') return d.setCamera('axon');
+        if (d.camera === 'walk') return d.setCamera(live.current.simple ? 'orbit' : 'axon');
         if (planTakesEscape()) return;
         if (d.tool !== 'select') return d.setTool('select');
         if (d.selection.length) return d.select([]);
+        // (the simple shell has nothing more to step back from either)
         // Nothing left to step back from: a second Esc soon after closes (the X always does). One stray Esc only says so.
         const now = performance.now();
         if (now - escAt.current < ESC_AGAIN_MS) {
@@ -156,6 +159,7 @@ export function useStudioKeys(root: React.RefObject<HTMLElement | null>, close: 
         const step = ((e.shiftKey ? 90 : 15) * Math.PI) / 180;
         return stop(), rotateSelection(k === '[' || k === '{' ? -step : step);
       }
+      if (live.current.simple) return;
       if (e.key === '?') return stop(), studio.set({ panel: studio.panel === 'help' ? null : 'help' });
       if (e.shiftKey && !live.current.phone && k === 'c') return stop(), studio.set({ catalogOpen: !studio.catalogOpen });
       if (e.shiftKey && !live.current.phone && k === 'i') return stop(), studio.set({ inspectorOpen: !studio.inspectorOpen });

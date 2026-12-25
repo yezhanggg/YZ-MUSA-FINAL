@@ -1,7 +1,9 @@
-// The standalone studio page, #/design. A start screen (continue, a sample design, a blank box of a chosen size, a
-// layout, a saved design, an imported plan), then the studio full screen. A share link (#/design?doc=...) opens straight into it.
+// The standalone studio page, #/design. A start screen, then the studio full screen. The start screen asks one
+// thing: pick a cottage (continue the last one, or one of the samples). The other ways in (an empty cottage at a
+// chosen size, a layout, an imported plan, a design file) sit folded under "More ways to start". A share link
+// (#/design?doc=...) opens straight into the studio.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, FolderOpen, ImageUp, Loader2, PencilRuler, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, FolderOpen, ImageUp, Loader2, PencilRuler, Trash2 } from 'lucide-react';
 import { cx } from '../../../lib/cx';
 import { HOME_HREF, TOOL_HREF } from '../../../lib/router';
 import { blankDoc, mOf, type DesignDoc, type Footprint } from '../model';
@@ -215,9 +217,9 @@ function StartScreen() {
           <div className={cx(KICK, 'inline-flex items-center gap-1.5 text-[#2b3a9e]')}>
             <PencilRuler className="h-3.5 w-3.5" aria-hidden /> Design studio
           </div>
-          <h1 className="mt-2 text-[34px] font-semibold leading-[1.1] tracking-[-0.01em] text-slate-950 sm:text-[40px]">Draw the cottage, inside and out.</h1>
+          <h1 className="mt-2 text-[34px] font-semibold leading-[1.1] tracking-[-0.01em] text-slate-950 sm:text-[40px]">Design a backyard cottage.</h1>
           <p className="mt-3 text-body leading-relaxed text-slate-600">
-            Lay out rooms on a plan, drop in furniture, doors and windows, and see it in 3D as a blue line drawing or photoreal. Code checks and a cost estimate keep up as you go. It saves in this browser.
+            Pick a cottage to start from. Then choose a layout and a look, move the furniture, and walk through it in 3D. The cost and the code checks keep up as you go. It saves in this browser.
           </p>
         </header>
 
@@ -246,7 +248,16 @@ function StartScreen() {
           return start(doc);
         }} />
 
-        <section className="mt-8" aria-labelledby="bh-start-new">
+        <details className="group mt-8" data-more-starts>
+          <summary className={cx(CARD, 'tap flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-visible:outline-2 focus-visible:outline-[#2b3a9e] [&::-webkit-details-marker]:hidden')}>
+            <span className="min-w-0">
+              <span className="block font-semibold text-slate-900">More ways to start</span>
+              <span className="block text-caption text-slate-500">An empty cottage at your own size, a plan image, or a design file.</span>
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+
+        <section className="mt-6" aria-labelledby="bh-start-new">
           <h2 id="bh-start-new" className={cx(KICK, 'text-slate-500')}>Start new</h2>
           <ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
             {PRESETS.map((p) => (
@@ -340,6 +351,7 @@ function StartScreen() {
             }}
           />
         </section>
+        </details>
 
         {saved.length > 0 && (
           <section className="mt-8" aria-labelledby="bh-start-saved">

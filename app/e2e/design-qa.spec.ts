@@ -6,6 +6,19 @@ import { resolve } from 'node:path';
 import { lotDataDir } from '../devData';
 import { expect, test, type Page } from '@playwright/test';
 
+
+// These checks drive the full shell ("All tools"); the simple shell, the default, has its own in design-simple.spec.ts.
+// Set before every page loads (a second tab too), so it survives the storage wipes below.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem('bh-design-ui:mode', 'full');
+    } catch {
+      /* no storage: the test will say so */
+    }
+  });
+});
+
 const LOTS = lotDataDir();
 const BEACON = { lot: '42003-0086N00208000000', tract: '42003141300' };
 const hasLots = existsSync(resolve(LOTS, 'pittsburgh/detail', `${BEACON.tract}.json.gz`));
@@ -59,6 +72,7 @@ async function openTemplate(page: Page, layout: string) {
     for (const k of Object.keys(localStorage)) if (k.startsWith('bh-design')) localStorage.removeItem(k);
   });
   await page.reload();
+  await page.locator('[data-more-starts] > summary').click();
   await page.locator('[data-preset="One-bed"]').click();
   await expect(studio(page)).toBeVisible();
   await page.getByRole('button', { name: 'Templates', exact: true }).click();
@@ -74,11 +88,18 @@ test.describe('design studio, integration', () => {
   test('every template lays out walls, openings and pieces with finite numbers', async ({ page }) => {
     await openTemplate(page, '1 bedroom');
     for (const layout of ['Studio', '1 bedroom', '2 bedrooms', 'Accessible 1 bedroom']) {
-      await page.getByRole('button', { name: 'Templates', exact: true }).click();
+      const menu = page.getByRole('button', { name: 'Templates', exact: true });
+      await menu.click();
       const row = page.locator('[data-design-popover] ul[aria-label="Layouts"] button').filter({ hasText: layout }).first();
-      if (await row.isDisabled()) continue;
+      if (await row.isDisabled()) {
+        await menu.click(); // shut the menu again
+        await expect(page.locator('[data-design-popover]')).toHaveCount(0);
+        continue;
+      }
       await row.click();
-      await page.keyboard.press('Escape');
+      // Picking a layout shuts the menu by itself. (No Esc here: with nothing to step back from, two Esc presses
+      // within two seconds close the studio, so a fast machine closed it on the second layout.)
+      await expect(page.locator('[data-design-popover]')).toHaveCount(0);
       const s = await snap(page);
       expect(s.walls, layout).toBeGreaterThan(4);
       expect(s.openings, layout).toBeGreaterThan(1);

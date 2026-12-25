@@ -1,5 +1,8 @@
-// The Design Studio: a full-screen drafting table for the cottage. Top bar (tools, undo, views, menus), catalog on
-// the left, Plan / 3D / Split in the middle, the inspector on the right, the status line at the bottom.
+// The Design Studio, full screen, in one of two shells (ui/mode.ts):
+//   Simple (the default): the drawing fills the screen with a few cards over it, as the rest of the tool does:
+//   pick a layout, pick a look, add furniture, see the cost and the checks (ui/SimpleStudio.tsx).
+//   Full ("All tools"): a drafting table. Top bar (tools, undo, views, menus), catalog on the left, Plan / 3D /
+//   Split in the middle, the inspector on the right, the status line at the bottom.
 // Opened from a tested lot (over the tool, design/ui/StudioMount.tsx) or on its own page (#/design, ui/DesignPage).
 // Its own chunk: nothing here loads until it opens. Every other lane's part is optional (ui/lanes.ts): a missing
 // one shows "coming soon" and the rest keeps working. Phones get the plan only, with the catalog in a sheet.
@@ -17,6 +20,8 @@ import { Inspector } from './ui/Inspector';
 import { useStudioKeys } from './ui/keys';
 import { Menus } from './ui/Menus';
 import { useStudio } from './ui/shell';
+import { useShellMode } from './ui/mode';
+import { SimpleStudio } from './ui/SimpleStudio';
 import { StatusBar } from './ui/StatusBar';
 import { TopBar } from './ui/TopBar';
 import { LaneSlot, SafeArea } from './ui/Slot';
@@ -37,9 +42,16 @@ export default function Studio({ onClose, modal = true }: { onClose: () => void;
   const nOpenings = useDesign((s) => s.doc.openings.length);
   const placingNow = useDesign((s) => !!s.placing);
   const accessible = useStudio((s) => s.accessible);
+  // Phones keep the full shell's own layout (the plan, an Add button, a sheet): it is already plain.
+  const simple = useShellMode((s) => s.mode === 'simple') && !phone;
+  // A menu or a sheet asked for from outside (the start screen's "Import a plan image") lives in the full shell.
+  const wantsFull = useStudio((s) => !!s.panel || !!s.overlay);
+  useEffect(() => {
+    if (simple && wantsFull) useShellMode.getState().set('full');
+  }, [simple, wantsFull]);
 
   useAutosave();
-  useStudioKeys(root, onClose, { phone });
+  useStudioKeys(root, onClose, { phone, simple });
   usePlanCatalogBridge(useCatalog().byId);
   // A modal studio: what is behind it (the tool, the map) is inert, so screen readers and Tab stay in the studio.
   useEffect(() => {
@@ -90,9 +102,14 @@ export default function Studio({ onClose, modal = true }: { onClose: () => void;
       data-items={nItems}
       data-openings={nOpenings}
       data-accessible={accessible || undefined}
+      data-shell={simple ? 'simple' : 'full'}
       className={cx('fixed inset-0 z-[2100] flex flex-col overflow-hidden bg-[#f4f4f0] font-sans text-slate-900', !reduced() && 'animate-[bh-fade_160ms_ease-out]')}
     >
       <style>{`[data-design-studio] :is(button,a,[role=radio],[role=separator],summary,[tabindex]:not(svg):not(input)):focus-visible{outline:2px solid #2b3a9e;outline-offset:1px;border-radius:8px}[data-design-studio] [role=dialog] :is(button):focus-visible{outline-offset:0}@keyframes bh-fade{from{opacity:0}to{opacity:1}}@keyframes bh-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}@keyframes bh-shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}`}</style>
+      {simple ? (
+        <SimpleStudio onClose={onClose} />
+      ) : (
+        <>
       <TopBar onClose={onClose} phone={phone} />
       <div className="relative flex min-h-0 flex-1">
         <AnimatePresence initial={false}>
@@ -121,6 +138,8 @@ export default function Studio({ onClose, modal = true }: { onClose: () => void;
       <StatusBar phone={phone} />
       <Menus />
       <SheetOverlay />
+        </>
+      )}
 
       {/* Phone: the catalog (or the inspector for a selection) in a sheet from the bottom. */}
       <AnimatePresence>
@@ -146,7 +165,7 @@ export default function Studio({ onClose, modal = true }: { onClose: () => void;
         )}
       </AnimatePresence>
 
-      <div aria-live="polite" className={cx('pointer-events-none absolute inset-x-0 z-50 flex justify-center', placingNow ? 'bottom-[96px]' : 'bottom-[52px]', phone && 'bottom-[76px]')}>
+      <div aria-live="polite" className={cx('pointer-events-none absolute inset-x-0 z-50 flex justify-center', placingNow ? 'bottom-[96px]' : simple ? 'bottom-[60px]' : 'bottom-[52px]', phone && 'bottom-[76px]')}>
         <AnimatePresence>
           {toast && (
             <motion.span

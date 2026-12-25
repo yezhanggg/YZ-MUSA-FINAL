@@ -43,7 +43,9 @@ export function pickAt(x: number, y: number): { pane: PaneKind | null; at: Vec2 
   return { pane, at };
 }
 
-export function Centre({ phone }: { phone: boolean }) {
+/** `simple`: the simple shell (ui/SimpleStudio.tsx) draws its own few controls over the view, so the view's own
+ *  bars, tips and switches stay away; the plan keeps clear of the shell's two side cards and its top row (--bh-side-l, --bh-side-r, --bh-top). */
+export function Centre({ phone, simple = false }: { phone: boolean; simple?: boolean }) {
   const view = useDesign((s) => (phone ? 'plan' : s.view));
   const split = useStudio((s) => s.split);
   const placing = useDesign((s) => s.placing);
@@ -120,11 +122,16 @@ export function Centre({ phone }: { phone: boolean }) {
   const show3d = view !== 'plan';
   const threeGo = useThreeWhenIdle(show3d, showPlan);
   const armed = placing ? byId.get(placing) : null;
+  // The simple shell shows the rooms on their own (a neighbour's wall would stand in front of them); the yard and
+  // the houses next door come with the whole house ("Outside") and through the windows on a walk.
+  const withSite = useDesign((s) => !simple || s.cutaway === null || s.camera === 'walk');
 
   return (
     <div
       ref={root}
       className={cx('relative flex min-h-0 min-w-0 flex-1 bg-[#f4f4f0]', placing && 'cursor-crosshair')}
+      style={simple && showPlan ? { paddingLeft: 'var(--bh-side-l, 0px)', paddingRight: 'var(--bh-side-r, 0px)', paddingTop: 'var(--bh-top, 44px)' } : undefined}
+      data-simple={simple || undefined}
       onPointerDownCapture={onDownCapture}
       onPointerUpCapture={eat}
       onClickCapture={eat}
@@ -135,14 +142,14 @@ export function Centre({ phone }: { phone: boolean }) {
     >
       {showPlan && (
         <Pane kind="plan" label="Plan view" drop={dropOn === 'plan'} style={show3d ? { flexBasis: `${split * 100}%` } : undefined}>
-          {yard ? (
+          {yard && !simple ? (
             <LaneSlot lane="site" names={['SitePlanView']} title="Yard plan" note="The lot around the cottage: decks, patios, paths, fences and plants." props={{ className: 'absolute inset-x-0 bottom-0 top-11' }} />
           ) : (
             <LaneSlot lane="plan" names={['PlanView', 'default']} title="Plan view" fallback={<SimplePlan />} />
           )}
-          {fromLot && <YardSwitch yard={yard} />}
-          {!yard && <LevelSwitch />}
-          {!phone && <EmptyHint />}
+          {fromLot && !simple && <YardSwitch yard={yard} />}
+          {!yard && !simple && <LevelSwitch />}
+          {!phone && !simple && <EmptyHint />}
         </Pane>
       )}
       {showPlan && show3d && <Divider root={root} />}
@@ -150,8 +157,8 @@ export function Centre({ phone }: { phone: boolean }) {
         <Pane kind="3d" label="3D view" drop={dropOn === '3d'} style={showPlan ? { flexBasis: `${(1 - split) * 100}%` } : undefined}>
           {threeGo ? (
             <>
-              <LaneSlot lane="three" names={['Design3D', 'default']} title="3D view" note="The cottage in 3D: blueprint line drawing or photoreal, with the walls cut away so you can see in." props={{ children: <><WalkInCanvas /><SiteInCanvas /></> }} />
-              <ThreeControls />
+              <LaneSlot lane="three" names={['Design3D', 'default']} title="3D view" note="The cottage in 3D: blueprint line drawing or photoreal, with the walls cut away so you can see in." props={{ children: <><WalkInCanvas />{withSite && <SiteInCanvas />}</> }} />
+              {!simple && <ThreeControls />}
               <WalkDom />
             </>
           ) : (
@@ -164,9 +171,9 @@ export function Centre({ phone }: { phone: boolean }) {
         </Pane>
       )}
 
-      {!phone && <FirstRunTips />}
+      {!phone && !simple && <FirstRunTips />}
       {armed && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center" data-design-ui>
+        <div className={cx('pointer-events-none absolute inset-x-0 z-20 flex justify-center', simple ? 'bottom-14' : 'bottom-3')} data-design-ui>
           <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#2b3a9e] py-1 pl-3 pr-1 text-caption font-semibold text-white shadow-[0_8px_24px_-10px_rgba(43,58,158,0.7)]" role="status">
             Click where the {armed.name.toLowerCase()} goes · {fmtFtIn(armed.size.w)} × {fmtFtIn(armed.size.d)}
             <span className="font-normal opacity-75">Shift keeps placing</span>

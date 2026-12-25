@@ -40,7 +40,7 @@ export function SamplesRow({ onStart }: { onStart: (doc: DesignDoc, accessible: 
   return (
     <section className="mt-8" aria-labelledby="bh-start-samples" data-samples>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="bh-start-samples" className={cx(KICK, 'text-slate-500')}>Start from a sample</h2>
+        <h2 id="bh-start-samples" className={cx(KICK, 'text-slate-500')}>Pick a cottage to start</h2>
         <span className="text-caption text-slate-500">Furnished, checked and priced. Change anything.</span>
       </div>
       {error && (

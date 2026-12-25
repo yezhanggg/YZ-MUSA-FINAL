@@ -41,7 +41,8 @@ export function rank(c: CatalogItem, q: string): number {
   return r;
 }
 
-export function CatalogPanel({ onPicked, className }: { onPicked?: () => void; className?: string }) {
+/** `compact` (the simple shell's Furniture step): no heading, the categories in one row that scrolls sideways. */
+export function CatalogPanel({ onPicked, className, compact = false }: { onPicked?: () => void; className?: string; compact?: boolean }) {
   const cat = useCatalog();
   const [q, setQ] = useState('');
   const dq = useDeferredValue(q);
@@ -68,10 +69,12 @@ export function CatalogPanel({ onPicked, className }: { onPicked?: () => void; c
   return (
     <aside aria-label="Catalog" className={cx('flex min-h-0 flex-col bg-white', className)} data-design-catalog>
       <div className="shrink-0 space-y-2 border-b border-stone-200/70 px-3 pb-2.5 pt-3">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Catalog</h2>
-          <span className="text-[11px] tabular-nums text-slate-400">{cat.loading ? '' : `${shown.length} of ${cat.items.length}`}</span>
-        </div>
+        {!compact && (
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Catalog</h2>
+            <span className="text-[11px] tabular-nums text-slate-400">{cat.loading ? '' : `${shown.length} of ${cat.items.length}`}</span>
+          </div>
+        )}
         <label className="relative block">
           <span className="sr-only">Search the catalog</span>
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden />
@@ -89,7 +92,7 @@ export function CatalogPanel({ onPicked, className }: { onPicked?: () => void; c
           )}
         </label>
         {cats.length > 1 && (
-          <div className="-mx-1 flex flex-wrap gap-1" role="radiogroup" aria-label="Category">
+          <div className={cx('-mx-1 flex gap-1', compact ? 'scroll-quiet overflow-x-auto px-1 pb-1 [&>button]:shrink-0' : 'flex-wrap')} role="radiogroup" aria-label="Category">
             {(['all', ...cats] as const).map((c) => (
               <button
                 key={c}
@@ -124,7 +127,7 @@ export function CatalogPanel({ onPicked, className }: { onPicked?: () => void; c
             </button>
           </div>
         ) : (
-          <ul className="grid grid-cols-1 gap-1.5 min-[1440px]:grid-cols-2 min-[1440px]:gap-2" aria-label="Pieces">
+          <ul className={cx('grid gap-1.5', compact ? 'grid-cols-2' : 'grid-cols-1 min-[1440px]:grid-cols-2 min-[1440px]:gap-2')} aria-label="Pieces">
             {shown.map((c) => (
               <li key={c.id}>
                 <Tile item={c} armed={placing === c.id} onArm={arm} thumb={cat.thumb} />
@@ -134,7 +137,7 @@ export function CatalogPanel({ onPicked, className }: { onPicked?: () => void; c
         )}
       </div>
       <p className="shrink-0 border-t border-stone-200/70 px-3 py-2 text-[11px] leading-snug text-slate-500">
-        Drag a piece onto the plan or 3D, or click it and then click where it goes.
+        {compact ? 'Click a piece, then click where it goes. Or drag it in.' : 'Drag a piece onto the plan or 3D, or click it and then click where it goes.'}
       </p>
     </aside>
   );

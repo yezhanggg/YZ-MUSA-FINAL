@@ -2,11 +2,12 @@
 // Split and the menus (templates, AI furnish, import, export) on the right.
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import {
-  AppWindow, BrickWall, Check, XCircle, Box, Columns2, DoorOpen, Download, ImageUp, Keyboard, LayoutTemplate, MapPin, MousePointer2, PanelLeft, PanelRight, Redo2, Ruler, Sparkles, SquareDashed, Undo2, X, Grid2x2,
+  AppWindow, BrickWall, Check, XCircle, Box, Columns2, DoorOpen, Download, ImageUp, Keyboard, LayoutTemplate, MapPin, Minimize2, MousePointer2, PanelLeft, PanelRight, Redo2, Ruler, Sparkles, SquareDashed, Undo2, X, Grid2x2,
 } from 'lucide-react';
 import { cx } from '../../../lib/cx';
 import { useDesign, type DesignView, type Tool } from '../store';
 import { useStudio, type Panel } from './shell';
+import { useShellMode } from './mode';
 import { TextField } from './Fields';
 import { pick } from './lanes';
 import { Tip } from './Tip';
@@ -135,6 +136,13 @@ export function TopBar({ onClose, phone }: { onClose: () => void; phone: boolean
             <MenuBtn label="Import" icon={ImageUp} on={panel === 'import'} onClick={() => toggle('import')} hint="Import a plan image or a design file" />
             <MenuBtn label="Export" icon={Download} on={panel === 'export'} onClick={() => toggle('export')} hint="Images, the design file, a share link" align="end" />
             <Divider />
+            <Tip label="Back to the simple view: fewer tools, the drawing full screen" align="end">
+              <button type="button" onClick={() => (set({ panel: null }), useShellMode.getState().set('simple'))} className={cx(BAR_BTN, 'whitespace-nowrap')} data-shell-simple>
+                <Minimize2 className="h-4 w-4" aria-hidden />
+                <span className="hidden min-[1280px]:inline">Simple</span>
+                <span className="sr-only min-[1280px]:hidden">Simple</span>
+              </button>
+            </Tip>
             <IconBtn label="Keyboard shortcuts" keys="?" align="end" on={panel === 'help'} onClick={() => toggle('help')} aria-expanded={panel === 'help'}>
               <Keyboard className="h-4 w-4" aria-hidden />
             </IconBtn>
@@ -174,23 +182,31 @@ function useDebounced<T>(v: T, ms: number): T {
   return out;
 }
 
-/** "From the lot": the address, and whether the footprint as drawn still fits the lot (the lot's own fit, re-run). */
-function LotChip() {
+/** Whether the footprint as drawn still fits the lot the studio was opened from (the lot's own fit, re-run a moment
+ *  after each change), and why not. null: no lot, or the rules lane is not there. */
+export function useLotFit(): { fits: boolean; why?: string } | null {
   const lot = useStudio((s) => s.lot);
   const fp = useDebounced(useDesign((s) => s.doc.footprint), 250);
   const { mod } = useLane('lotLink');
-  const check = useMemo(() => {
+  return useMemo(() => {
     const run = pick<(rec: unknown, unit: unknown, fp: unknown, sc?: unknown) => { fits: boolean; headline?: string; reasons?: string[] }>(mod, ['checkFootprint']);
     if (!run || !lot) return null;
     try {
-      return run(lot.record, lot.r.input ?? lot.r.unit, fp, lot.r.scenario);
+      const c = run(lot.record, lot.r.input ?? lot.r.unit, fp, lot.r.scenario);
+      return { fits: c.fits, why: c.fits ? undefined : c.reasons?.[0] ?? c.headline };
     } catch (e) {
       console.warn('[design] lot check failed', e);
       return null;
     }
   }, [mod, lot, fp]);
+}
+
+/** "From the lot": the address, and whether the footprint as drawn still fits the lot. */
+function LotChip() {
+  const lot = useStudio((s) => s.lot);
+  const check = useLotFit();
   if (!lot) return null;
-  const why = check && !check.fits ? check.reasons?.[0] ?? check.headline : undefined;
+  const why = check?.why;
   const open = () => {
     useDesign.getState().select([]);
     useStudio.getState().set({ inspectorOpen: true });

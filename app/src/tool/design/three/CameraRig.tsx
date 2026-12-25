@@ -15,6 +15,7 @@ import {
   AXON_DIR, AXON_LIMITS, ORBIT_DIR, ORBIT_FOV, ORTHO_STAND_IN_FOV, TOP_DIR, anglesOf, boxCorners, dirOf, easeInOut, finitePoints, fitPoints, lerpPose, perspDistance,
   type P3, type Pose,
 } from './cameraMath';
+import { freeAspect, freeShift, useViewInsets } from './insets';
 import { OVERLAY } from './layers';
 
 /**
@@ -120,6 +121,10 @@ export function CameraRig({ mode, pts, fitKey, onTheta, apiRef, padTopPx = 0 }: 
   }, [ortho]);
   const sizeRef = useRef(size);
   sizeRef.current = size;
+  // What covers the pane's sides (the simple shell's cards, insets.ts): the cottage is framed in what is left.
+  const insL = useViewInsets((s) => s.left), insR = useViewInsets((s) => s.right);
+  const insRef = useRef({ l: insL, r: insR });
+  insRef.current = { l: insL, r: insR };
   const tween = useRef<{ from: Pose; to: Pose; t0: number } | null>(null);
   const modeRef = useRef(mode);
   const live = useRef<'ortho' | 'persp'>('ortho');
@@ -166,11 +171,17 @@ export function CameraRig({ mode, pts, fitKey, onTheta, apiRef, padTopPx = 0 }: 
     ortho.updateProjectionMatrix();
     persp.aspect = size.width / Math.max(1, size.height);
     persp.updateProjectionMatrix();
+    // The picture's middle moves to the middle of the part left free (both cameras; the offset keeps the aspect).
+    const shift = freeShift(insL, insR);
+    for (const c of [ortho, persp]) {
+      if (shift) c.setViewOffset(size.width, size.height, -shift, 0, size.width, size.height);
+      else if (c.view?.enabled) c.clearViewOffset();
+    }
     remember();
     // A resized pane (Split ↔ 3D only, the divider) is framed again unless the user has set up a view of their own.
     if (fitted.current && !userMoved.current && !tween.current && modeRef.current !== 'walk') apiRef.current?.refit({ instant: true });
     invalidate();
-  }, [size.width, size.height, ortho, persp, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [size.width, size.height, insL, insR, ortho, persp, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setLive = (which: 'ortho' | 'persp') => {
     live.current = which;
@@ -233,7 +244,7 @@ export function CameraRig({ mode, pts, fitKey, onTheta, apiRef, padTopPx = 0 }: 
     // Keeping the direction mid-move means the direction the camera is heading to.
     const cur = tween.current?.to ?? pose();
     const d = keepDir ? { theta: cur.theta, phi: cur.phi } : dirFor(m);
-    const aspect = sizeRef.current.width / Math.max(1, sizeRef.current.height);
+    const aspect = freeAspect(sizeRef.current.width, sizeRef.current.height, insRef.current.l, insRef.current.r);
     // padTopPx counts from the top of the pane: the fit's own margin already covers part of it.
     const pad = m === 'top' || m === 'walk' ? 0 : Math.max(0, padRef.current / Math.max(1, sizeRef.current.height) - margin);
     const fit = fitPoints(points, d.theta, d.phi, aspect, margin, pad);

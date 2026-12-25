@@ -8,6 +8,19 @@ import { resolve } from 'node:path';
 import { lotDataDir } from '../devData';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+
+// These checks drive the full shell ("All tools"); the simple shell, the default, has its own in design-simple.spec.ts.
+// Set before every page loads (a second tab too), so it survives the storage wipes below.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem('bh-design-ui:mode', 'full');
+    } catch {
+      /* no storage: the test will say so */
+    }
+  });
+});
+
 const LOTS = lotDataDir();
 const BEACON = { lot: '42003-0086N00208000000', tract: '42003141300' };
 const hasLots = existsSync(resolve(LOTS, 'pittsburgh/detail', `${BEACON.tract}.json.gz`));
@@ -25,6 +38,7 @@ async function openBlank(page: Page) {
   });
   await page.reload();
   // The size card's "start" makes an empty box (the preset cards open furnished layouts).
+  await page.locator('[data-more-starts] > summary').click();
   await page.locator('[data-start-blank]').click();
   await expect(studio(page)).toBeVisible();
   await expect(planPane(page)).toBeVisible();
