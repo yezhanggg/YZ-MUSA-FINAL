@@ -4,7 +4,7 @@
 # Model steps (train.py, evaluate.py, detect_lots.py predict):
 ultralytics==8.4.220
 torch>=2.4
-pillow>=10
+pillow>=13.0.0
 pyyaml>=6
 requests>=2.34.2
 # Geo steps (sample_areas.py, fetch_imagery.py, osm_pools.py, build_labels.py, review_pack.py, detect_lots.py join):
